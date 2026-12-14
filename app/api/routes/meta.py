@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.5.1",
+        "version": "0.6.0",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -41,6 +41,8 @@ def platform_info():
             "meteorological forecasts and regional geological context",
             "hydrology provider access with geographic scope labels",
             "time-series anomaly, rolling mean and CUSUM pattern signals",
+            "external-system connector contracts and protocol discovery",
+            "Botswana-local CBNRM planning, governance and monitoring schema",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
@@ -54,6 +56,8 @@ def platform_info():
             "site-scale geological, groundwater and hydrological investigations",
             "full legal compliance engine and treaty-status verification",
             "seasonal decomposition, spatial autocorrelation and advanced pattern classifiers",
+            "live third-party system connections pending endpoint credentials and integration tests",
+            "statutory CBNRM approval, rights and compliance determination",
         ],
     }
 

@@ -1,7 +1,4 @@
-"""Persistent, evidence-gated GGE project workflow state machine.
-
-This coordinates existing services; it does not itself fetch data or certify results.
-"""
+"""Persistent linear and dynamic evidence-gated GGE workflow engine."""
 from __future__ import annotations
 
 import json
@@ -13,17 +10,18 @@ from pathlib import Path
 from typing import Any
 
 STAGES = [
-    {"id": "intake", "name": "Project intake", "purpose": "Define question, area, time period, scope, constraints and intended decision."},
-    {"id": "acquire_data", "name": "Data acquisition", "purpose": "Identify licensed sources, retrieve/import data and retain original source records."},
-    {"id": "qa_qc", "name": "Provenance and QA/QC", "purpose": "Validate source, timestamps, units, CRS, coordinates, completeness, duplicates and uncertainty."},
-    {"id": "harmonize", "name": "Harmonisation", "purpose": "Align schemas, units, coordinate reference systems and temporal resolution with traceable transformations."},
-    {"id": "analyze", "name": "Spatial and scientific analysis", "purpose": "Run selected deterministic GIS, statistical, ecological, hydrological or engineering analyses."},
-    {"id": "independent_validate", "name": "Independent validation", "purpose": "Cross-check methods, assumptions, calculations, source evidence and uncertainty."},
-    {"id": "human_review", "name": "Human review and approval", "purpose": "A qualified responsible reviewer assesses evidence, limitations and intended use."},
-    {"id": "publish", "name": "Report and publish", "purpose": "Generate versioned outputs with methods, provenance, uncertainty and review status."},
-    {"id": "archive", "name": "Archive and close", "purpose": "Retain reproducible inputs, outputs, audit events and retention/deletion metadata."},
+    {"id": "intake", "name": "Project intake", "purpose": "Define question, area, period, scope and intended decision.", "next": ["acquire_data"]},
+    {"id": "acquire_data", "name": "Data acquisition", "purpose": "Identify licensed sources and retain original records.", "next": ["qa_qc"]},
+    {"id": "qa_qc", "name": "Provenance and QA/QC", "purpose": "Validate source, timestamps, units, CRS, completeness and uncertainty.", "next": ["harmonize", "independent_validate"]},
+    {"id": "harmonize", "name": "Harmonisation", "purpose": "Align schemas, units, CRS and temporal resolution.", "next": ["analyze"]},
+    {"id": "analyze", "name": "Spatial and scientific analysis", "purpose": "Run selected deterministic GIS, statistical or scientific analyses.", "next": ["independent_validate"]},
+    {"id": "independent_validate", "name": "Independent validation", "purpose": "Cross-check methods, assumptions, calculations and uncertainty.", "next": ["human_review"]},
+    {"id": "human_review", "name": "Human review and approval", "purpose": "A qualified reviewer assesses evidence and intended use.", "next": ["publish"]},
+    {"id": "publish", "name": "Report and publish", "purpose": "Generate versioned outputs with provenance and limitations.", "next": ["archive"]},
+    {"id": "archive", "name": "Archive and close", "purpose": "Retain reproducible inputs, outputs and audit history.", "next": []},
 ]
 STAGE_IDS = [stage["id"] for stage in STAGES]
+STAGE_MAP = {stage["id"]: stage for stage in STAGES}
 
 
 def _db_path(db_path: str | None = None) -> str:
@@ -40,40 +38,132 @@ def _connect(db_path: str | None = None) -> sqlite3.Connection:
         status TEXT NOT NULL, stage_index INTEGER NOT NULL, created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL, events TEXT NOT NULL
     )""")
+    columns = {row["name"] for row in conn.execute("PRAGMA table_info(workflow_runs)")}
+    migrations = {
+        "workflow_mode": "TEXT NOT NULL DEFAULT 'linear'",
+        "workflow_definition": "TEXT",
+        "current_stage": "TEXT",
+        "completed_stages": "TEXT NOT NULL DEFAULT '[]'",
+    }
+    for name, declaration in migrations.items():
+        if name not in columns:
+            conn.execute(f"ALTER TABLE workflow_runs ADD COLUMN {name} {declaration}")
+    conn.execute(
+        "UPDATE workflow_runs SET current_stage=? WHERE current_stage IS NULL AND stage_index < ?",
+        (STAGE_IDS[0], len(STAGE_IDS)),
+    )
+    conn.execute(
+        "UPDATE workflow_runs SET completed_stages=? WHERE completed_stages='[]' AND stage_index > 0",
+        (json.dumps(STAGE_IDS),),
+    )
+    conn.commit()
     return conn
+
+
+def _validate_definition(definition: dict[str, Any] | None) -> dict[str, Any]:
+    if definition is None:
+        return {"start": STAGE_IDS[0], "stages": STAGES}
+    if not isinstance(definition, dict) or not isinstance(definition.get("stages"), list):
+        raise ValueError("dynamic definition must contain a stages list")
+    stages = definition["stages"]
+    if not 1 <= len(stages) <= 100:
+        raise ValueError("workflow must contain between 1 and 100 stages")
+    ids: set[str] = set()
+    normalized = []
+    for stage in stages:
+        if not isinstance(stage, dict):
+            raise ValueError("each stage must be an object")
+        stage_id, name = stage.get("id"), stage.get("name")
+        next_ids = stage.get("next", [])
+        if not isinstance(stage_id, str) or not stage_id.isidentifier() or len(stage_id) > 64:
+            raise ValueError("stage ids must be valid identifiers of at most 64 characters")
+        if stage_id in ids:
+            raise ValueError("stage ids must be unique")
+        if not isinstance(name, str) or not name.strip() or len(name) > 120:
+            raise ValueError("each stage requires a name of at most 120 characters")
+        if not isinstance(next_ids, list) or len(next_ids) > 20 or any(not isinstance(x, str) for x in next_ids):
+            raise ValueError("stage next must be a list of at most 20 stage ids")
+        ids.add(stage_id)
+        normalized.append({
+            "id": stage_id, "name": name.strip(),
+            "purpose": str(stage.get("purpose", ""))[:1000],
+            "next": list(next_ids),
+        })
+    start = definition.get("start")
+    if start not in ids:
+        raise ValueError("workflow start must identify a defined stage")
+    for stage in normalized:
+        if len(stage["next"]) != len(set(stage["next"])) or any(x not in ids for x in stage["next"]):
+            raise ValueError(f"stage {stage['id']} has invalid or duplicate transitions")
+    # A dynamic workflow must be a directed acyclic graph.
+    visiting: set[str] = set()
+    visited: set[str] = set()
+    graph = {stage["id"]: stage["next"] for stage in normalized}
+
+    def visit(node: str) -> None:
+        if node in visiting:
+            raise ValueError("workflow transitions must not contain cycles")
+        if node in visited:
+            return
+        visiting.add(node)
+        for child in graph[node]:
+            visit(child)
+        visiting.remove(node)
+        visited.add(node)
+
+    for node in graph:
+        visit(node)
+    if not any(not graph[node] for node in graph):
+        raise ValueError("workflow must have at least one terminal stage")
+    return {"start": start, "stages": normalized}
 
 
 def workflow_catalogue() -> dict[str, Any]:
     return {
         "name": "GGE end-to-end scientific project workflow",
-        "version": "1.0",
+        "version": "2.0",
+        "modes": {
+            "linear": "A fixed, ordered sequence with automatic next-stage progression.",
+            "dynamic": "A directed acyclic graph with explicit operator-selected routing at branch points.",
+        },
         "stages": STAGES,
         "controls": [
             "Original inputs are retained; transformations must be traceable.",
             "Evidence is required to complete every stage.",
-            "Independent validation is a distinct stage from analysis.",
+            "Independent validation is distinct from analysis.",
             "Human approval is mandatory before report publication.",
+            "Dynamic branches are explicit; no AI silently chooses a route.",
             "No automatic legal, environmental, engineering or statutory certification.",
-            "External writes, device control and production changes are out of scope.",
         ],
-        "status": "executable_persistent_workflow_state_machine",
+        "status": "persistent_linear_and_dynamic_workflow_engine",
     }
 
 
-def create_workflow(project: str, objective: str, db_path: str | None = None) -> dict[str, Any]:
+def create_workflow(
+    project: str, objective: str, db_path: str | None = None,
+    mode: str = "linear", definition: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     project, objective = project.strip(), objective.strip()
     if not project or not objective:
         raise ValueError("project and objective are required")
     if len(project) > 200 or len(objective) > 2000:
         raise ValueError("project or objective exceeds the allowed length")
+    if mode not in {"linear", "dynamic"}:
+        raise ValueError("mode must be linear or dynamic")
+    graph = _validate_definition(definition) if mode == "dynamic" else _validate_definition(None)
     now = datetime.now(timezone.utc).isoformat()
     run_id = str(uuid.uuid4())
-    events = [{"event": "created", "stage": "intake", "at": now}]
+    first = graph["start"]
+    events = [{"event": "created", "stage": first, "mode": mode, "at": now}]
     with _connect(db_path) as conn:
         conn.execute(
-            "INSERT INTO workflow_runs VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            """INSERT INTO workflow_runs
+            (run_id, project, objective, status, stage_index, created_at, updated_at, events,
+             workflow_mode, workflow_definition, current_stage, completed_stages)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (run_id, project, objective, "active", 0, now, now,
-             json.dumps(events, separators=(",", ":"))),
+             json.dumps(events, separators=(",", ":")), mode,
+             json.dumps(graph, separators=(",", ":")), first, "[]"),
         )
     return get_workflow(run_id, db_path)
 
@@ -84,18 +174,23 @@ def get_workflow(run_id: str, db_path: str | None = None) -> dict[str, Any]:
     if row is None:
         raise KeyError("workflow run not found")
     events = json.loads(row["events"])
-    index = row["stage_index"]
+    graph = json.loads(row["workflow_definition"]) if row["workflow_definition"] else _validate_definition(None)
+    completed = json.loads(row["completed_stages"])
     return {
         "run_id": row["run_id"], "project": row["project"], "objective": row["objective"],
-        "status": row["status"], "current_stage": STAGE_IDS[index] if index < len(STAGES) else None,
-        "completed_stages": STAGE_IDS[:index], "stages": STAGES,
-        "created_at": row["created_at"], "updated_at": row["updated_at"], "audit_events": events,
+        "mode": row["workflow_mode"], "status": row["status"],
+        "current_stage": row["current_stage"], "completed_stages": completed,
+        "available_transitions": next(
+            (stage["next"] for stage in graph["stages"] if stage["id"] == row["current_stage"]), []
+        ),
+        "definition": graph, "created_at": row["created_at"], "updated_at": row["updated_at"],
+        "audit_events": events,
     }
 
 
 def advance_workflow(
     run_id: str, evidence: list[str], approved: bool = False,
-    db_path: str | None = None,
+    db_path: str | None = None, next_stage: str | None = None,
 ) -> dict[str, Any]:
     if not evidence or any(not isinstance(item, str) or not item.strip() for item in evidence):
         raise ValueError("at least one non-empty evidence item is required")
@@ -109,22 +204,35 @@ def advance_workflow(
             raise KeyError("workflow run not found")
         if row["status"] != "active":
             raise ValueError("workflow is not active")
-        index = row["stage_index"]
-        stage_id = STAGE_IDS[index]
-        if stage_id == "human_review" and not approved:
+        graph = json.loads(row["workflow_definition"]) if row["workflow_definition"] else _validate_definition(None)
+        current = row["current_stage"] or STAGE_IDS[0]
+        stage = next((item for item in graph["stages"] if item["id"] == current), None)
+        if stage is None:
+            raise ValueError("workflow current stage is invalid")
+        if current == "human_review" and not approved:
             raise ValueError("explicit human approval is required to complete human_review")
+        choices = stage["next"]
+        if len(choices) > 1 and next_stage is None:
+            raise ValueError("next_stage is required at a dynamic branch point")
+        target = next_stage if next_stage is not None else (choices[0] if choices else None)
+        if target is not None and target not in choices:
+            raise ValueError("next_stage is not an allowed transition from the current stage")
         events = json.loads(row["events"])
+        completed = json.loads(row["completed_stages"])
+        completed.append(current)
         events.append({
-            "event": "stage_completed", "stage": stage_id, "at": now,
+            "event": "stage_completed", "stage": current, "at": now,
             "evidence": [item.strip() for item in evidence],
-            "approval_recorded": bool(approved) if stage_id == "human_review" else False,
+            "approval_recorded": bool(approved) if current == "human_review" else False,
+            "selected_next_stage": target,
         })
-        next_index = index + 1
-        status = "completed" if next_index == len(STAGES) else "active"
+        status = "completed" if target is None else "active"
         if status == "completed":
             events.append({"event": "workflow_completed", "at": now})
         conn.execute(
-            "UPDATE workflow_runs SET status=?, stage_index=?, updated_at=?, events=? WHERE run_id=?",
-            (status, next_index, now, json.dumps(events, separators=(",", ":")), run_id),
+            """UPDATE workflow_runs SET status=?, stage_index=?, current_stage=?,
+            completed_stages=?, updated_at=?, events=? WHERE run_id=?""",
+            (status, len(completed), target, json.dumps(completed), now,
+             json.dumps(events, separators=(",", ":")), run_id),
         )
     return get_workflow(run_id, db_path)

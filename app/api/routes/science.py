@@ -41,3 +41,51 @@ def ingest(payload:ObservationBatch):
   "screening":screening,"accepted_for_analysis":screening["accepted"],
   "quarantined_records":screening["quarantined"],
   "notice":"Original batch retained in quarantine. No device connection, calibration, unit conversion or automatic promotion to trusted datasets occurs."}
+
+
+from app.services.environmental_samples import (
+    screen_sample_batch, soil_test_catalogue, water_composition_catalogue,
+)
+
+
+@router.get("/soil-tests/catalogue")
+def soil_tests_catalogue():
+    return soil_test_catalogue()
+
+
+@router.get("/water-composition/catalogue")
+def water_composition_catalogue_endpoint():
+    return water_composition_catalogue()
+
+
+def _ingest_environmental_samples(payload: ObservationBatch, matrix: str):
+    try:
+        screening = screen_sample_batch(payload.records, matrix)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    raw = json.dumps(payload.records, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    digest = hashlib.sha256(raw).hexdigest()
+    root = Path(os.getenv("GGE_INGEST_DIR", "var/ingestion/quarantine")) / matrix
+    root.mkdir(parents=True, exist_ok=True)
+    batch_id = str(uuid.uuid4())
+    destination = root / (batch_id + ".json")
+    with destination.open("xb") as handle:
+        handle.write(raw)
+    return {
+        "batch_id": batch_id, "matrix": matrix, "sha256": digest, "bytes": len(raw),
+        "received_at": datetime.now(timezone.utc).isoformat(),
+        "storage_status": "quarantined_original_batch", "screening": screening,
+        "accepted_for_analysis": screening["accepted"],
+        "quarantined_records": screening["quarantined"],
+        "notice": "Original laboratory batch retained in quarantine. No automatic promotion, unit conversion, calibration or compliance assessment occurs.",
+    }
+
+
+@router.post("/soil-tests/ingest")
+def ingest_soil_tests(payload: ObservationBatch):
+    return _ingest_environmental_samples(payload, "soil")
+
+
+@router.post("/water-composition/ingest")
+def ingest_water_composition(payload: ObservationBatch):
+    return _ingest_environmental_samples(payload, "water")

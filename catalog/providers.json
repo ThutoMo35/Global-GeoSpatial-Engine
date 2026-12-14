@@ -464,6 +464,175 @@
       "status": "catalogue_only_download_ingestion_required",
       "url": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
       "verification": "Annual city/town means, not station-level real-time data; heterogeneity and coverage gaps limit rankings."
+    },
+    {
+      "id": "unsd_sdg",
+      "name": "UN Statistics Division SDG API",
+      "owner": "United Nations Statistics Division",
+      "themes": [
+        "sdgs",
+        "targets",
+        "indicators",
+        "national_observations"
+      ],
+      "coverage": "Global; country and series coverage varies",
+      "interfaces": [
+        "REST API"
+      ],
+      "licence": "Retain custodial agency, source, release, units and footnotes",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "Quarterly release awareness; store release and retrieval timestamp",
+      "status": "adapter_implemented",
+      "url": "https://unstats.un.org/sdgapi/swagger/",
+      "verification": "Use M49 area codes; preserve series dimensions, disaggregation, time coverage and upper/lower bounds."
+    },
+    {
+      "id": "open_meteo",
+      "name": "Open-Meteo Forecast API",
+      "owner": "Open-Meteo",
+      "themes": [
+        "meteorology",
+        "temperature",
+        "precipitation",
+        "wind",
+        "humidity"
+      ],
+      "coverage": "Global model-dependent",
+      "interfaces": [
+        "REST JSON"
+      ],
+      "licence": "Free service terms and commercial terms differ; check current terms",
+      "authentication": "No key for eligible free use; commercial use may require subscription",
+      "secret_refs": [],
+      "refresh": "Forecast per request; cache by coordinate/model/valid time",
+      "status": "adapter_implemented",
+      "url": "https://open-meteo.com/en/docs",
+      "verification": "Preserve model, units, timezone, forecast issue time and valid time; not official warning service."
+    },
+    {
+      "id": "macrostrat_v2",
+      "name": "Macrostrat API v2",
+      "owner": "Macrostrat Lab, University of Wisconsin-Madison",
+      "themes": [
+        "geology",
+        "geologic_map_units",
+        "stratigraphy",
+        "lithology"
+      ],
+      "coverage": "Integrated mapped geology; coverage varies",
+      "interfaces": [
+        "REST JSON",
+        "vector/raster tiles"
+      ],
+      "licence": "CC BY 4.0; cite Macrostrat and original sources",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "On demand; cache with source/version",
+      "status": "adapter_implemented",
+      "url": "https://macrostrat.org/api",
+      "verification": "Regional context only; map scale and original map source are essential."
+    },
+    {
+      "id": "usgs_water_data",
+      "name": "USGS Water Data APIs",
+      "owner": "United States Geological Survey",
+      "themes": [
+        "hydrology",
+        "streamflow",
+        "gage_height",
+        "groundwater",
+        "water_quality"
+      ],
+      "coverage": "United States USGS monitoring network",
+      "interfaces": [
+        "REST",
+        "OGC API"
+      ],
+      "licence": "Check data/service terms and source attribution",
+      "authentication": "Public APIs; endpoint-dependent",
+      "secret_refs": [],
+      "refresh": "Continuous/daily values depend on station",
+      "status": "adapter_implemented_us_only",
+      "url": "https://api.waterdata.usgs.gov/",
+      "verification": "Not a Botswana station source; use local agencies and global gridded data for Botswana."
+    },
+    {
+      "id": "copernicus_era5_cds",
+      "name": "Copernicus ERA5 via Climate Data Store API",
+      "owner": "ECMWF / Copernicus",
+      "themes": [
+        "meteorology",
+        "climate_reanalysis",
+        "temperature",
+        "precipitation",
+        "wind",
+        "radiation"
+      ],
+      "coverage": "Global reanalysis",
+      "interfaces": [
+        "CDS API",
+        "GRIB",
+        "NetCDF"
+      ],
+      "licence": "Dataset-specific terms; user must accept before download",
+      "authentication": "CDS account and personal access token",
+      "secret_refs": [
+        "CDS_API_KEY"
+      ],
+      "refresh": "ERA5 product release schedule; retain dataset version",
+      "status": "catalogue_only_authenticated_dataset_retrieval",
+      "url": "https://cds.climate.copernicus.eu/en/how-to-api",
+      "verification": "Not a direct forecast API; reanalysis has grid/time resolution and latency."
+    },
+    {
+      "id": "chirps_v3",
+      "name": "CHIRPS v3",
+      "owner": "Climate Hazards Center, UCSB",
+      "themes": [
+        "precipitation",
+        "drought",
+        "rainfall",
+        "hydrology"
+      ],
+      "coverage": "60N-60S; 1981-present; gridded",
+      "interfaces": [
+        "NetCDF",
+        "GeoTIFF",
+        "bulk repository"
+      ],
+      "licence": "Public-domain dedication to extent possible; retain citation",
+      "authentication": "Public data access",
+      "secret_refs": [],
+      "refresh": "Product-specific preliminary/final schedule",
+      "status": "catalogue_only_download_ingestion",
+      "url": "https://www.chc.ucsb.edu/data/chirps3",
+      "verification": "Satellite/gauge gridded rainfall; validate against local gauges, particularly extreme events."
+    },
+    {
+      "id": "hydrosheds_global",
+      "name": "HydroSHEDS / HydroRIVERS / HydroBASINS",
+      "owner": "WWF and partners",
+      "themes": [
+        "hydrography",
+        "river_network",
+        "catchments",
+        "flow_direction",
+        "lakes"
+      ],
+      "coverage": "Global; product/resolution dependent",
+      "interfaces": [
+        "GeoTIFF",
+        "Shapefile",
+        "GeoDatabase"
+      ],
+      "licence": "Check each product's terms and attribution",
+      "authentication": "Download",
+      "secret_refs": [],
+      "refresh": "Versioned releases",
+      "status": "catalogue_only_download_ingestion",
+      "url": "https://www.hydrosheds.org/products",
+      "verification": "Model-derived hydrography, not real-time gauge data; validate against local catchment and river mapping."
     }
   ]
 }

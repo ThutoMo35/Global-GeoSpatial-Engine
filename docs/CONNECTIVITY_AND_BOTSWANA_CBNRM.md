@@ -43,3 +43,7 @@ The CBNRM project screen checks only initial completeness: project identity, com
 - OGC API Features: https://www.ogc.org/standards/ogcapi-features/
 - OGC API standards: https://www.ogc.org/standards/
 - OGC API Connected Systems: https://docs.ogc.org/is/23-001/23-001.html
+
+
+## Fluid mechanics reference
+The GGE fluid mechanics module includes incompressible and compressible continuity/momentum forms, Newtonian viscous stress, total energy, Fourier heat flux, and dimensionless groups (Re, Fr, We, thermal Pe, CFL). It computes selected dimensionless groups and a finite-difference 2D divergence diagnostic. It does not solve Navier–Stokes; a validated CFD engine requires mesh generation, boundary/initial conditions, discretisation, pressure-velocity coupling, turbulence/constitutive models, convergence checks and validation.

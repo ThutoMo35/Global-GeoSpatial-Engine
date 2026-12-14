@@ -6,7 +6,10 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.2.0.** The API foundation now includes deterministic spatial utilities, baseline security headers, structured exception handling, pluggable AI ensemble contracts, fail-safe primitives, vector novelty scoring and quarantined UTF-8 text upload with extractive preview. It does not yet include trained production models, a vector database, identity/RBAC, malware scanning, PDF/DOCX/OCR, semantic multi-document synthesis, STT/TTS providers, global authoritative datasets or production deployment.
+> **Current status: foundation / MVP scaffold, version 0.3.0.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
+
+## Minimal operator interface
+The default dashboard must stay operational, not academic. It should expose only: System status, Start/Resume, Upload/Import, Open Map/Workspace, Generate/Export Report, and actionable Alerts. Statistical tests, model orchestration, outlier screening, gap analysis, provenance and verification run behind the scenes. Detailed diagnostics appear only in authorised drill-downs.
 
 ## Current API
 - GET /health
@@ -16,12 +19,17 @@ GGE brings geospatial data, environmental science, spatial analysis, engineering
 - POST /api/v1/documents/upload
 - GET /api/v1/documents/{document_id}/synthesis
 
-Document intake currently accepts UTF-8 TXT, MD, CSV and JSON files up to 10 MiB. Files are stored under a quarantine directory; configure GGE_UPLOAD_DIR to a private, non-web-accessible location. Authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls must be added before production exposure.
+Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
-## AI and security design
-The AI orchestra exposes adapter contracts for backpropagation-trained networks, random forests and bounded decision-tree lookahead. CNN, temporal, graph and anomaly-detection specialists are documented as planned model families. No trained model weights are bundled. AI outputs are advisory; deterministic policy remains the security authority.
+## Backend analytical foundations
+- MAD modified z-score and IQR outlier screening; flags never auto-delete records.
+- Virgin, grey, knowledge and data-gap classification; gap filling must be labelled and traceable, never fabricated as observed data.
+- Numeric data validation and rejected-record reporting.
+- Cronbach's alpha on complete questionnaire cases.
+- Welch t-test, paired t-test, Mann–Whitney U and Kruskal–Wallis helpers (SciPy).
+- AI outputs remain advisory; deterministic policy remains the security authority.
 
-A fail-safe state controller and cosine-similarity novelty helper are included. These are foundational primitives, not a complete security platform. Authentication, MFA, RBAC/ABAC, tenant isolation, vector database, secrets vault, rate limiting, SIEM and penetration testing remain outstanding.
+These are foundations, not a complete data verification system. Every source needs provenance, licence, time, CRS, units, physical/domain checks, independent comparison and recorded review. Statistical significance does not prove causality or practical importance.
 
 ## Quick start
 Python 3.11 or newer:
@@ -33,24 +41,17 @@ uvicorn app.main:app --reload
 pytest
 ```
 
-API docs are at http://127.0.0.1:8000/docs in development; disabled in production.
-
 ## Documentation
-Start at [Documentation Index](docs/README.md). See [AI Orchestra](docs/AI_ORCHESTRA.md), [Dynamic Vector Security](docs/SECURITY_DYNAMIC_VECTOR.md), [Document and Voice Design](docs/DOCUMENTS_AND_VOICE.md), [Legal Index](docs/legal/README.md), [Security Index](docs/security/README.md), and [Operations Index](docs/operations/README.md).
-
-Legal documents are draft templates, not legal advice or approved contracts. Complete placeholders and obtain qualified legal/privacy review before production use.
+Start at [Documentation Index](docs/README.md), including [Data Quality and Statistics](docs/DATA_QUALITY_AND_STATISTICS.md), [AI Orchestra](docs/AI_ORCHESTRA.md), [Dynamic Vector Security](docs/SECURITY_DYNAMIC_VECTOR.md), and [Document and Voice Design](docs/DOCUMENTS_AND_VOICE.md). Legal documents are draft templates, not legal advice or approved contracts.
 
 ## Design principles
 - Deterministic calculations before AI interpretation.
-- Every dataset carries source, licence, date, CRS, units and quality metadata.
+- Preserve raw observations; never silently overwrite, delete, or impute.
+- Every dataset carries source, licence, date, CRS, units, quality and lineage metadata.
 - Missing, stale, synthetic or uncertain data must be visible—not fabricated.
 - WGS84 (EPSG:4326) is the exchange default; metric calculations require an appropriate projected CRS.
-- Country profile and interface language are independent.
 - Human review is required for consequential environmental, planning and engineering decisions.
-- Synthetic fixtures are tests only, never measured environmental evidence.
-
-## Planned platform
-PostgreSQL/PostGIS, DuckDB, raster/object storage, STAC, global country profiles, climate/hydrology/biodiversity/soil/EIA, engineering solvers, research evidence, specialist AI agents, memory, MCP/API gateway, independent verification and human approval.
+- Synthetic fixtures are tests only, never measured evidence.
 
 GGE is decision support, not professional certification. Protect sensitive species coordinates and personal/household data. Third-party datasets, imagery, models and services retain their own licences and terms.
 

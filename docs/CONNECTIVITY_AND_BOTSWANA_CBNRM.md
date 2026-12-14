@@ -27,7 +27,7 @@ The current Botswana legal anchor is the Community Based Natural Resources Manag
 - Enterprise and benefits: community tourism, joint ventures, local employment/procurement, revenues/costs, benefit sharing, aggregated beneficiary groups, audits and financial evidence.
 - Outcomes: habitat condition, wildlife trends, grazing pressure, water security, fire/drought resilience, livelihoods, inclusion, youth/women participation and SDG contributions.
 
-### Data governance
+### Environmental aspects\nThe expanded EIA aspect register covers: air; climate and meteorology; geology and geohazards; soils and land use; surface water; groundwater; water quality; biodiversity; vegetation, forestry and rangelands; wildlife; wetlands; noise and vibration; light, visual and landscape; waste and hazardous substances; socio-economic livelihoods; community health and safety; occupational health and safety; traffic and transport; cultural, archaeological and palaeontological heritage; land tenure, access and displacement; resource use and energy; disaster risk and resilience; cumulative, induced and transboundary effects; and governance, human rights and environmental justice. This is a scoping checklist, not a claim every aspect is material to every project.\n\n## Data governance
 
 Community data sovereignty is a first-class constraint. Record the authority and purpose for collection, consent/consultation evidence, permitted users, retention and onward sharing. Restrict identifiable membership, financial records and grievances. Generalise or restrict sensitive species, nesting, denning, archaeological and sacred-site locations. Public maps should not expose sensitive locations. Do not infer community consent from the presence of a CBO or a meeting record.
 

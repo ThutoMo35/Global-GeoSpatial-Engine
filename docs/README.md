@@ -1,8 +1,9 @@
 # GGE Documentation Index
 
-## AI and document capabilities
+## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
 - [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
+- [Data Quality, Evidence Gaps and Statistics](DATA_QUALITY_AND_STATISTICS.md)
 - [Document Intelligence and Voice](DOCUMENTS_AND_VOICE.md)
 
 ## Legal and user-facing documents
@@ -29,4 +30,4 @@
 - [Roadmap](ROADMAP.md)
 
 ## Document control
-Each controlled document should have an owner, version, approval status, effective date and next review date before production adoption. Legal and privacy documents must reflect the actual operating entity, product behaviour and data flows.
+Each controlled document should have an owner, version, approval status, effective date and next review date before production adoption. Legal and privacy documents must reflect actual product behaviour and data flows.

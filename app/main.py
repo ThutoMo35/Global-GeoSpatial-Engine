@@ -22,7 +22,7 @@ logging.basicConfig(
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.2.0",
+    version="0.3.0",
     description="Global geospatial intelligence foundation API.",
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,

@@ -85,3 +85,9 @@ Added equation references and bounded screening calculations for plate kinematic
 - Ecology: GET `/api/v1/ecology/processes`; POST `/api/v1/ecology/diversity` calculates Shannon, Simpson and Pielou metrics from abundance counts. Survey effort, detectability, season and taxonomy must be considered before ecological interpretation.
 - Feasibility: POST `/api/v1/ecology/feasibility` evaluates user-supplied weighted criteria and evidence. Low evidence coverage returns `insufficient_evidence`; outputs are preliminary decision support, not bankable feasibility, EIA approval, legal advice or engineering certification.
 - MCP tools expose ecological catalogue, diversity indices, feasibility screening and temporal map queries. A GIS frontend can request these GeoJSON snapshots and intervals for time sliders and historical playback; full interactive map UI and large-scale PostGIS/raster-tile infrastructure remain future work.
+
+
+## Data manipulation (0.6.5)
+- POST `/api/v1/data/transform` runs up to 30 allowlisted transformations over up to 10,000 JSON records: select, rename, filter, derive arithmetic columns, sort, deduplicate, explicit fill/drop nulls, and grouped count/sum/mean/min/max.
+- Transformations execute in order, return a step log and new records, and do not mutate the supplied source records. No Python, SQL, shell or arbitrary expression evaluation is accepted.
+- Missing-value handling must be explicit. Numeric derivations reject non-finite values and division by zero. This is an in-memory JSON table engine; large datasets, raster algebra, full vector overlay/editing, CRS reprojection and durable transformation history require separate workflows.

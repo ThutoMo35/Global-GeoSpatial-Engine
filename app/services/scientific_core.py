@@ -64,3 +64,76 @@ def symbolic_simplify(expression):
  result=sp.simplify(build(tree))
  return {"simplified":str(result),"latex":sp.latex(result),"engine":"SymPy"}
 
+
+def integrate_trapezoid(f,a,b,steps=1000):
+ if not 1<=steps<=1000000:raise ValueError("steps outside limit")
+ h=(b-a)/steps
+ value=h*(.5*(f(a)+f(b))+sum(f(a+i*h) for i in range(1,steps)))
+ if not math.isfinite(value):raise ValueError("Non-finite integral")
+ return {"value":value,"method":"composite_trapezoid","steps":steps}
+def differentiate_central(f,x,step=None):
+ h=step or max(1e-6,abs(x)*1e-6)
+ if h<=0 or not math.isfinite(h):raise ValueError("Step must be positive and finite")
+ value=(f(x+h)-f(x-h))/(2*h)
+ return {"value":value,"method":"central_difference","formal_order":2,"step":h}
+def solve_ode_rk4(rhs,t0,y0,t1,steps=1000):
+ if not y0 or not 1<=steps<=200000:raise ValueError("Invalid ODE inputs")
+ y=list(map(float,y0));h=(t1-t0)/steps;t=t0
+ def add(a,b,k):return [x+k*z for x,z in zip(a,b)]
+ for _ in range(steps):
+  k1=list(rhs(t,y));k2=list(rhs(t+h/2,add(y,k1,h/2)));k3=list(rhs(t+h/2,add(y,k2,h/2)));k4=list(rhs(t+h,add(y,k3,h)))
+  if any(len(k)!=len(y) for k in (k1,k2,k3,k4)):raise ValueError("ODE dimension mismatch")
+  y=[v+h*(a+2*b+2*c+d)/6 for v,a,b,c,d in zip(y,k1,k2,k3,k4)];t+=h
+  if any(not math.isfinite(v) for v in y):raise ValueError("ODE diverged")
+ return {"t":t,"y":y,"method":"classical_RK4","steps":steps}
+def solve_heat_1d_explicit(initial,diffusivity,dx,dt,steps,boundary=None):
+ if len(initial)<3 or min(diffusivity,dx,dt)<=0 or not 1<=steps<=100000:raise ValueError("Invalid heat solver inputs")
+ r=diffusivity*dt/dx**2
+ if r>.5:raise ValueError("Unstable FTCS heat scheme: Fourier number must be <= 0.5")
+ u=list(map(float,initial));left,right=boundary or (u[0],u[-1])
+ for _ in range(steps):
+  v=u.copy();v[0]=left;v[-1]=right
+  for i in range(1,len(u)-1):v[i]=u[i]+r*(u[i-1]-2*u[i]+u[i+1])
+  u=v
+ return {"values":u,"fourier_number":r,"method":"1D_explicit_FTCS","steps":steps}
+def golden_section_minimize(f,a,b,tolerance=1e-8,max_iter=1000):
+ if not a<b or tolerance<=0:raise ValueError("Invalid interval/tolerance")
+ phi=(math.sqrt(5)-1)/2;c=b-phi*(b-a);d=a+phi*(b-a);fc=f(c);fd=f(d);n=0
+ while b-a>tolerance and n<max_iter:
+  if fc<fd:b,d,fd=d,c,fc;c=b-phi*(b-a);fc=f(c)
+  else:a,c,fc=c,d,fd;d=a+phi*(b-a);fd=f(d)
+  n+=1
+ x=(a+b)/2
+ return {"x":x,"value":f(x),"iterations":n,"converged":b-a<=tolerance}
+def matrix_multiply(a,b):
+ if not a or not b or len(a[0])!=len(b) or any(len(r)!=len(a[0]) for r in a) or any(len(r)!=len(b[0]) for r in b):raise ValueError("Invalid matrix dimensions")
+ return [[sum(a[i][k]*b[k][j] for k in range(len(b))) for j in range(len(b[0]))] for i in range(len(a))]
+def propagate_uncertainty_monte_carlo(f,means,stddevs,samples=10000,seed=42):
+ if set(means)!=set(stddevs) or not 100<=samples<=1000000 or any(v<0 or not math.isfinite(v) for v in stddevs.values()):raise ValueError("Invalid uncertainty inputs")
+ rng=random.Random(seed);out=sorted(float(f({k:rng.gauss(means[k],stddevs[k]) for k in means})) for _ in range(samples))
+ if any(not math.isfinite(x) for x in out):raise ValueError("Non-finite model output")
+ mean=sum(out)/samples;sd=math.sqrt(sum((x-mean)**2 for x in out)/(samples-1))
+ return {"mean":mean,"standard_deviation":sd,"p05":out[int(.05*(samples-1))],"p50":out[samples//2],"p95":out[int(.95*(samples-1))],"samples":samples,"seed":seed,"method":"Monte_Carlo"}
+def sensitivity_central(f,parameters,relative_step=1e-5):
+ result={}
+ for key,value in parameters.items():
+  h=max(abs(value)*relative_step,relative_step);p=dict(parameters);m=dict(parameters);p[key]=value+h;m[key]=value-h
+  result[key]=(f(p)-f(m))/(2*h)
+ return {"baseline":f(parameters),"sensitivities":result,"method":"central_finite_difference"}
+def reproducibility_manifest(algorithm_id,parameters,software_version,source_ids=None):
+ data={"algorithm_id":algorithm_id,"parameters":parameters,"software_version":software_version,"source_ids":source_ids or []}
+ raw=json.dumps(data,sort_keys=True,separators=(",",":"),allow_nan=False).encode()
+ return data|{"sha256":hashlib.sha256(raw).hexdigest()}
+METHODS=[
+ {"id":"NUM-INT-001","name":"Trapezoidal integration","status":"executable","test":"test_integration_and_differentiation"},
+ {"id":"NUM-DIFF-001","name":"Central differentiation","status":"executable","test":"test_integration_and_differentiation"},
+ {"id":"NUM-ODE-001","name":"RK4 ODE solver","status":"executable","test":"test_rk4_ode"},
+ {"id":"NUM-PDE-001","name":"Explicit 1D heat solver","status":"executable","test":"test_heat_pde_stability"},
+ {"id":"NUM-OPT-001","name":"Golden-section minimisation","status":"executable","test":"test_optimisation_and_matrix"},
+ {"id":"NUM-MAT-001","name":"Dense matrix multiplication","status":"executable","test":"test_optimisation_and_matrix"},
+ {"id":"VAL-UNC-001","name":"Monte Carlo uncertainty","status":"executable","test":"test_uncertainty_sensitivity_and_manifest"},
+ {"id":"VAL-SENS-001","name":"Finite difference sensitivity","status":"executable","test":"test_uncertainty_sensitivity_and_manifest"},
+ {"id":"THM-DIV-001","name":"Gauss divergence theorem","status":"reference_only"},
+ {"id":"THM-STK-001","name":"Stokes theorem","status":"reference_only"},
+ {"id":"THM-BUCK-001","name":"Buckingham Pi theorem","status":"reference_only"}]
+def method_registry():return {"methods":METHODS,"executable":sum(x["status"]=="executable" for x in METHODS),"reference_only":sum(x["status"]=="reference_only" for x in METHODS)}

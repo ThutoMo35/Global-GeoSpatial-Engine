@@ -47,3 +47,7 @@ The CBNRM project screen checks only initial completeness: project identity, com
 
 ## Fluid mechanics reference
 The GGE fluid mechanics module includes incompressible and compressible continuity/momentum forms, Newtonian viscous stress, total energy, Fourier heat flux, and dimensionless groups (Re, Fr, We, thermal Pe, CFL). It computes selected dimensionless groups and a finite-difference 2D divergence diagnostic. It does not solve Navier–Stokes; a validated CFD engine requires mesh generation, boundary/initial conditions, discretisation, pressure-velocity coupling, turbulence/constitutive models, convergence checks and validation.
+
+
+## Geoscience and re-engineering cycle (0.6.2)
+The geoscience module documents plate-tectonic kinematics, earthquake moment, stress/strain, surface-water flow and basin balances, Darcy flow, transmissivity, storativity, groundwater flow and surface/subsurface exchange. It includes simplified Darcy discharge, basin water-balance and Euler-pole speed-magnitude calculators. Research hypotheses include explicit tests and falsification criteria and are not represented as established findings. The re-engineering cycle follows inspect → baseline → test → diagnose → prioritise → repair proposal → isolated verification → regression → approval → release/rollback. Automated actions are gated; no autonomous code mutation, merge or deployment is performed.

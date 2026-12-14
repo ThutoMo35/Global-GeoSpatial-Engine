@@ -285,6 +285,110 @@
       "status": "catalogued_not_connected",
       "url": "https://www.worldwildlife.org/our-work/science/hydrosheds/",
       "verification": "Modelled hydrography; validate with gauges and authoritative local sources."
+    },
+    {
+      "id": "open_context_archaeology",
+      "name": "Open Context Archaeological API",
+      "owner": "Open Context",
+      "themes": [
+        "archaeological_sites",
+        "excavations",
+        "artefacts",
+        "chronology",
+        "geoarchaeology"
+      ],
+      "coverage": "Global, project-dependent",
+      "interfaces": [
+        "JSON-LD",
+        "GeoJSON-LD",
+        "REST Query API",
+        "OAI-PMH"
+      ],
+      "licence": "Project and item rights vary; check each record",
+      "authentication": "Public read-only API; User-Agent required",
+      "secret_refs": [],
+      "refresh": "On-demand search",
+      "status": "api_adapter_implemented_read_only",
+      "url": "https://opencontext.org/about/services",
+      "verification": "Preserve source URI, rights, chronology and coordinate uncertainty; WGS84 bbox and BCE/CE year filters supported."
+    },
+    {
+      "id": "europeana_heritage",
+      "name": "Europeana Cultural Heritage Search API",
+      "owner": "Europeana Foundation and data providers",
+      "themes": [
+        "archaeology",
+        "museum_collections",
+        "cultural_heritage",
+        "artefacts",
+        "images",
+        "documents"
+      ],
+      "coverage": "European partner collections; record coverage varies",
+      "interfaces": [
+        "REST JSON Search API",
+        "Record API",
+        "SPARQL",
+        "OAI-PMH",
+        "IIIF"
+      ],
+      "licence": "Rights are item-specific; preserve rights URI",
+      "authentication": "API key; X-Api-Key header",
+      "secret_refs": [
+        "EUROPEANA_API_KEY"
+      ],
+      "refresh": "On-demand search",
+      "status": "api_adapter_implemented_key_required",
+      "url": "https://api.europeana.eu/en",
+      "verification": "Search API max 100 rows; verify rights per record and provider attribution."
+    },
+    {
+      "id": "ariadne_archaeology",
+      "name": "ARIADNE Archaeological Research Infrastructure",
+      "owner": "ARIADNE Research Infrastructure",
+      "themes": [
+        "archaeological_sites",
+        "fieldwork_reports",
+        "research_papers",
+        "datasets",
+        "monuments",
+        "artefacts"
+      ],
+      "coverage": "Multi-country; catalogue coverage varies",
+      "interfaces": [
+        "Portal catalogue",
+        "research services"
+      ],
+      "licence": "Provider/dataset-specific; portal website CC BY-NC 4.0 unless otherwise noted",
+      "authentication": "Portal access; machine API not verified",
+      "secret_refs": [],
+      "refresh": "Catalogue discovery only",
+      "status": "catalogue_only_not_connected",
+      "url": "https://www.ariadne-research-infrastructure.eu/portal/",
+      "verification": "No API connectivity claim; review individual dataset terms."
+    },
+    {
+      "id": "tdar_archaeology",
+      "name": "The Digital Archaeological Record (tDAR)",
+      "owner": "Digital Antiquity",
+      "themes": [
+        "archaeological_investigations",
+        "reports",
+        "images",
+        "databases",
+        "research_data"
+      ],
+      "coverage": "International repository; access varies",
+      "interfaces": [
+        "Repository web interface"
+      ],
+      "licence": "Resource-specific access and reuse terms",
+      "authentication": "Resource-dependent",
+      "secret_refs": [],
+      "refresh": "Catalogue discovery only",
+      "status": "catalogue_only_not_connected",
+      "url": "https://core.tdar.org/",
+      "verification": "No machine API adapter enabled; respect repository access conditions."
     }
   ]
 }

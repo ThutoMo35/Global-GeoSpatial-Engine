@@ -231,5 +231,5 @@ def derive_soil_indicators(sample: dict[str, Any]) -> dict[str, Any]:
             warnings.append("ESP interpretation requires soil-specific context and applicable guidance; no sodicity class is assigned.")
         else:
             warnings.append("ESP not calculated: exchangeable sodium and CEC must both use cmolc/kg-compatible units.")
-    return {"sample_id": sample.get("sample_id), "derived": derived, "warnings": warnings,
+    return {"sample_id": sample.get("sample_id"), "derived": derived, "warnings": warnings,
             "source_results_modified": False, "method": "gge_soil_indicators_v1"}

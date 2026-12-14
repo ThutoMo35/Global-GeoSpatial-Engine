@@ -389,6 +389,81 @@
       "status": "catalogue_only_not_connected",
       "url": "https://core.tdar.org/",
       "verification": "No machine API adapter enabled; respect repository access conditions."
+    },
+    {
+      "id": "openaq_air_quality",
+      "name": "OpenAQ API v3",
+      "owner": "OpenAQ",
+      "themes": [
+        "air_pollution",
+        "pm25",
+        "pm10",
+        "no2",
+        "so2",
+        "o3",
+        "co",
+        "black_carbon"
+      ],
+      "coverage": "Global; monitoring network coverage varies",
+      "interfaces": [
+        "REST API v3"
+      ],
+      "licence": "Provider-specific; preserve record-level source/licence metadata",
+      "authentication": "API key via X-API-Key header",
+      "secret_refs": [
+        "OPENAQ_API_KEY"
+      ],
+      "refresh": "On-demand; use bounded requests and cache by sensor/time window",
+      "status": "adapter_implemented_endpoint_verification_required",
+      "url": "https://docs.openaq.org/api",
+      "verification": "Use v3 locations, sensors and sensor measurement resources; validate station, sensor, unit, timestamps, flags and provider licence."
+    },
+    {
+      "id": "who_gho",
+      "name": "WHO Global Health Observatory OData API",
+      "owner": "World Health Organization",
+      "themes": [
+        "public_health",
+        "mortality",
+        "morbidity",
+        "risk_factors",
+        "health_indicators"
+      ],
+      "coverage": "Global; indicator and country availability varies",
+      "interfaces": [
+        "OData REST API"
+      ],
+      "licence": "Check WHO dataset terms and attribution",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "Indicator-specific; cache version and retrieval time",
+      "status": "adapter_implemented",
+      "url": "https://www.who.int/data/gho/info/gho-odata-api",
+      "verification": "Retain indicator definition, numerator, denominator, units, age/sex disaggregation, country and time period."
+    },
+    {
+      "id": "who_air_quality_v8",
+      "name": "WHO Ambient Air Quality Database V8",
+      "owner": "World Health Organization",
+      "themes": [
+        "air_pollution",
+        "pm25",
+        "pm10",
+        "no2",
+        "annual_city_means"
+      ],
+      "coverage": "8,023 settlements in 127 WHO Member States/areas; 2010-2024",
+      "interfaces": [
+        "Excel download",
+        "interactive database"
+      ],
+      "licence": "WHO terms; retain citation and release version",
+      "authentication": "Download; no real-time API",
+      "secret_refs": [],
+      "refresh": "Versioned releases, typically every 2-3 years",
+      "status": "catalogue_only_download_ingestion_required",
+      "url": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
+      "verification": "Annual city/town means, not station-level real-time data; heterogeneity and coverage gaps limit rankings."
     }
   ]
 }

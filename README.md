@@ -6,7 +6,7 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.3.1.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
+> **Current status: foundation / MVP scaffold, version 0.4.2.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
 
 ## Minimal operator interface
 The default dashboard must stay operational, not academic. It should expose only: System status, Start/Resume, Upload/Import, Open Map/Workspace, Generate/Export Report, and actionable Alerts. Statistical tests, model orchestration, outlier screening, gap analysis, provenance and verification run behind the scenes. Detailed diagnostics appear only in authorised drill-downs.
@@ -21,7 +21,7 @@ The default dashboard must stay operational, not academic. It should expose only
 
 Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
-## Backend analytical foundations
+## Archaeology and cultural heritage\n- Read-only Open Context API search with GeoJSON-LD/JSON-LD, WGS84 bounding-box and BCE/CE chronology filters.\n- Europeana Search API adapter requiring EUROPEANA_API_KEY in the X-Api-Key header.\n- ARIADNE and tDAR catalogue entries; no unverified machine API claims.\n- MCP tools expose provider discovery and bounded read-only archaeology search.\n- Preserve record-level rights, provenance and coordinate uncertainty; protect sensitive heritage locations.\n\n## Optional Java runtime\nThe Python core does not require Java. GGE can detect a Java runtime; use a supported JRE only for selected JVM-based GIS/ETL tools. See docs/JAVA_RUNTIME.md.\n\n## Backend analytical foundations
 - MAD modified z-score and IQR outlier screening; flags never auto-delete records.
 - Virgin, grey, knowledge and data-gap classification; gap filling must be labelled and traceable, never fabricated as observed data.
 - Numeric data validation and rejected-record reporting.

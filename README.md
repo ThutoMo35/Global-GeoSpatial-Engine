@@ -4,33 +4,24 @@
 
 Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
-GGE is designed to bring geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent so the platform can expand globally.
+GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.1.1.** This repository contains a runnable API foundation, GeoJSON validation, deterministic spatial utilities, security headers and structured exception handling. It does not yet contain global authoritative datasets, trained specialist models, operational engineering solvers or production deployment. Those are staged integrations, not claims of current capability.
+> **Current status: foundation / MVP scaffold, version 0.2.0.** The API foundation now includes deterministic spatial utilities, baseline security headers, structured exception handling, pluggable AI ensemble contracts, fail-safe primitives, vector novelty scoring and quarantined UTF-8 text upload with extractive preview. It does not yet include trained production models, a vector database, identity/RBAC, malware scanning, PDF/DOCX/OCR, semantic multi-document synthesis, STT/TTS providers, global authoritative datasets or production deployment.
 
-## MVP capabilities
-- FastAPI service with health and metadata endpoints.
-- GeoJSON FeatureCollection validation, coordinate bounds and geometry checks.
-- Bounding-box, feature-count and geometry-type summaries.
-- Geodesic area and distance helper functions using pyproj.
-- Dataset provenance metadata model.
-- Request IDs, baseline HTTP security headers and sanitised error responses.
-- Unit tests and container-ready development setup.
+## Current API
+- GET /health
+- GET /api/v1/info
+- GET /api/v1/countries
+- POST /api/v1/spatial/summary
+- POST /api/v1/documents/upload
+- GET /api/v1/documents/{document_id}/synthesis
 
-## Repository map
-```text
-.
-├── app/                  # API, core, models and spatial services
-├── country_profiles/     # Global and Botswana starter profiles
-├── docs/
-│   ├── legal/            # EULA, terms, privacy, liability and notices
-│   ├── security/         # Security architecture, threat model, response
-│   └── operations/       # Error handling, release and backup
-├── tests/
-├── Dockerfile
-├── docker-compose.yml
-└── pyproject.toml
-```
+Document intake currently accepts UTF-8 TXT, MD, CSV and JSON files up to 10 MiB. Files are stored under a quarantine directory; configure GGE_UPLOAD_DIR to a private, non-web-accessible location. Authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls must be added before production exposure.
+
+## AI and security design
+The AI orchestra exposes adapter contracts for backpropagation-trained networks, random forests and bounded decision-tree lookahead. CNN, temporal, graph and anomaly-detection specialists are documented as planned model families. No trained model weights are bundled. AI outputs are advisory; deterministic policy remains the security authority.
+
+A fail-safe state controller and cosine-similarity novelty helper are included. These are foundational primitives, not a complete security platform. Authentication, MFA, RBAC/ABAC, tenant isolation, vector database, secrets vault, rate limiting, SIEM and penetration testing remain outstanding.
 
 ## Quick start
 Python 3.11 or newer:
@@ -42,45 +33,25 @@ uvicorn app.main:app --reload
 pytest
 ```
 
-API docs are at `http://127.0.0.1:8000/docs` in development; health is at `/health`. Interactive docs are disabled when GGE_ENV=production.
-
-## API
-- `GET /health`
-- `GET /api/v1/info`
-- `GET /api/v1/countries`
-- `POST /api/v1/spatial/summary`
-
-Errors use a standard JSON envelope and request ID. See [Error Handling](docs/operations/ERROR_HANDLING.md).
+API docs are at http://127.0.0.1:8000/docs in development; disabled in production.
 
 ## Documentation
-Start at [Documentation Index](docs/README.md). Legal drafts: [Legal Index](docs/legal/README.md). Security: [Security Index](docs/security/README.md). Operations: [Operations Index](docs/operations/README.md).
+Start at [Documentation Index](docs/README.md). See [AI Orchestra](docs/AI_ORCHESTRA.md), [Dynamic Vector Security](docs/SECURITY_DYNAMIC_VECTOR.md), [Document and Voice Design](docs/DOCUMENTS_AND_VOICE.md), [Legal Index](docs/legal/README.md), [Security Index](docs/security/README.md), and [Operations Index](docs/operations/README.md).
 
-**Legal notice:** EULA, Terms, Privacy Notice, liability and disclaimer documents are draft templates, not legal advice or approved contracts. Complete all placeholders and obtain qualified legal/privacy review before production use. The Privacy Notice must match actual data flows, providers, retention and controller identity.
+Legal documents are draft templates, not legal advice or approved contracts. Complete placeholders and obtain qualified legal/privacy review before production use.
 
 ## Design principles
-- Local-first and cloud-connectable; external providers are optional adapters.
 - Deterministic calculations before AI interpretation.
-- Every dataset should carry source, licence, date, CRS, units and quality metadata.
-- Missing, stale, synthetic or uncertain data must be visible—not silently fabricated.
+- Every dataset carries source, licence, date, CRS, units and quality metadata.
+- Missing, stale, synthetic or uncertain data must be visible—not fabricated.
 - WGS84 (EPSG:4326) is the exchange default; metric calculations require an appropriate projected CRS.
 - Country profile and interface language are independent.
 - Human review is required for consequential environmental, planning and engineering decisions.
+- Synthetic fixtures are tests only, never measured environmental evidence.
 
-## Planned architecture
-1. PostgreSQL/PostGIS, DuckDB, raster/object storage and STAC catalogue.
-2. Global country profiles, administrative boundaries, settlement hierarchies and CRS registry.
-3. Spatial statistics, raster/vector processing, terrain and spatiotemporal analysis.
-4. Climate, hydrology, groundwater, biodiversity, soils, pollution and EIA/EMP.
-5. Civil, transport, water, geotechnical, construction and agricultural engineering modules.
-6. Conservation, mobility, communications and infrastructure interaction.
-7. Research discovery, evidence grading, citations and retraction tracking.
-8. Specialist AI agents, model routing, memory and MCP/API gateway.
-9. Independent verification, uncertainty, provenance and human approval.
+## Planned platform
+PostgreSQL/PostGIS, DuckDB, raster/object storage, STAC, global country profiles, climate/hydrology/biodiversity/soil/EIA, engineering solvers, research evidence, specialist AI agents, memory, MCP/API gateway, independent verification and human approval.
 
-## Data and scientific integrity
-No API keys or private credentials belong in Git. Provider adapters must document authentication, coverage, attribution, rate limits, commercial-use conditions and data licences. OpenStreetMap data requires ODbL attribution and compliance. Third-party data, imagery, models and services retain their own terms. Synthetic fixtures are for tests only and are not observed evidence.
+GGE is decision support, not professional certification. Protect sensitive species coordinates and personal/household data. Third-party datasets, imagery, models and services retain their own licences and terms.
 
-GGE is decision support, not professional certification. Do not use unverified outputs alone for structural design, drilling, water safety, land rights, environmental permitting or other high-consequence decisions. Protect sensitive species locations and personal/household data.
-
-## Contributing and licence
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Roadmap](docs/ROADMAP.md) and [Apache-2.0 licence](LICENSE). Third-party datasets, models, libraries and services are not relicensed by this repository.
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Roadmap](docs/ROADMAP.md) and [Apache-2.0 licence](LICENSE).

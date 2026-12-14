@@ -10,6 +10,7 @@ from app.services.environmental_health import provider_catalog as environmental_
 from app.services.earth_intelligence import catalogue as earth_catalogue, sdg_goals, sdg_observations, weather, geology, usgs_water, detect_patterns, cluster_spatial_points
 from app.services.connectivity import connector_catalogue, validate_connector_manifest
 from app.services.cbnrm import cbnrm_catalogue, validate_cb_nrm_project
+from app.services.fluid_dynamics import FORMULAE as fluid_formulae, dimensionless_groups, divergence_2d
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -135,6 +136,28 @@ def gge_botswana_cbnrm_catalogue() -> dict:
 def gge_botswana_cbnrm_screen(project: dict) -> dict:
     """Perform an initial CBNRM planning completeness screen, not legal approval."""
     return validate_cb_nrm_project(project)
+
+@mcp.tool()
+def gge_fluid_dynamics_formulae() -> dict:
+    """Return Navier-Stokes, continuity, stress, energy and dimensionless formulae."""
+    return fluid_formulae
+
+@mcp.tool()
+def gge_fluid_dimensionless_groups(density: float, velocity: float, length: float,
+                                   dynamic_viscosity: float, gravity: float = 9.80665,
+                                   surface_tension: float | None = None,
+                                   thermal_conductivity: float | None = None,
+                                   specific_heat: float | None = None) -> dict:
+    """Calculate Reynolds, Froude and optional Weber and thermal Peclet groups."""
+    return dimensionless_groups(density=density, velocity=velocity, length=length,
+        dynamic_viscosity=dynamic_viscosity, gravity=gravity, surface_tension=surface_tension,
+        thermal_conductivity=thermal_conductivity, specific_heat=specific_heat)
+
+@mcp.tool()
+def gge_fluid_continuity_check_2d(u_x: list[list[float]], u_y: list[list[float]],
+                                  dx: float, dy: float) -> dict:
+    """Estimate 2D incompressibility divergence using central differences; not a CFD solver."""
+    return divergence_2d(u_x, u_y, dx, dy)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

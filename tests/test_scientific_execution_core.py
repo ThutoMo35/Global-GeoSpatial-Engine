@@ -45,7 +45,7 @@ def test_provider_rights_fail_closed():
  with pytest.raises(ValueError):fetch_provider_data("https://invalid.example",{})
 
 def test_native_csv_geojson_readers(tmp_path):
- csv=tmp_path/"a.csv";csv.write_text("name,value\\nA,4\\n")
+ csv=tmp_path/"a.csv";csv.write_text("name,value\nA,4\n")
  assert read_research_file(str(csv))["records"][0]["value"]=="4"
  geo=tmp_path/"a.geojson";geo.write_text('{"type":"FeatureCollection","features":[{"type":"Feature","geometry":null,"properties":{}}]}')
  assert read_research_file(str(geo))["count"]==1

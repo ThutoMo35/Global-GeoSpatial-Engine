@@ -5,6 +5,7 @@ from app.services.evidence_guard import Evidence, assess_claims
 from app.services.experiment_engine import enumerate_factorial_design, linear_extrapolation
 from app.services.archaeology import provider_catalog, search_archaeology
 from app.services.java_runtime import java_runtime_status
+from app.services.analytics import profile_table
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -40,6 +41,11 @@ def gge_archaeology_search(provider: str, query: str, limit: int = 10,
     """Read-only archaeological discovery. Open Context or Europeana only."""
     return search_archaeology(provider, query, limit=limit, bbox=bbox,
                               start_year=start_year, stop_year=stop_year)
+
+@mcp.tool()
+def gge_profile_table(records: list[dict]) -> dict:
+    """Profile up to 10,000 tabular JSON records; flags but never deletes outliers."""
+    return profile_table(records)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

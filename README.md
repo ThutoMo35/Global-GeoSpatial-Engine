@@ -6,124 +6,81 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE is designed to bring geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent so the platform can expand globally.
 
-> **Current status: foundation / MVP scaffold.** This repository contains a runnable API foundation, validated GeoJSON ingestion, deterministic spatial utilities, health/status endpoints and tests. It does not yet contain global authoritative datasets, trained specialist models, operational engineering solvers or production deployment. Those are staged integrations, not claims of current capability.
-
-## Design principles
-
-- Local-first and cloud-connectable; external providers are optional adapters.
-- Deterministic calculations before AI interpretation.
-- Every dataset should carry source, licence, date, CRS, units and quality metadata.
-- Missing, stale, synthetic or uncertain data must be visible—not silently fabricated.
-- WGS84 (EPSG:4326) is the exchange default; metric calculations require an appropriate projected CRS.
-- Country profile and interface language are configured independently.
-- Human review is required for consequential environmental, planning and engineering decisions.
+> **Current status: foundation / MVP scaffold, version 0.1.1.** This repository contains a runnable API foundation, GeoJSON validation, deterministic spatial utilities, security headers and structured exception handling. It does not yet contain global authoritative datasets, trained specialist models, operational engineering solvers or production deployment. Those are staged integrations, not claims of current capability.
 
 ## MVP capabilities
-
 - FastAPI service with health and metadata endpoints.
-- GeoJSON FeatureCollection validation and ingestion.
-- Coordinate range and geometry validation.
+- GeoJSON FeatureCollection validation, coordinate bounds and geometry checks.
 - Bounding-box, feature-count and geometry-type summaries.
-- Deterministic geodesic area and distance helpers using pyproj.
+- Geodesic area and distance helper functions using pyproj.
 - Dataset provenance metadata model.
+- Request IDs, baseline HTTP security headers and sanitised error responses.
 - Unit tests and container-ready development setup.
 
 ## Repository map
-
 ```text
 .
-├── app/
-│   ├── api/routes/
-│   ├── core/
-│   ├── models/
-│   └── services/
-├── country_profiles/
-│   ├── global.json
-│   └── botswana.json
+├── app/                  # API, core, models and spatial services
+├── country_profiles/     # Global and Botswana starter profiles
 ├── docs/
+│   ├── legal/            # EULA, terms, privacy, liability and notices
+│   ├── security/         # Security architecture, threat model, response
+│   └── operations/       # Error handling, release and backup
 ├── tests/
-├── .env.example
 ├── Dockerfile
 ├── docker-compose.yml
-├── pyproject.toml
-└── README.md
+└── pyproject.toml
 ```
 
 ## Quick start
-
-Python 3.11 or newer is recommended. Use a virtual environment.
-
+Python 3.11 or newer:
 ```bash
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
 uvicorn app.main:app --reload
-```
-
-Open `http://127.0.0.1:8000/docs` for the interactive API documentation and `http://127.0.0.1:8000/health` for the health check.
-
-Run tests:
-
-```bash
 pytest
 ```
 
-Docker:
+API docs are at `http://127.0.0.1:8000/docs` in development; health is at `/health`. Interactive docs are disabled when GGE_ENV=production.
 
-```bash
-docker compose up --build
-```
+## API
+- `GET /health`
+- `GET /api/v1/info`
+- `GET /api/v1/countries`
+- `POST /api/v1/spatial/summary`
 
-## API overview
+Errors use a standard JSON envelope and request ID. See [Error Handling](docs/operations/ERROR_HANDLING.md).
 
-- `GET /health` — process health.
-- `GET /api/v1/info` — service version and declared MVP capabilities.
-- `GET /api/v1/countries` — available country profiles.
-- `POST /api/v1/spatial/summary` — validate and summarize a GeoJSON FeatureCollection.
+## Documentation
+Start at [Documentation Index](docs/README.md). Legal drafts: [Legal Index](docs/legal/README.md). Security: [Security Index](docs/security/README.md). Operations: [Operations Index](docs/operations/README.md).
 
-Example request body for `/api/v1/spatial/summary`:
+**Legal notice:** EULA, Terms, Privacy Notice, liability and disclaimer documents are draft templates, not legal advice or approved contracts. Complete all placeholders and obtain qualified legal/privacy review before production use. The Privacy Notice must match actual data flows, providers, retention and controller identity.
 
-```json
-{
-  "type": "FeatureCollection",
-  "features": [
-    {
-      "type": "Feature",
-      "properties": {"name": "example point"},
-      "geometry": {"type": "Point", "coordinates": [25.9, -24.6]}
-    }
-  ]
-}
-```
-
-Coordinates in GeoJSON are longitude, latitude in WGS84. The API rejects out-of-range coordinates and invalid geometries. This endpoint is a lightweight MVP validator, not a replacement for full GIS topology/quality-control workflows.
+## Design principles
+- Local-first and cloud-connectable; external providers are optional adapters.
+- Deterministic calculations before AI interpretation.
+- Every dataset should carry source, licence, date, CRS, units and quality metadata.
+- Missing, stale, synthetic or uncertain data must be visible—not silently fabricated.
+- WGS84 (EPSG:4326) is the exchange default; metric calculations require an appropriate projected CRS.
+- Country profile and interface language are independent.
+- Human review is required for consequential environmental, planning and engineering decisions.
 
 ## Planned architecture
+1. PostgreSQL/PostGIS, DuckDB, raster/object storage and STAC catalogue.
+2. Global country profiles, administrative boundaries, settlement hierarchies and CRS registry.
+3. Spatial statistics, raster/vector processing, terrain and spatiotemporal analysis.
+4. Climate, hydrology, groundwater, biodiversity, soils, pollution and EIA/EMP.
+5. Civil, transport, water, geotechnical, construction and agricultural engineering modules.
+6. Conservation, mobility, communications and infrastructure interaction.
+7. Research discovery, evidence grading, citations and retraction tracking.
+8. Specialist AI agents, model routing, memory and MCP/API gateway.
+9. Independent verification, uncertainty, provenance and human approval.
 
-1. **Data foundation:** PostgreSQL/PostGIS, DuckDB, raster/object storage, STAC catalogue and provider adapters.
-2. **Global geography:** country registries, administrative boundaries, settlement hierarchies, local CRS registries, map styles and coverage/licence metadata.
-3. **Spatial intelligence:** raster/vector processing, density, hotspots, interpolation, overlays, terrain and spatiotemporal analysis.
-4. **Environmental intelligence:** climate, rainfall, drought, desertification, hydrology, groundwater, soils, biodiversity, pollution and EIA/EMP workflows.
-5. **Engineering intelligence:** civil, transport, water, soil/geotechnical, construction and agricultural calculation modules with validation and professional review gates.
-6. **Conservation, mobility and connectivity:** protected areas, corridors, roads, rail, aviation, communications and infrastructure interaction.
-7. **Research intelligence:** lawful scholarly discovery, evidence grading, citation management and source/retraction tracking.
-8. **AI orchestration:** specialist agents, retrieval, model routing, memory and MCP/API gateway—always grounded in cited data and deterministic tools.
-9. **Independent verification:** schema checks, CRS/unit checks, uncertainty reporting, provenance, audit trails and human approval.
+## Data and scientific integrity
+No API keys or private credentials belong in Git. Provider adapters must document authentication, coverage, attribution, rate limits, commercial-use conditions and data licences. OpenStreetMap data requires ODbL attribution and compliance. Third-party data, imagery, models and services retain their own terms. Synthetic fixtures are for tests only and are not observed evidence.
 
-## Data and provider policy
+GGE is decision support, not professional certification. Do not use unverified outputs alone for structural design, drilling, water safety, land rights, environmental permitting or other high-consequence decisions. Protect sensitive species locations and personal/household data.
 
-No API keys or private credentials belong in Git. Copy `.env.example` to `.env` for local configuration. Provider adapters must document authentication, coverage, attribution, rate limits, commercial-use conditions and data licences. Do not assume that public access means unrestricted reuse.
-
-OpenStreetMap data requires ODbL attribution and compliance. Satellite, biodiversity, demographic, cadastral and commercial imagery datasets each retain their own terms. Synthetic fixtures are for software tests only and must never be represented as observed environmental or engineering data.
-
-## Safety and scientific integrity
-
-GGE is decision support, not a professional certification system. Predictions must expose assumptions, training/evaluation scope and uncertainty. Do not use unverified outputs for structural design, drilling, water safety, land rights, environmental permitting or other high-consequence decisions. Sensitive species locations and personal/household data require access controls and minimisation.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md) and [docs/ROADMAP.md](docs/ROADMAP.md). Contributions should include tests, provenance/licensing notes where relevant, and explicit limitations.
-
-## Licence
-
-The repository's source-code licence is Apache-2.0. Third-party datasets, models, libraries and services are **not** relicensed by this repository; their own terms apply.
+## Contributing and licence
+See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Roadmap](docs/ROADMAP.md) and [Apache-2.0 licence](LICENSE). Third-party datasets, models, libraries and services are not relicensed by this repository.

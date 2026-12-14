@@ -17,6 +17,7 @@ from app.services.science_processes import scientific_process_catalogue,screen_o
 from app.services.device_discovery import discover_local_devices,device_connection_policy
 from app.services.temporal_layers import ingest_features,query_features
 from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
+from app.services.data_transform import transform_records
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -253,6 +254,11 @@ def gge_temporal_map_query(layer: str, start: str | None = None,
                            limit: int = 5000) -> dict:
     """Query historical intervals or latest-known feature snapshot at a given time."""
     return query_features(layer, start, end, at, limit)
+
+@mcp.tool()
+def gge_transform_data(records: list[dict], operations: list[dict]) -> dict:
+    """Apply bounded, allowlisted deterministic transformations to tabular records."""
+    return transform_records(records, operations)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

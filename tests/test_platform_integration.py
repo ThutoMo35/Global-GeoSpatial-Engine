@@ -14,7 +14,7 @@ def test_all_core_routers_are_mounted():
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
   "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
   "/api/v1/science/processes","/api/v1/devices/discover",
-  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue"}
+  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():
@@ -29,6 +29,9 @@ def test_platform_health_and_openapi_are_available():
  assert "/api/v1/data/transform" in schema.json()["paths"]
  assert "/api/v1/science/soil-tests/ingest" in schema.json()["paths"]
  assert "/api/v1/science/water-composition/ingest" in schema.json()["paths"]
+ assert "/api/v1/science/soil-tests/derived" in schema.json()["paths"]
+ assert "/api/v1/science/water-composition/derived" in schema.json()["paths"]
+ assert "/api/v1/knowledge/search" in schema.json()["paths"]
 
 def test_static_catalogues_are_valid_json():
  for path in (ROOT/"catalog/providers.json",ROOT/"config/drivers.json"):
@@ -77,3 +80,8 @@ def test_soil_and_water_composition_ingestion_api(tmp_path, monkeypatch):
  assert water_response.json()["matrix"]=="water"
  assert soil_response.json()["storage_status"]=="quarantined_original_batch"
  assert water_response.json()["screening"]["accepted"]==1
+
+def test_scientific_knowledge_api_search():
+ response=client.get("/api/v1/knowledge/search",params={"q":"Darcy aquifer","domain":"hydrogeology"})
+ assert response.status_code==200, response.text
+ assert response.json()["items"][0]["name"]=="Darcy's law"

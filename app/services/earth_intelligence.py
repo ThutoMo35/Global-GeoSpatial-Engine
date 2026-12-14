@@ -124,3 +124,46 @@ def detect_patterns(values:list[float], window:int=5, z_threshold:float=2.5, cus
          "rolling_mean":rolling,"cusum_change_signal_indices":shifts,
          "limitations":"Indices refer to input order; provide evenly spaced observations for temporal interpretation. Signals are exploratory, not causal or automatically confirmed change points.",
          "observations_modified":False}
+
+def cluster_spatial_points(points:list[dict],epsilon_km:float=10.0,min_samples:int=3)->dict:
+ """Bounded DBSCAN-like clustering for WGS84 point observations using haversine distance."""
+ if not 1<=len(points)<=5000: raise ValueError("Provide 1..5000 spatial points.")
+ if not 0<epsilon_km<=500 or not 1<=min_samples<=len(points): raise ValueError("Invalid epsilon_km or min_samples.")
+ coords=[]
+ for i,p in enumerate(points):
+  lat=p.get("latitude"); lon=p.get("longitude")
+  if not isinstance(lat,(int,float)) or not isinstance(lon,(int,float)) or not -90<=lat<=90 or not -180<=lon<=180:
+   raise ValueError(f"Point {i} must contain valid WGS84 latitude and longitude.")
+  coords.append((float(lat),float(lon)))
+ def distance(a,b):
+  rad=math.pi/180
+  dlat=(b[0]-a[0])*rad; dlon=(b[1]-a[1])*rad
+  h=math.sin(dlat/2)**2+math.cos(a[0]*rad)*math.cos(b[0]*rad)*math.sin(dlon/2)**2
+  return 6371.0088*2*math.asin(min(1,math.sqrt(h)))
+ neighbours=[[j for j,q in enumerate(coords) if distance(p,q)<=epsilon_km] for p in coords]
+ labels=[None]*len(points); cluster=0
+ for i in range(len(points)):
+  if labels[i] is not None: continue
+  if len(neighbours[i])<min_samples:
+   labels[i]=-1; continue
+  labels[i]=cluster; queue=list(neighbours[i]); seen=set(queue)
+  while queue:
+   j=queue.pop(0)
+   if labels[j]==-1: labels[j]=cluster
+   if labels[j] is not None: continue
+   labels[j]=cluster
+   if len(neighbours[j])>=min_samples:
+    for k in neighbours[j]:
+     if k not in seen: seen.add(k); queue.append(k)
+  cluster+=1
+ groups=[]
+ for cid in range(cluster):
+  members=[i for i,label in enumerate(labels) if label==cid]
+  groups.append({"cluster":cid,"point_indices":members,"count":len(members),
+                 "centroid":{"latitude":sum(coords[i][0] for i in members)/len(members),
+                             "longitude":sum(coords[i][1] for i in members)/len(members)}})
+ return {"algorithm":"haversine_dbscan_v1","clusters":groups,
+         "noise_indices":[i for i,label in enumerate(labels) if label==-1],
+         "epsilon_km":epsilon_km,"min_samples":min_samples,
+         "limitations":"Density clusters depend on selected scale and sampling effort; not proof of a causal hotspot.",
+         "observations_modified":False}

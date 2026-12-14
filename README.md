@@ -171,3 +171,58 @@ Uploads are limited to 100 MiB, stored as original bytes in quarantine, and hash
 ### Software and data licensing
 
 GGE source code is declared Apache-2.0 in `pyproject.toml` and includes the Apache 2.0 licence text. This does not grant rights to third-party datasets, APIs, trademarks, software or scientific publications. Provider-specific licence, attribution, commercial-use, redistribution, rate-limit and authentication obligations must be checked and recorded per dataset/version. No third-party algorithm or dataset is assumed to be licence-free merely because its formula or API is publicly documented.
+
+
+## Scientific Execution and Research Core (0.7)
+
+### Scientific mathematics and numerical methods
+
+The execution core is exposed under `/api/v1/research/scientific-core`:
+
+- `GET /catalogue`: unit definitions and theorem/numerical-method registry.
+- `POST /units/convert`: SI-based dimensional compatibility and conversion.
+- `POST /symbolic/simplify`: optional SymPy symbolic simplification.
+- `POST /integrate`: composite trapezoidal integration of allowlisted arithmetic expressions.
+- `POST /differentiate`: second-order central finite differences.
+- `POST /ode/rk4`: classical fourth-order Runge–Kutta for a scalar RHS and vector initial state.
+- `POST /pde/heat-1d`: explicit 1D heat-equation FTCS solver with Fourier-number stability gate.
+- `POST /optimise/golden-section`: bounded one-dimensional unimodal minimisation.
+- `POST /matrix/multiply`: dense matrix multiplication.
+- `POST /validation/uncertainty`: seeded Monte Carlo uncertainty propagation.
+- `POST /validation/sensitivity`: finite-difference parameter sensitivity.
+- `GET /reproducibility`: canonical parameter/source manifest and SHA-256.
+
+The arithmetic expression evaluator uses an AST allowlist; it does not call Python eval/exec. Inputs to numerical methods must be supplied in consistent units. The unit catalogue currently provides a deliberately bounded set of common SI and environmental units, not a complete replacement for UCUM. Symbolic processing requires the `symbolic` extra.
+
+### Theorem and algorithm registry
+
+`scientific_core.method_registry()` associates numerical methods with test names. Methods are labelled executable or reference-only. Gauss divergence, Stokes and Buckingham Pi are reference-only until domain-specific numerical implementations, proof/assumption records and validation tests are complete. Theorems are not interchangeable with solvers.
+
+### Research readers
+
+`GET /api/v1/research/uploads/{upload_id}/read` reads quarantined uploads using format-specific readers:
+- PDF: pypdf text extraction.
+- CSV/TSV and JSON/GeoJSON: Python standard library.
+- NetCDF: xarray (with NetCDF backend).
+- GeoTIFF: rasterio.
+- GeoPackage and shapefile: GeoPandas/pyogrio.
+- XLS/XLSX: pandas with openpyxl/xlrd.
+
+Install only the needed optional groups, or `pip install -e '.[research]'`. Reader dependencies are optional to keep the base GGE installation lean. Reads are bounded; GIS/raster previews expose metadata and bounded previews rather than loading arbitrary full datasets into API responses. Shapefiles require their associated sidecar files; package them as a supported archive only after a safe archive reader is implemented.
+
+### Live data connectors and licence controls
+
+- `GET /api/v1/research/connectors`
+- `POST /api/v1/research/connectors/{connector_id}/fetch`
+
+Fixed-endpoint HTTP adapters are provided for Open-Meteo weather, Open-Meteo marine, GBIF occurrence search and NASA CMR granule search. User-supplied URLs are never fetched. The connectors attach retrieval timestamps, request parameters, response SHA-256 and attribution/licence metadata.
+
+Open-Meteo's free API is blocked for commercial-purpose requests; use its commercial plan/permission. GBIF and NASA records require collection/record-level licence review. A declared licence is provenance supplied by the caller, not independent verification. Do not redistribute data or use it commercially until the dataset's actual licence and provider terms have been checked. Other catalogued providers remain catalogue-only until their dedicated adapters and product-level rights checks are implemented.
+
+### Scientific validation boundaries
+
+Monte Carlo results depend on the selected input distributions and model; the current implementation uses independent normal inputs and reports the seed. Sensitivity is a local finite-difference estimate. The heat solver is a simple explicit 1D constant-diffusivity model with fixed Dirichlet boundaries; it is not a general CFD or geophysical PDE solver. RK4 is fixed-step and does not provide adaptive error control. Golden-section optimisation assumes a unimodal objective on the interval. Matrix operations currently cover dense multiplication, not a sparse linear algebra suite.
+
+### Security and deployment
+
+Research upload and read APIs are not yet a multi-user secure research workspace. Before public deployment, add authentication/authorization, quotas, malware scanning, retention/deletion controls, private object storage, audit access logs, outbound network policy and connector-specific rate limits. Provider connectors use fixed hosts and do not accept arbitrary URLs, but production deployments should additionally configure egress allowlists and secret management.

@@ -20,6 +20,7 @@ from app.services.ecological_research import biodiversity_indices,ecological_pro
 from app.services.data_transform import transform_records
 from app.services.system_workflow import workflow_catalogue
 from app.services.environmental_samples import screen_sample_batch, soil_test_catalogue, water_composition_catalogue
+from app.services.scientific_knowledge import knowledge_catalogue, search_knowledge
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -299,3 +300,17 @@ def gge_screen_soil_tests(records: list[dict]) -> dict:
 def gge_screen_water_composition(records: list[dict]) -> dict:
     """Screen structured water composition results for intake completeness and data quality."""
     return screen_sample_batch(records, "water")
+
+
+@mcp.tool()
+def gge_scientific_knowledge_catalogue(domain: str | None = None,
+                                      kind: str | None = None) -> dict:
+    """Browse geoscience and environmental theorems, laws, theories, concepts and models."""
+    return knowledge_catalogue(domain=domain, kind=kind)
+
+
+@mcp.tool()
+def gge_scientific_knowledge_search(query: str, domain: str | None = None,
+                                   kind: str | None = None, limit: int = 20) -> dict:
+    """Search the GGE scientific knowledge index with applicability and limitation notes."""
+    return search_knowledge(query, domain=domain, kind=kind, limit=limit)

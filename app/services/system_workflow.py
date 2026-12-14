@@ -52,10 +52,16 @@ def _connect(db_path: str | None = None) -> sqlite3.Connection:
         "UPDATE workflow_runs SET current_stage=? WHERE current_stage IS NULL AND stage_index < ?",
         (STAGE_IDS[0], len(STAGE_IDS)),
     )
-    conn.execute(
-        "UPDATE workflow_runs SET completed_stages=? WHERE completed_stages='[]' AND stage_index > 0",
-        (json.dumps(STAGE_IDS),),
-    )
+    # Preserve the true completed prefix when migrating legacy linear runs.
+    legacy = conn.execute(
+        "SELECT run_id, stage_index FROM workflow_runs WHERE completed_stages='[]' AND stage_index > 0"
+    ).fetchall()
+    for row in legacy:
+        prefix = STAGE_IDS[:min(row["stage_index"], len(STAGE_IDS))]
+        conn.execute(
+            "UPDATE workflow_runs SET completed_stages=? WHERE run_id=?",
+            (json.dumps(prefix), row["run_id"]),
+        )
     conn.commit()
     return conn
 

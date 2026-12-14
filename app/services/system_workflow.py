@@ -60,9 +60,16 @@ def _connect(db_path: str | None = None) -> sqlite3.Connection:
     return conn
 
 
+def _linear_definition() -> dict[str, Any]:
+    stages = []
+    for index, stage in enumerate(STAGES):
+        stages.append({**stage, "next": [STAGE_IDS[index + 1]] if index + 1 < len(STAGE_IDS) else []})
+    return {"start": STAGE_IDS[0], "stages": stages}
+
+
 def _validate_definition(definition: dict[str, Any] | None) -> dict[str, Any]:
     if definition is None:
-        return {"start": STAGE_IDS[0], "stages": STAGES}
+        return _linear_definition()
     if not isinstance(definition, dict) or not isinstance(definition.get("stages"), list):
         raise ValueError("dynamic definition must contain a stages list")
     stages = definition["stages"]
@@ -150,7 +157,7 @@ def create_workflow(
         raise ValueError("project or objective exceeds the allowed length")
     if mode not in {"linear", "dynamic"}:
         raise ValueError("mode must be linear or dynamic")
-    graph = _validate_definition(definition) if mode == "dynamic" else _validate_definition(None)
+    graph = _validate_definition(definition) if mode == "dynamic" else _linear_definition()
     now = datetime.now(timezone.utc).isoformat()
     run_id = str(uuid.uuid4())
     first = graph["start"]
@@ -174,7 +181,7 @@ def get_workflow(run_id: str, db_path: str | None = None) -> dict[str, Any]:
     if row is None:
         raise KeyError("workflow run not found")
     events = json.loads(row["events"])
-    graph = json.loads(row["workflow_definition"]) if row["workflow_definition"] else _validate_definition(None)
+    graph = json.loads(row["workflow_definition"]) if row["workflow_definition"] else _linear_definition()
     completed = json.loads(row["completed_stages"])
     return {
         "run_id": row["run_id"], "project": row["project"], "objective": row["objective"],

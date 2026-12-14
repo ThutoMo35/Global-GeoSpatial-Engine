@@ -17,6 +17,8 @@ from app.api.routes.earth_intelligence import router as earth_intelligence_route
 from app.api.routes.connectivity import router as connectivity_router
 from app.api.routes.cbnrm import router as cbnrm_router
 from app.api.routes.fluid_dynamics import router as fluid_dynamics_router
+from app.api.routes.geoscience import router as geoscience_router
+from app.api.routes.reengineering import router as reengineering_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -32,7 +34,7 @@ logging.basicConfig(
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.6.1",
+    version="0.6.2",
     description="Global geospatial intelligence foundation API.",
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,
@@ -54,6 +56,8 @@ app.include_router(earth_intelligence_router, prefix=settings.api_prefix)
 app.include_router(connectivity_router, prefix=settings.api_prefix)
 app.include_router(cbnrm_router, prefix=settings.api_prefix)
 app.include_router(fluid_dynamics_router, prefix=settings.api_prefix)
+app.include_router(geoscience_router, prefix=settings.api_prefix)
+app.include_router(reengineering_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

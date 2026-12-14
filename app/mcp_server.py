@@ -13,8 +13,8 @@ from app.services.cbnrm import cbnrm_catalogue, validate_cb_nrm_project
 from app.services.fluid_dynamics import FORMULAE as fluid_formulae, dimensionless_groups, divergence_2d
 from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES as geoscience_hypotheses, darcy_flow, water_balance, tectonic_velocity_from_euler_pole
 from app.services.reengineering import cycle_blueprint
-from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES as geoscience_hypotheses, darcy_flow, water_balance, tectonic_velocity_from_euler_pole
-from app.services.reengineering import cycle_blueprint
+from app.services.science_processes import scientific_process_catalogue,screen_observations,descriptive_summary
+from app.services.device_discovery import discover_local_devices,device_connection_policy
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -202,6 +202,32 @@ def gge_plate_euler_pole_speed(latitude_deg: float, longitude_deg: float,
 def gge_reengineering_cycle() -> dict:
     """Return gated inspect-test-diagnose-repair-verify re-engineering workflow."""
     return cycle_blueprint()
+
+
+@mcp.tool()
+def gge_scientific_processes() -> dict:
+    """Return scientific process stages, QA/QC and reproducibility principles."""
+    return scientific_process_catalogue()
+
+@mcp.tool()
+def gge_screen_observations(records: list[dict]) -> dict:
+    """Validate environmental/sensor observation records without modifying them."""
+    return screen_observations(records)
+
+@mcp.tool()
+def gge_observation_summary(records: list[dict]) -> dict:
+    """Calculate descriptive summaries for fully screened observation batches."""
+    return descriptive_summary(records)
+
+@mcp.tool()
+def gge_local_device_discovery() -> dict:
+    """Passively enumerate locally visible USB/serial devices; never scans networks."""
+    return discover_local_devices()
+
+@mcp.tool()
+def gge_device_connection_policy() -> dict:
+    """Return safe device trust, connection and ingestion requirements."""
+    return device_connection_policy()
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

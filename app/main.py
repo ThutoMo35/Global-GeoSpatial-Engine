@@ -1,14 +1,36 @@
+import logging
+
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes.meta import router as meta_router
 from app.api.routes.spatial import router as spatial_router
 from app.core.config import settings
+from app.core.errors import (
+    http_exception_handler,
+    unhandled_exception_handler,
+    validation_exception_handler,
+)
+from app.core.middleware import SecurityHeadersMiddleware
+
+logging.basicConfig(
+    level=getattr(logging, settings.log_level.upper(), logging.INFO),
+    format="%(asctime)s %(levelname)s %(name)s %(message)s",
+)
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.1.0",
+    version="0.1.1",
     description="Global geospatial intelligence foundation API.",
+    docs_url="/docs" if settings.environment != "production" else None,
+    redoc_url="/redoc" if settings.environment != "production" else None,
 )
+
+app.add_middleware(SecurityHeadersMiddleware)
+app.add_exception_handler(StarletteHTTPException, http_exception_handler)
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
+app.add_exception_handler(Exception, unhandled_exception_handler)
 
 app.include_router(meta_router, prefix=settings.api_prefix)
 app.include_router(spatial_router, prefix=settings.api_prefix)

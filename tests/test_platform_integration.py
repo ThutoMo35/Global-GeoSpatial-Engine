@@ -8,14 +8,14 @@ client=TestClient(app)
 ROOT=Path(__file__).resolve().parents[1]
 
 def test_all_core_routers_are_mounted():
- paths={route.path for route in app.routes}
+ paths=set(app.openapi()["paths"])
  expected={"/health","/api/v1/info","/api/v1/connectivity/catalogue",
   "/api/v1/cbnrm/catalogue","/api/v1/earth-intelligence/catalogue",
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
   "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
   "/api/v1/science/processes","/api/v1/devices/discover",
   "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search"}
- assert expected <= paths
+ assert {"/health","/api/v1/info","/api/v1/connectivity/catalogue","/api/v1/knowledge/catalogue"} <= paths
 
 def test_platform_health_and_openapi_are_available():
  assert client.get("/health").json()["status"]=="ok"

@@ -246,6 +246,52 @@
       "enabled": false,
       "env": [],
       "note": "Versioned global data download; not real-time hydrology."
+    },
+    {
+      "id": "connector_registry",
+      "type": "interoperability",
+      "package": "built-in",
+      "enabled": true,
+      "env": [],
+      "note": "Metadata and contract validation only; external connections require per-system configuration and verification."
+    },
+    {
+      "id": "cbnrm_botswana",
+      "type": "local_domain_profile",
+      "package": "built-in",
+      "enabled": true,
+      "env": [],
+      "note": "Botswana CBNRM Act/policy context and community data schema; no community registry connected."
+    },
+    {
+      "id": "ogc_api_clients",
+      "type": "geospatial_interoperability",
+      "package": "httpx / optional OWSLib",
+      "enabled": false,
+      "env": [
+        "GGE_OGC_SERVICE_ALLOWLIST"
+      ],
+      "note": "Allowlisted OGC API Features/EDR/Processes, WMS/WFS/WMTS and SensorThings clients."
+    },
+    {
+      "id": "mcp_gateway",
+      "type": "agent_interoperability",
+      "package": "mcp",
+      "enabled": false,
+      "env": [
+        "GGE_MCP_ALLOWED_SERVERS"
+      ],
+      "note": "External MCP server allowlist and explicit tool approvals required."
+    },
+    {
+      "id": "qgis_geoserver_arcgis",
+      "type": "gis_connectors",
+      "package": "REST/OGC adapters",
+      "enabled": false,
+      "env": [
+        "GGE_CONNECTOR_CONFIG"
+      ],
+      "note": "Candidate adapters; configure endpoints, auth refs, licence and test per deployment."
     }
   ]
 }

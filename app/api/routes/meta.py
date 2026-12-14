@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.6.4",
+        "version": "0.6.5",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,

@@ -96,7 +96,7 @@ Added equation references and bounded screening calculations for plate kinematic
 CI note: pull-request checks execute the full pytest suite followed by Ruff linting; a failed checkout is an infrastructure/ref-resolution failure, not a test result.
 
 
-## End-to-end system workflow (0.6.6)
+## End-to-end system workflow (0.6.6; linear and dynamic)
 
 GGE includes a persistent, evidence-gated project workflow that coordinates the scientific lifecycle:
 
@@ -110,6 +110,6 @@ GGE includes a persistent, evidence-gated project workflow that coordinates the 
 8. Versioned reporting and publication.
 9. Archival of reproducible inputs, outputs and audit history.
 
-The workflow state machine persists runs in SQLite (GGE_WORKFLOW_DB, default var/workflows.sqlite3). API: GET /api/v1/workflow/catalogue, POST /api/v1/workflow/runs, GET /api/v1/workflow/runs/{run_id}, and POST /api/v1/workflow/runs/{run_id}/advance. Each stage requires evidence; the human-review stage requires approved=true before publication can proceed. MCP exposes the workflow catalogue as gge_system_workflow_catalogue.
+The workflow engine supports two modes: linear mode follows a fixed sequence; dynamic mode follows a validated directed acyclic graph (DAG) and requires an explicit operator choice at branch points. Custom dynamic definitions provide a start stage and stage objects with id, name, purpose and allowed next stage IDs. Cycles, unknown transitions and malformed graphs are rejected. Every selected route is written to the audit log. API create requests accept mode=linear or mode=dynamic and an optional definition; advance requests accept next_stage when a branch has multiple choices. The workflow state machine persists runs in SQLite (GGE_WORKFLOW_DB, default var/workflows.sqlite3). API: GET /api/v1/workflow/catalogue, POST /api/v1/workflow/runs, GET /api/v1/workflow/runs/{run_id}, and POST /api/v1/workflow/runs/{run_id}/advance. Each stage requires evidence; the human-review stage requires approved=true before publication can proceed. MCP exposes the workflow catalogue as gge_system_workflow_catalogue.
 
 The workflow records evidence references supplied by the operator; it does not independently verify that referenced artefacts are truthful, execute provider acquisition automatically, or grant legal/engineering certification. API authentication and role-based reviewer identity are still required before exposing workflow operations to untrusted networks.

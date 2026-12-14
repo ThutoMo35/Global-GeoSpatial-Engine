@@ -1,0 +1,9 @@
+{
+  "code": "GLOBAL",
+  "name": "Global",
+  "enabled": true,
+  "default_crs": "EPSG:4326",
+  "coordinate_order": "longitude,latitude",
+  "administrative_hierarchy": ["country", "first_level", "second_level", "locality"],
+  "notes": "Generic profile. Replace with authoritative country-specific boundary and CRS metadata as datasets are onboarded."
+}

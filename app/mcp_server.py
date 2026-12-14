@@ -6,7 +6,7 @@ Run from repository root: python -m app.mcp_server
 from mcp.server.fastmcp import FastMCP
 from app.services.dev_sdk import sdk_manifest, capacity_manifest
 from app.services.evidence_guard import Evidence, assess_claims, abstention_decision
-from app.services.experiment_engine import enumerate_factorial_design, linear_extrapolation
+from app.services.experiment_engine import enumerate_factorial_design, linear_extrapolation\nfrom app.services.archaeology import provider_catalog, search_archaeology\nfrom app.services.java_runtime import java_runtime_status
 
 mcp = FastMCP("Global GeoSpatial Engine")
 

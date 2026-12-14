@@ -19,6 +19,7 @@ from app.services.temporal_layers import ingest_features,query_features
 from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
 from app.services.data_transform import transform_records
 from app.services.system_workflow import workflow_catalogue
+from app.services.environmental_samples import screen_sample_batch, soil_test_catalogue, water_composition_catalogue
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -274,3 +275,27 @@ if __name__ == "__main__":
 def gge_system_workflow_catalogue() -> dict:
     """Return the end-to-end GGE project workflow stages and safety gates."""
     return workflow_catalogue()
+
+
+@mcp.tool()
+def gge_soil_test_catalogue() -> dict:
+    """List supported soil laboratory analytes and sample/result fields."""
+    return soil_test_catalogue()
+
+
+@mcp.tool()
+def gge_water_composition_catalogue() -> dict:
+    """List supported water chemistry analytes and sample/result fields."""
+    return water_composition_catalogue()
+
+
+@mcp.tool()
+def gge_screen_soil_tests(records: list[dict]) -> dict:
+    """Screen structured soil laboratory results for intake completeness and data quality."""
+    return screen_sample_batch(records, "soil")
+
+
+@mcp.tool()
+def gge_screen_water_composition(records: list[dict]) -> dict:
+    """Screen structured water composition results for intake completeness and data quality."""
+    return screen_sample_batch(records, "water")

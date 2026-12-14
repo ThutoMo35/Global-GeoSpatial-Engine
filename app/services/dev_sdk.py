@@ -27,7 +27,7 @@ def sdk_manifest() -> dict:
         "api_version": "v1",
         "capabilities": [
             "spatial_validation", "evidence_assessment", "bounded_combinatorics",
-            "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",
+            "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",\n            "archaeological_discovery", "optional_java_runtime_status",
         ],
         "mcp": {"transport": "stdio", "optional_dependency": "mcp",
                 "tools": ["gge_platform_info", "gge_assess_claims",

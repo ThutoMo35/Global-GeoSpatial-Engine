@@ -1,6 +1,6 @@
 # GGE Documentation Index
 
-## Backend intelligence and data quality
+## Platform architecture and data providers\n- [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)\n- [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)\n\n## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
 - [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
 - [Data Quality, Evidence Gaps and Statistics](DATA_QUALITY_AND_STATISTICS.md)

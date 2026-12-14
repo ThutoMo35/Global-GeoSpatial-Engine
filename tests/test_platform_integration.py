@@ -11,14 +11,17 @@ def test_all_core_routers_are_mounted():
  paths={route.path for route in app.routes}
  expected={"/health","/api/v1/info","/api/v1/connectivity/catalogue",
   "/api/v1/cbnrm/catalogue","/api/v1/earth-intelligence/catalogue",
-  "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",\n  "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle"}
+  "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
+  "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",\n  "/api/v1/science/processes","/api/v1/devices/discover"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():
  assert client.get("/health").json()["status"]=="ok"
  schema=client.get("/openapi.json")
  assert schema.status_code==200
- assert "/api/v1/fluid-dynamics/dimensionless" in schema.json()["paths"]\n assert "/api/v1/geoscience/groundwater/darcy" in schema.json()["paths"]
+ assert "/api/v1/fluid-dynamics/dimensionless" in schema.json()["paths"]
+ assert "/api/v1/geoscience/groundwater/darcy" in schema.json()["paths"]
+ assert "/api/v1/science/observations/ingest" in schema.json()["paths"]
 
 def test_static_catalogues_are_valid_json():
  for path in (ROOT/"catalog/providers.json",ROOT/"config/drivers.json"):

@@ -19,6 +19,8 @@ from app.api.routes.cbnrm import router as cbnrm_router
 from app.api.routes.fluid_dynamics import router as fluid_dynamics_router
 from app.api.routes.geoscience import router as geoscience_router
 from app.api.routes.reengineering import router as reengineering_router
+from app.api.routes.science import router as science_router
+from app.api.routes.devices import router as devices_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -58,6 +60,8 @@ app.include_router(cbnrm_router, prefix=settings.api_prefix)
 app.include_router(fluid_dynamics_router, prefix=settings.api_prefix)
 app.include_router(geoscience_router, prefix=settings.api_prefix)
 app.include_router(reengineering_router, prefix=settings.api_prefix)
+app.include_router(science_router, prefix=settings.api_prefix)
+app.include_router(devices_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

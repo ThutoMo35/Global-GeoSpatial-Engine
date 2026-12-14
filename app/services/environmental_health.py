@@ -52,30 +52,61 @@ def _normalise_openaq(row: dict[str, Any]) -> dict[str, Any]:
 
 async def search_pollution(*, country: str | None = None, parameter: str = "pm25",
                            limit: int = 100, api_key: str | None = None) -> dict:
+    """Find stations by pollutant, then fetch each station's latest sensor readings."""
     key = api_key or os.getenv("OPENAQ_API_KEY")
     if not key:
         raise ValueError("OpenAQ requires OPENAQ_API_KEY. Set it in the server environment; never send it in a URL.")
-    if parameter.lower() not in OPENAQ_PARAMETERS:
+    parameter = parameter.lower()
+    if parameter not in OPENAQ_PARAMETERS:
         raise ValueError(f"Unsupported parameter. Choose one of: {', '.join(sorted(OPENAQ_PARAMETERS))}.")
-    if not 1 <= limit <= 1000:
-        raise ValueError("limit must be between 1 and 1000.")
-    params: dict[str, Any] = {"limit": limit, "parameters_id": None}
-    # OpenAQ v3 measurements supports parameter name and country filters.
-    params.pop("parameters_id")
-    params["parameter"] = parameter.lower()
-    if country:
-        if len(country) != 2 or not country.isalpha():
-            raise ValueError("country must be a two-letter ISO country code.")
-        params["iso"] = country.upper()
-    async with httpx.AsyncClient(timeout=20.0, headers={"X-API-Key": key, "Accept": "application/json"}) as client:
-        response = await client.get(f"{OPENAQ_BASE}/measurements", params=params)
-        response.raise_for_status()
-        payload = response.json()
-    rows = payload.get("results", [])
-    return {"provider": "openaq", "count": len(rows),
-            "datapoints": [_normalise_openaq(row) for row in rows],
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be between 1 and 100.")
+    if country and (len(country) != 2 or not country.isalpha()):
+        raise ValueError("country must be a two-letter ISO country code.")
+    headers = {"X-API-Key": key, "Accept": "application/json"}
+    async with httpx.AsyncClient(timeout=20.0, headers=headers) as client:
+        params_response = await client.get(f"{OPENAQ_BASE}/parameters", params={"limit": 100})
+        params_response.raise_for_status()
+        params_payload = params_response.json()
+        match = next((p for p in params_payload.get("results", [])
+                      if str(p.get("name", "")).lower() == parameter), None)
+        if not match:
+            return {"provider": "openaq", "count": 0, "datapoints": [],
+                    "retrieved_at": datetime.now(timezone.utc).isoformat(),
+                    "note": f"No OpenAQ parameter metadata found for {parameter}."}
+        query: dict[str, Any] = {"parameters_id": match["id"], "limit": min(limit, 100)}
+        if country:
+            query["iso"] = country.upper()
+        locations_response = await client.get(f"{OPENAQ_BASE}/locations", params=query)
+        locations_response.raise_for_status()
+        locations = locations_response.json().get("results", [])
+        datapoints = []
+        for location in locations[:limit]:
+            location_id = location.get("id")
+            if not location_id:
+                continue
+            latest_response = await client.get(
+                f"{OPENAQ_BASE}/locations/{location_id}/latest",
+                params={"limit": 100},
+            )
+            latest_response.raise_for_status()
+            for reading in latest_response.json().get("results", []):
+                sensor_id = reading.get("sensorsId")
+                datapoints.append({
+                    "source": "openaq", "source_id": sensor_id,
+                    "location_id": location_id, "location": location.get("name"),
+                    "country": (location.get("country") or {}).get("code"),
+                    "latitude": (location.get("coordinates") or {}).get("latitude"),
+                    "longitude": (location.get("coordinates") or {}).get("longitude"),
+                    "parameter": parameter, "unit": match.get("units"),
+                    "value": reading.get("value"),
+                    "observed_at": (reading.get("datetime") or {}).get("utc"),
+                    "sensor_id": sensor_id, "raw": reading,
+                })
+    return {"provider": "openaq", "count": len(datapoints), "datapoints": datapoints,
             "retrieved_at": datetime.now(timezone.utc).isoformat(),
-            "provenance": {"endpoint": f"{OPENAQ_BASE}/measurements", "query": {"country": country, "parameter": parameter},
+            "provenance": {"endpoint": f"{OPENAQ_BASE}/locations and /locations/{{id}}/latest",
+                           "query": {"country": country, "parameter": parameter, "limit": limit},
                            "licence": "Record/provider-specific; inspect source metadata before redistribution."}}
 
 async def search_health_indicator(*, indicator: str, country: str | None = None,

@@ -1,0 +1,290 @@
+{
+  "catalog_version": "1.0.0",
+  "last_reviewed": "2026-12-14",
+  "policy": "Candidate catalogue only. Verify current terms and endpoint health before production ingestion.",
+  "providers": [
+    {
+      "id": "copernicus_dataspace",
+      "name": "Copernicus Data Space Ecosystem",
+      "owner": "European Union / ESA programme",
+      "themes": [
+        "earth_observation",
+        "land_cover",
+        "water",
+        "vegetation"
+      ],
+      "coverage": "Global, product-dependent",
+      "interfaces": [
+        "STAC",
+        "OData",
+        "openEO",
+        "Sentinel Hub"
+      ],
+      "licence": "Sentinel/service data free and full/open; verify product and service terms",
+      "authentication": "Registration commonly required for downloads/services",
+      "secret_refs": [
+        "COPERNICUS_CLIENT_ID",
+        "COPERNICUS_CLIENT_SECRET"
+      ],
+      "refresh": "Daily catalogue discovery; ingest approved new assets",
+      "status": "catalogued_not_connected",
+      "url": "https://dataspace.copernicus.eu/analyse/apis",
+      "verification": "Inspect collection, processing baseline, cloud mask, acquisition time, licence and checksums."
+    },
+    {
+      "id": "landsat_usgs",
+      "name": "USGS Landsat Collection 2",
+      "owner": "USGS",
+      "themes": [
+        "earth_observation",
+        "land_cover",
+        "vegetation",
+        "surface_temperature",
+        "water"
+      ],
+      "coverage": "Global",
+      "interfaces": [
+        "GeoTIFF",
+        "STAC",
+        "EarthExplorer",
+        "M2M REST",
+        "AWS"
+      ],
+      "licence": "No-cost access; check product-specific terms",
+      "authentication": "USGS account required for many archive/API operations",
+      "secret_refs": [
+        "USGS_USERNAME",
+        "USGS_TOKEN"
+      ],
+      "refresh": "Daily scene discovery; AOI/time-filtered ingest",
+      "status": "catalogued_not_connected",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-data-access",
+      "verification": "Check product level, QA_PIXEL, QA_RADSAT, sun geometry, cloud/shadow and scene metadata."
+    },
+    {
+      "id": "chirps_v3",
+      "name": "CHIRPS v3",
+      "owner": "Climate Hazards Center, UCSB",
+      "themes": [
+        "precipitation",
+        "drought",
+        "climate",
+        "agriculture",
+        "hydrology"
+      ],
+      "coverage": "60N-60S, all longitudes; land",
+      "interfaces": [
+        "NetCDF",
+        "GeoTIFF",
+        "repository downloads",
+        "Earth Engine catalogue"
+      ],
+      "licence": "Public domain dedication to extent possible; retain citation",
+      "authentication": "Public repository files; no key specified",
+      "secret_refs": [],
+      "refresh": "Preliminary pentad and monthly final products",
+      "status": "catalogued_not_connected",
+      "url": "https://www.chc.ucsb.edu/data/chirps3",
+      "verification": "Keep preliminary and final products distinct; compare with gauges and alternate rainfall sources."
+    },
+    {
+      "id": "worldpop_v3",
+      "name": "WorldPop Global2 R2025A",
+      "owner": "WorldPop, University of Southampton",
+      "themes": [
+        "population",
+        "age_sex",
+        "demographics",
+        "settlement"
+      ],
+      "coverage": "Global; 2015-2030; about 100m product",
+      "interfaces": [
+        "JSON REST API",
+        "gridded data"
+      ],
+      "licence": "CC BY 4.0",
+      "authentication": "Basic v3 API no key; key raises limits",
+      "secret_refs": [
+        "WORLDPOP_API_KEY"
+      ],
+      "refresh": "Annual product releases; cache by version",
+      "status": "catalogued_not_connected",
+      "url": "https://api.worldpop.org/v3/documentation",
+      "verification": "Modelled estimates, not census counts; preserve model version and uncertainty."
+    },
+    {
+      "id": "gbif",
+      "name": "GBIF Occurrence API",
+      "owner": "Global Biodiversity Information Facility",
+      "themes": [
+        "biodiversity",
+        "species_occurrences",
+        "taxonomy"
+      ],
+      "coverage": "Global, observation coverage varies",
+      "interfaces": [
+        "REST API",
+        "Darwin Core Archive",
+        "CSV",
+        "Parquet"
+      ],
+      "licence": "Record-level licences vary; retain each record licence and citation",
+      "authentication": "Search public; bulk download requires registered account",
+      "secret_refs": [
+        "GBIF_USERNAME",
+        "GBIF_PASSWORD"
+      ],
+      "refresh": "Incremental queries; cache by download key and DOI",
+      "status": "catalogued_not_connected",
+      "url": "https://techdocs.gbif.org/en/openapi/v1/occurrence",
+      "verification": "Check taxon, coordinate uncertainty, basisOfRecord, eventDate, geospatial issues and licence."
+    },
+    {
+      "id": "soilgrids",
+      "name": "ISRIC SoilGrids",
+      "owner": "ISRIC",
+      "themes": [
+        "soil",
+        "land_degradation",
+        "agriculture",
+        "carbon"
+      ],
+      "coverage": "Global; 250m; six depth intervals",
+      "interfaces": [
+        "WMS",
+        "raster downloads",
+        "REST API v2 beta"
+      ],
+      "licence": "CC BY 4.0",
+      "authentication": "No key indicated",
+      "secret_refs": [],
+      "refresh": "Versioned releases",
+      "status": "degraded_api_alternative_download",
+      "url": "https://isric.org/explore/soilgrids/",
+      "verification": "REST API reported paused; use stable downloads/WMS and retain pixel uncertainty."
+    },
+    {
+      "id": "natural_earth",
+      "name": "Natural Earth",
+      "owner": "Natural Earth contributors",
+      "themes": [
+        "admin_boundaries",
+        "coastlines",
+        "places",
+        "base_map"
+      ],
+      "coverage": "Global; generalized 1:10m, 1:50m, 1:110m",
+      "interfaces": [
+        "Shapefile",
+        "raster"
+      ],
+      "licence": "Public domain",
+      "authentication": "None",
+      "secret_refs": [],
+      "refresh": "Quarterly release check",
+      "status": "catalogued_not_connected",
+      "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "verification": "Not authoritative cadastral or legal boundaries."
+    },
+    {
+      "id": "gebco",
+      "name": "GEBCO_2026 Grid",
+      "owner": "GEBCO",
+      "themes": [
+        "bathymetry",
+        "elevation",
+        "marine",
+        "terrain"
+      ],
+      "coverage": "Global; 15 arc-second interval",
+      "interfaces": [
+        "NetCDF",
+        "GeoTIFF",
+        "Esri ASCII",
+        "OPeNDAP"
+      ],
+      "licence": "Public domain with attribution; navigation/safety use prohibited",
+      "authentication": "Public download",
+      "secret_refs": [],
+      "refresh": "Annual grid",
+      "status": "catalogued_not_connected",
+      "url": "https://www.gebco.net/data-products/gridded-bathymetry-data",
+      "verification": "Keep Type Identifier grid; never use as navigation-grade bathymetry."
+    },
+    {
+      "id": "protected_planet",
+      "name": "Protected Planet API v4",
+      "owner": "UNEP-WCMC",
+      "themes": [
+        "protected_areas",
+        "conservation",
+        "OECM"
+      ],
+      "coverage": "Global",
+      "interfaces": [
+        "REST API v4",
+        "Shapefile",
+        "CSV",
+        "GDB"
+      ],
+      "licence": "API expressly unavailable for commercial use; check dataset terms",
+      "authentication": "API token required",
+      "secret_refs": [
+        "PROTECTED_PLANET_API_TOKEN"
+      ],
+      "refresh": "Versioned snapshots",
+      "status": "restricted_noncommercial_api_only",
+      "url": "https://api.protectedplanet.net/documentation",
+      "verification": "Commercial GGE use requires separately authorised route; do not connect API before terms clearance."
+    },
+    {
+      "id": "osm",
+      "name": "OpenStreetMap",
+      "owner": "OpenStreetMap contributors",
+      "themes": [
+        "roads",
+        "buildings",
+        "places",
+        "land_use",
+        "transport"
+      ],
+      "coverage": "Global; completeness varies",
+      "interfaces": [
+        "PBF extracts",
+        "Overpass API",
+        "planet file"
+      ],
+      "licence": "ODbL 1.0; attribution/share-alike may apply",
+      "authentication": "No key for public data; endpoint policies apply",
+      "secret_refs": [],
+      "refresh": "Regional extracts and replication diffs; avoid bulk polling",
+      "status": "catalogued_not_connected",
+      "url": "https://wiki.openstreetmap.org/wiki/API_usage_policy",
+      "verification": "Not legal cadastre; inspect tag semantics, timestamp, completeness and ODbL obligations."
+    },
+    {
+      "id": "hydrosheds",
+      "name": "HydroSHEDS",
+      "owner": "WWF and partners",
+      "themes": [
+        "watersheds",
+        "rivers",
+        "drainage",
+        "hydrology"
+      ],
+      "coverage": "Global; resolution/product coverage varies",
+      "interfaces": [
+        "GeoTIFF",
+        "Shapefile",
+        "vector/raster downloads"
+      ],
+      "licence": "Verify product-specific licence and attribution",
+      "authentication": "Public downloads",
+      "secret_refs": [],
+      "refresh": "Versioned releases",
+      "status": "catalogued_not_connected",
+      "url": "https://www.worldwildlife.org/our-work/science/hydrosheds/",
+      "verification": "Modelled hydrography; validate with gauges and authoritative local sources."
+    }
+  ]
+}

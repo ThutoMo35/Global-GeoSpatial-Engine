@@ -8,7 +8,7 @@
 - `GET /api/v1/earth-intelligence/meteorology/forecast`: Open-Meteo forecast by WGS84 coordinate.
 - `GET /api/v1/earth-intelligence/geology/nearby`: Macrostrat regional map-unit context by coordinate.
 - `GET /api/v1/earth-intelligence/hydrology/usgs`: USGS monitoring data; United States only.
-- `POST /api/v1/earth-intelligence/patterns/timeseries`: descriptive anomaly, rolling mean and CUSUM signals.
+- `POST /api/v1/earth-intelligence/patterns/timeseries`: descriptive anomaly, rolling mean and CUSUM signals.\n- `POST /api/v1/earth-intelligence/patterns/spatial-clusters`: haversine DBSCAN-like clustering of WGS84 points.
 
 ## Provider boundaries
 

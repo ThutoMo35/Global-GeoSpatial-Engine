@@ -1,0 +1,42 @@
+"""Local development/SDK capability registry with explicit resource ceilings."""
+from dataclasses import dataclass, asdict
+
+
+@dataclass(frozen=True)
+class CapacityProfile:
+    max_request_bytes: int = 10_485_760
+    max_batch_records: int = 10_000
+    max_combinatoric_results: int = 1_000
+    max_raster_pixels: int = 25_000_000
+    max_concurrent_jobs: int = 2
+    max_job_seconds: int = 300
+    max_memory_mb: int = 1024
+    max_upload_bytes: int = 10_485_760
+    max_model_context_tokens: int = 16_000
+    max_agent_steps: int = 12
+    max_tool_calls_per_task: int = 20
+    max_retries: int = 2
+    max_extrapolation_horizon: int = 12
+    max_spatial_features: int = 100_000
+    max_api_requests_per_minute: int = 60
+
+
+def sdk_manifest() -> dict:
+    return {
+        "name": "Global GeoSpatial Engine SDK",
+        "api_version": "v1",
+        "capabilities": [
+            "spatial_validation", "evidence_assessment", "bounded_combinatorics",
+            "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",
+        ],
+        "mcp": {"transport": "stdio", "optional_dependency": "mcp",
+                "tools": ["gge_platform_info", "gge_assess_claims",
+                          "gge_factorial_design", "gge_linear_extrapolation"]},
+        "safety": {"vehicle_control": False, "unverified_claims": "withhold",
+                   "external_side_effects": "disabled_by_default"},
+    }
+
+
+def capacity_manifest(profile: CapacityProfile | None = None) -> dict:
+    return {"profile": asdict(profile or CapacityProfile()),
+            "warning": "These are initial software guardrails, not measured hardware maxima. Tune only after load tests."}

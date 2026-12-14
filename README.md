@@ -140,3 +140,34 @@ Soil and water sample analysis endpoints:
 - `POST /api/v1/science/water-composition/derived`: total hardness as CaCO3, sodium adsorption ratio (SAR), and ionic charge-balance error when compatible major-ion results are reported in mg/L.
 
 These are transparent screening calculations, not soil textural classification, irrigation approval, drinking-water safety determinations or regulatory compliance. Original reported values are never changed. Unsupported or incompatible units are not silently converted.
+
+
+## Executable scientific computing, data rights and research intake
+
+### Executable algorithms and mathematics
+
+- `GET /api/v1/research/algorithms` lists deterministic registered calculations, input units, outputs and assumptions.
+- `POST /api/v1/research/algorithms/execute` executes only an allowlisted algorithm ID and structured JSON parameters.
+- Initial executable methods: Darcy flow, catchment water balance, Reynolds/Froude/Weber/thermal Peclet groups, Shannon/Simpson/Pielou diversity indices, and median/MAD outlier screening.
+- No arbitrary formula strings, Python, SQL, shell or uploaded code are evaluated.
+- Theorems, proofs and equations in the knowledge catalogue remain reference-only unless a tested numerical implementation is registered. A theorem is not automatically a numerical algorithm; a numerical implementation needs domain assumptions, units, boundary conditions, numerical method, validation and uncertainty analysis.
+
+### Land, marine and atmospheric sources
+
+- `GET /api/v1/research/data-providers`
+- `GET /api/v1/research/data-providers?domain=land`
+- `GET /api/v1/research/data-providers?domain=marine`
+- `GET /api/v1/research/data-providers?domain=atmosphere`
+
+The catalogue covers Copernicus Sentinel, USGS Landsat, NASA Earthdata, ISRIC SoilGrids, GBIF, GEBCO, Copernicus Marine, NOAA/NCEI, Open-Meteo Marine, NASA GES DISC and Copernicus Atmosphere Monitoring Service. It records access mode, data themes, licence notes, attribution and authentication. These entries are discovery metadata, not confirmation of a live connector. Dataset-specific licences take precedence over generic provider statements.
+
+### Research uploads
+
+- `POST /api/v1/research/uploads` accepts multipart uploads of research papers and datasets, including PDF, text, CSV/TSV, JSON/GeoJSON, common GIS raster/vector containers, NetCDF, HDF5, GRIB, Parquet, Excel and Word formats.
+- `GET /api/v1/research/uploads/{upload_id}` returns the uploaded file's provenance manifest.
+
+Uploads are limited to 100 MiB, stored as original bytes in quarantine, and hashed with SHA-256. The user can supply title, authors, source, DOI, declared licence, collection date, CRS, keywords and notes. Declared rights are unverified until checked. This intake does not yet parse PDF/Office files, inspect GIS/NetCDF content, extract archives, OCR, run code, validate scientific results or promote data to trusted stores. Do not upload confidential or sensitive research data until access control, retention and deletion policies are configured.
+
+### Software and data licensing
+
+GGE source code is declared Apache-2.0 in `pyproject.toml` and includes the Apache 2.0 licence text. This does not grant rights to third-party datasets, APIs, trademarks, software or scientific publications. Provider-specific licence, attribution, commercial-use, redistribution, rate-limit and authentication obligations must be checked and recorded per dataset/version. No third-party algorithm or dataset is assumed to be licence-free merely because its formula or API is publicly documented.

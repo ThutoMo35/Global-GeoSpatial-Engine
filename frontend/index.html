@@ -4,30 +4,54 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#10243a"><title>GGE | Global GeoSpatial Engine</title>
 <style>
-:root{font-family:Inter,system-ui,sans-serif;color:#172b3a;background:#f3f6f8}
-*{box-sizing:border-box}body{margin:0}.top{background:#10243a;color:#fff;padding:22px max(22px,calc((100% - 1080px)/2))}
-main{max-width:1080px;margin:32px auto;padding:0 20px}.sub{opacity:.78}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
-.card{background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:20px;box-shadow:0 3px 14px #10243a0a}
-h1{margin:0 0 5px;font-size:24px}h2{font-size:17px;margin:0 0 12px}
-button,.link{display:inline-block;border:0;border-radius:9px;background:#145b83;color:#fff;padding:11px 15px;font-weight:650;text-decoration:none;cursor:pointer}
-button:disabled{opacity:.5;cursor:wait}input{max-width:100%}.muted{color:#617382;font-size:14px}.status{font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa8b3;margin-right:8px}
-#message{margin-top:16px;white-space:pre-wrap}.foot{margin:28px 0;color:#617382;font-size:12px}
+:root{font-family:Inter,system-ui,sans-serif;color:#172b3a;background:#f3f6f8}*{box-sizing:border-box}body{margin:0}
+.top{background:#10243a;color:#fff;padding:22px max(22px,calc((100% - 1120px)/2))}
+main{max-width:1120px;margin:28px auto;padding:0 18px}.sub{opacity:.78}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:19px;box-shadow:0 3px 14px #10243a0a;min-width:0}
+h1{margin:0 0 5px;font-size:24px}h2{font-size:17px;margin:0 0 12px}p{line-height:1.45}
+button,.link{display:inline-block;border:0;border-radius:9px;background:#145b83;color:#fff;padding:10px 14px;font-weight:650;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}input,textarea,select{font:inherit;width:100%;padding:10px;border:1px solid #c8d4dd;border-radius:8px;margin:5px 0 10px}
+textarea{min-height:130px;resize:vertical}button.secondary{background:#526777}.muted{color:#617382;font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;border-radius:8px;max-height:360px;overflow:auto;font-size:12px}
+.status{font-weight:700}#message{margin:16px 0;white-space:pre-wrap}.foot{margin:26px 0;color:#617382;font-size:12px}
 </style></head>
 <body>
-<header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Integrated geospatial intelligence workspace</div></header>
+<header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Global geospatial intelligence · research · analysis · discovery</div></header>
 <main>
 <section class="grid">
-<article class="card"><h2>System status</h2><p class="status" id="health"><span class="dot"></span>Checking services…</p><p class="muted" id="version">Connecting to GGE backend</p><button id="refresh">Refresh status</button></article>
-<article class="card"><h2>Upload data</h2><p class="muted">Import a UTF-8 text dataset or document for quarantined processing. Current MVP limit: 10 MiB.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><p><button id="upload">Upload file</button></p></article>
-<article class="card"><h2>Data workspace</h2><p class="muted">Open configured country profiles and available reference coverage.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card"><h2>System health</h2><p class="status" id="health">Checking services…</p><p class="muted" id="version">Connecting to backend</p><button id="refresh">Refresh status</button></article>
+<article class="card"><h2>Platform capabilities</h2><p class="muted">Discover API capabilities, country profiles and runtime status.</p><button id="info">Load platform info</button> <button class="secondary" id="java">Check Java</button><pre id="systemResult">No request yet.</pre></article>
+<article class="card"><h2>Data catalogue</h2><p class="muted">Inspect available archaeological and cultural heritage data providers.</p><button id="providers">Load providers</button><pre id="providerResult">No request yet.</pre></article>
+<article class="card"><h2>Archaeological discovery</h2><label for="archQuery">Search terms</label><input id="archQuery" value="archaeological survey" maxlength="300">
+<label for="archProvider">Provider</label><select id="archProvider"><option value="open_context">Open Context</option><option value="europeana">Europeana (API key required)</option></select>
+<label for="bbox">WGS84 bounding box (optional: west,south,east,north)</label><input id="bbox" placeholder="e.g. 20,-27,30,-17">
+<label for="years">Chronology (optional: start year,end year)</label><input id="years" placeholder="e.g. -500,1800">
+<button id="archSearch">Search archaeology</button><pre id="archResult">Search results will appear here.</pre></article>
+<article class="card"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
+<textarea id="records" spellcheck="false">[
+  {"rain_mm": 12.5, "station": "A"},
+  {"rain_mm": 18.2, "station": "A"},
+  {"rain_mm": null, "station": "B"}
+]</textarea>
+<button id="profile">Profile dataset</button><pre id="profileResult">Awaiting data.</pre></article>
+<article class="card"><h2>Quarantined document intake</h2><p class="muted">UTF-8 TXT, MD, CSV or JSON; maximum 10 MiB. Uploaded documents remain quarantined.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><button id="upload">Upload file</button><pre id="uploadResult">No upload yet.</pre></article>
+<article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
 </section>
 <div id="message" role="status" aria-live="polite"></div>
-<p class="foot">GGE decision-support platform · Data and model outputs require source-specific verification. Copyright © 2026 ACM Studios Botswana.</p>
+<p class="foot">GGE decision-support platform · Verify source rights, provenance and uncertainty. Research leads are not confirmed findings. Copyright © 2026 ACM Studios Botswana.</p>
 </main>
 <script>
-const health=document.getElementById('health'),version=document.getElementById('version'),message=document.getElementById('message');
-async function refresh(){health.textContent='Checking…';try{const r=await fetch('/health',{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();health.textContent=d.status==='ok'?'Online':'Needs attention';version.textContent=d.service||'GGE backend';}catch(e){health.textContent='Unavailable';version.textContent='Backend connection failed';}}
-document.getElementById('refresh').addEventListener('click',refresh);
-document.getElementById('upload').addEventListener('click',async()=>{const f=document.getElementById('file').files[0];if(!f){message.textContent='Choose a file first.';return;}const b=document.getElementById('upload');b.disabled=true;message.textContent='Uploading to quarantine…';try{const fd=new FormData();fd.append('file',f);const r=await fetch('/api/v1/documents/upload',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.message||d.detail||'Upload failed');message.textContent='Upload received. Reference: '+d.document_id+'\nStatus: '+d.status+'\nSHA-256: '+d.sha256;}catch(e){message.textContent='Upload failed: '+e.message;}finally{b.disabled=false;}});
+const $=id=>document.getElementById(id);
+async function api(path,options){const response=await fetch(path,options);const body=await response.json().catch(()=>({detail:'Non-JSON response'}));if(!response.ok)throw new Error(body.detail||body.message||('HTTP '+response.status));return body;}
+function show(id,data){$(id).textContent=JSON.stringify(data,null,2);}
+async function action(buttonId,resultId,fn){const b=$(buttonId);b.disabled=true;$(resultId).textContent='Working…';try{show(resultId,await fn());}catch(e){$(resultId).textContent='Request failed: '+e.message;}finally{b.disabled=false;}}
+async function refresh(){try{const d=await api('/health');$('health').textContent=d.status==='ok'?'Online':'Needs attention';$('version').textContent=d.service||'GGE backend';}catch(e){$('health').textContent='Unavailable';$('version').textContent=e.message;}}
+$('refresh').onclick=refresh;
+$('info').onclick=()=>action('info','systemResult',()=>api('/api/v1/info'));
+$('java').onclick=()=>action('java','systemResult',()=>api('/api/v1/sdk/java'));
+$('providers').onclick=()=>action('providers','providerResult',()=>api('/api/v1/archaeology/providers'));
+$('archSearch').onclick=()=>action('archSearch','archResult',()=>{const q=$('archQuery').value.trim();if(!q)throw new Error('Enter search terms.');const params=new URLSearchParams({provider:$('archProvider').value,q,limit:'10'});if($('bbox').value.trim())params.set('bbox',$('bbox').value.trim());if($('years').value.trim()){const y=$('years').value.split(',').map(v=>Number(v.trim()));if(y.length!==2||y.some(v=>!Number.isInteger(v)))throw new Error('Chronology must be two integer years separated by a comma.');params.set('start_year',String(y[0]));params.set('stop_year',String(y[1]));}return api('/api/v1/archaeology/search?'+params.toString());});
+$('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
+$('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
 refresh();
 </script></body></html>

@@ -26,6 +26,8 @@ from app.api.routes.ecology import router as ecology_router
 from app.api.routes.data_transform import router as data_transform_router
 from app.api.routes.workflow import router as workflow_router
 from app.api.routes.knowledge import router as knowledge_router
+from app.api.routes.research import router as research_router
+from app.api.routes.research_uploads import router as research_uploads_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -72,6 +74,8 @@ app.include_router(ecology_router, prefix=settings.api_prefix)
 app.include_router(data_transform_router, prefix=settings.api_prefix)
 app.include_router(workflow_router, prefix=settings.api_prefix)
 app.include_router(knowledge_router, prefix=settings.api_prefix)
+app.include_router(research_router, prefix=settings.api_prefix)
+app.include_router(research_uploads_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

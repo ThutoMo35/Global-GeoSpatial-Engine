@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.6.1",
+        "version": "0.6.2",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -44,6 +44,9 @@ def platform_info():
             "external-system connector contracts and protocol discovery",
             "Botswana-local CBNRM planning, governance and monitoring schema",
             "Navier-Stokes and fluid mechanics formula reference with dimensionless diagnostics",
+            "plate tectonics, surface-water, groundwater and surface-subsurface exchange equation references",
+            "testable research hypotheses with explicit falsification criteria",
+            "gated re-engineering cycle blueprint",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
@@ -60,6 +63,8 @@ def platform_info():
             "live third-party system connections pending endpoint credentials and integration tests",
             "statutory CBNRM approval, rights and compliance determination",
             "validated general-purpose computational fluid dynamics solver",
+            "full tectonic plate kinematic and geodynamic inversion engine",
+            "calibrated surface-water and groundwater numerical models",
         ],
     }
 

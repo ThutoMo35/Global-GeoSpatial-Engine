@@ -19,7 +19,7 @@ from app.services.temporal_layers import ingest_features,query_features
 from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
 from app.services.data_transform import transform_records
 from app.services.system_workflow import workflow_catalogue
-from app.services.environmental_samples import screen_sample_batch, soil_test_catalogue, water_composition_catalogue
+from app.services.environmental_samples import screen_sample_batch, soil_test_catalogue, water_composition_catalogue, derive_water_chemistry, derive_soil_indicators
 from app.services.scientific_knowledge import knowledge_catalogue, search_knowledge
 
 mcp = FastMCP("Global GeoSpatial Engine")
@@ -314,3 +314,15 @@ def gge_scientific_knowledge_search(query: str, domain: str | None = None,
                                    kind: str | None = None, limit: int = 20) -> dict:
     """Search the GGE scientific knowledge index with applicability and limitation notes."""
     return search_knowledge(query, domain=domain, kind=kind, limit=limit)
+
+
+@mcp.tool()
+def gge_derive_soil_indicators(sample: dict) -> dict:
+    """Calculate soil texture fraction balance and ESP when reported units support it."""
+    return derive_soil_indicators(sample)
+
+
+@mcp.tool()
+def gge_derive_water_chemistry(sample: dict) -> dict:
+    """Calculate hardness, SAR and ionic charge-balance screening indices from mg/L results."""
+    return derive_water_chemistry(sample)

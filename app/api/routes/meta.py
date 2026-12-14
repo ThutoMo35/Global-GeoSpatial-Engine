@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.4.2",
+        "version": "0.4.3",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -33,6 +33,7 @@ def platform_info():
             "optional stdio Model Context Protocol server",
             "read-only archaeological discovery API and MCP tools",
             "optional Java runtime detection",
+            "deterministic tabular data profiling with robust outlier flags",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",

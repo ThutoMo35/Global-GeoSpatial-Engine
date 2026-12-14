@@ -633,6 +633,31 @@
       "status": "catalogue_only_download_ingestion",
       "url": "https://www.hydrosheds.org/products",
       "verification": "Model-derived hydrography, not real-time gauge data; validate against local catchment and river mapping."
+    },
+    {
+      "id": "botswana_cb_nrm",
+      "name": "Botswana CBNRM legal and programme context",
+      "owner": "Government of Botswana / relevant community institutions",
+      "themes": [
+        "cbnrm",
+        "community_conservation",
+        "community_tourism",
+        "veld_products",
+        "wildlife_management",
+        "cultural_heritage"
+      ],
+      "coverage": "Botswana",
+      "interfaces": [
+        "official e-Laws portal",
+        "community and agency datasets (to be connected)"
+      ],
+      "licence": "Source-specific; community-owned data requires documented permissions",
+      "authentication": "Official public legal portal; operational community data requires authorised access",
+      "secret_refs": [],
+      "refresh": "Review legislation and regulations on amendment; community datasets per agreement",
+      "status": "legal_reference_and_local_domain_module",
+      "url": "https://elaws.gov.bw/principal-legislation/community-based-natural-resources-management/",
+      "verification": "CBNRM Act 18 of 2025 commenced 12 January 2026 per e-Laws portal. Verify current regulations, rights, CBO status and local approvals."
     }
   ]
 }

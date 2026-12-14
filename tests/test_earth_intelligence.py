@@ -24,3 +24,16 @@ def test_pattern_engine_rolling_mean_and_cusum():
  result=detect_patterns([1,1,1,1,1,1,5,5,5,5,5,5],window=3)
  assert len(result["rolling_mean"])==10
  assert isinstance(result["cusum_change_signal_indices"],list)
+
+def test_spatial_density_clustering_groups_nearby_points_and_preserves_noise():
+ from app.services.earth_intelligence import cluster_spatial_points
+ pts=[{"latitude":-24.65,"longitude":25.91},{"latitude":-24.651,"longitude":25.911},
+      {"latitude":-24.649,"longitude":25.909},{"latitude":-20.0,"longitude":24.0}]
+ result=cluster_spatial_points(pts,epsilon_km=1,min_samples=2)
+ assert result["clusters"][0]["count"]==3
+ assert result["noise_indices"]==[3]
+
+def test_spatial_clustering_rejects_invalid_coordinates():
+ from app.services.earth_intelligence import cluster_spatial_points
+ with pytest.raises(ValueError):
+  cluster_spatial_points([{"latitude":100,"longitude":0}])

@@ -31,7 +31,9 @@ def _mad(values: list[float]) -> tuple[float | None, list[int]]:
     median=_quantile(values,0.5)
     deviations=[abs(x-median) for x in values]
     mad=_quantile(deviations,0.5)
-    if not mad: return mad,[]
+    if mad == 0:
+        # With zero median absolute deviation, flag values outside the centre.
+        return mad,[i for i,x in enumerate(values) if x != median]
     return mad,[i for i,x in enumerate(values) if abs(0.67448975*(x-median)/mad)>3.5]
 
 def _entropy(values: list[Any]) -> float | None:

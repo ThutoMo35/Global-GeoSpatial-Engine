@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.5.0",
+        "version": "0.5.1",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -36,6 +36,11 @@ def platform_info():
             "deterministic tabular data profiling with robust outlier flags",
             "pollution and aggregate public-health provider adapters",
             "triangular Monte Carlo scenario exceedance probability analytics",
+            "UN SDG indicator discovery and observation access",
+            "environmental aspects and legal instrument research index",
+            "meteorological forecasts and regional geological context",
+            "hydrology provider access with geographic scope labels",
+            "time-series anomaly, rolling mean and CUSUM pattern signals",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
@@ -46,6 +51,9 @@ def platform_info():
             "certified engineering or environmental workflows",
             "production-scale pollution ingestion and public-health data warehouse",
             "validated epidemiological exposure-response and disease-burden models",
+            "site-scale geological, groundwater and hydrological investigations",
+            "full legal compliance engine and treaty-status verification",
+            "seasonal decomposition, spatial autocorrelation and advanced pattern classifiers",
         ],
     }
 

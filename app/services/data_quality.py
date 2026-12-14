@@ -1,6 +1,6 @@
 """Backend data quality and evidence-gap triage; flags never delete or impute."""
 from dataclasses import dataclass, asdict
-from math import isfinite, sqrt
+from math import isfinite
 from statistics import median
 from typing import Iterable
 
@@ -24,32 +24,44 @@ def detect_outliers(values: Iterable[float], *, method: str = "mad",
     if method == "mad":
         center = median(data)
         mad = median([abs(x - center) for x in data])
-        if mad == 0: return []
+        if mad == 0:
+            return []
         cutoff = 3.5 if threshold is None else float(threshold)
-        return [OutlierFlag(i, x, method, 0.67448975 * abs(x-center)/mad,
-                            "Modified z-score exceeds threshold.")
-                for i, x in enumerate(data) if 0.67448975 * abs(x-center)/mad > cutoff]
+        return [
+            OutlierFlag(i, x, method, 0.67448975 * abs(x-center)/mad,
+                        "Modified z-score exceeds threshold.")
+            for i, x in enumerate(data)
+            if 0.67448975 * abs(x-center)/mad > cutoff
+        ]
     if method == "iqr":
         ordered = sorted(data)
         mid = len(ordered)//2
         q1, q3 = median(ordered[:mid]), median(ordered[(len(ordered)+1)//2:])
         spread = q3-q1
-        if spread == 0: return []
+        if spread == 0:
+            return []
         multiplier = 1.5 if threshold is None else float(threshold)
         lo, hi = q1-multiplier*spread, q3+multiplier*spread
-        return [OutlierFlag(i, x, method, (lo-x if x < lo else x-hi)/spread,
-                            "Value lies outside Tukey fences.")
-                for i, x in enumerate(data) if x < lo or x > hi]
+        return [
+            OutlierFlag(i, x, method, (lo-x if x < lo else x-hi)/spread,
+                        "Value lies outside Tukey fences.")
+            for i, x in enumerate(data) if x < lo or x > hi
+        ]
     raise ValueError("method must be mad or iqr")
 
 
 def classify_evidence_gap(*, expected: bool, observed: bool, quality_known: bool,
                           evidence_available: bool, interpretation_available: bool) -> str:
-    if observed and quality_known and evidence_available: return "covered"
-    if observed and not quality_known: return "grey"
-    if not observed and not evidence_available: return "virgin"
-    if evidence_available and not interpretation_available: return "knowledge_gap"
-    if expected and not observed: return "data_gap"
+    if observed and quality_known and evidence_available:
+        return "covered"
+    if observed and not quality_known:
+        return "grey"
+    if not observed and not evidence_available:
+        return "virgin"
+    if evidence_available and not interpretation_available:
+        return "knowledge_gap"
+    if expected and not observed:
+        return "data_gap"
     return "not_applicable"
 
 
@@ -72,12 +84,15 @@ def validate_numeric_dataset(values: Iterable[float], *, minimum: int = 1) -> di
     for i, value in enumerate(raw):
         try:
             number = float(value)
-            if not isfinite(number): raise ValueError
+            if not isfinite(number):
+                raise ValueError
             numeric.append(number)
         except (TypeError, ValueError):
             rejected.append(i)
-    return {"received": len(raw), "valid": len(numeric), "rejected_indices": rejected,
-            "minimum_met": len(numeric) >= minimum,
-            "outliers_mad": [asdict(x) for x in detect_outliers(numeric, method="mad")],
-            "outliers_iqr": [asdict(x) for x in detect_outliers(numeric, method="iqr")],
-            "automatic_deletion": False}
+    return {
+        "received": len(raw), "valid": len(numeric), "rejected_indices": rejected,
+        "minimum_met": len(numeric) >= minimum,
+        "outliers_mad": [asdict(x) for x in detect_outliers(numeric, method="mad")],
+        "outliers_iqr": [asdict(x) for x in detect_outliers(numeric, method="iqr")],
+        "automatic_deletion": False,
+    }

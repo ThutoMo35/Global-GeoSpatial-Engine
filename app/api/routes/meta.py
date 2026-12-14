@@ -53,6 +53,7 @@ def platform_info():
             "append-only time-aware GeoJSON map layers with historical backfill and as-of snapshots",
             "ecological research catalogue and biodiversity indices",
             "evidence-qualified weighted research feasibility screening",
+            "persistent end-to-end project workflow with evidence gates and human approval",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",

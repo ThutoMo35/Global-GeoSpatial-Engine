@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.1.0",
+        "version": "0.3.0",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -21,12 +21,18 @@ def platform_info():
             "GeoJSON FeatureCollection validation",
             "WGS84 coordinate bounds checks",
             "spatial summary and bounding box",
-            "ellipsoidal area and distance service functions",
+            "ellipsoidal area and distance helpers",
+            "backend outlier and evidence-gap diagnostics",
+            "Cronbach alpha helper",
+            "fail-safe and AI ensemble interfaces",
+            "quarantined text document intake",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
             "global authoritative data ingestion",
-            "trained AI models and specialist agents",
+            "trained and independently evaluated AI models",
+            "identity, MFA, RBAC and tenant isolation",
+            "PDF/DOCX OCR, semantic synthesis and voice providers",
             "certified engineering or environmental workflows",
         ],
     }

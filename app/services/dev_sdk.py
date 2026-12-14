@@ -28,12 +28,12 @@ def sdk_manifest() -> dict:
         "capabilities": [
             "spatial_validation", "evidence_assessment", "bounded_combinatorics",
             "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",
-            "archaeological_discovery", "optional_java_runtime_status", "robust_tabular_profiling",
+            "archaeological_discovery", "optional_java_runtime_status", "robust_tabular_profiling", "pollution_data_discovery", "public_health_indicator_access", "scenario_probability_analytics",
         ],
         "mcp": {"transport": "stdio", "optional_dependency": "mcp",
                 "tools": ["gge_platform_info", "gge_assess_claims",
                           "gge_factorial_design", "gge_linear_extrapolation", "gge_archaeology_providers",
-                          "gge_archaeology_search", "gge_java_runtime_status", "gge_profile_table"]},
+                          "gge_archaeology_search", "gge_java_runtime_status", "gge_profile_table", "gge_environmental_health_providers", "gge_pollution_search", "gge_health_indicator", "gge_scenario_probability"]},
         "safety": {"vehicle_control": False, "unverified_claims": "withhold",
                    "external_side_effects": "disabled_by_default"},
     }

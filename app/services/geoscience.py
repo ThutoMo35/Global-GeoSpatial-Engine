@@ -5,7 +5,7 @@ groundwater availability determination or engineering design. Inputs must be
 measured/authoritative, units explicit, and assumptions recorded.
 """
 from __future__ import annotations
-from math import isfinite, radians, sin, cos, sqrt, pi
+from math import isfinite, radians, sin, cos, pi
 
 FORMULAE = {
  "plate_tectonics": {
@@ -106,7 +106,7 @@ def tectonic_velocity_from_euler_pole(latitude_deg:float, longitude_deg:float,
  cosd=sin(lat)*sin(plat)+cos(lat)*cos(plat)*cos(lon-plon)
  angular_distance=__import__("math").acos(max(-1.0,min(1.0,cosd)))
  omega=abs(angular_rate_deg_per_myr)*pi/180/1_000_000
- speed_m_per_year=omega*6_371_000*sin(angular_distance)*1_000_000
+ speed_m_per_year=omega*6_371_000*sin(angular_distance)
  return {"speed_mm_per_year":speed_m_per_year*1000,
          "angular_distance_deg":angular_distance*180/pi,
          "inputs":{"site_latitude_deg":latitude_deg,"site_longitude_deg":longitude_deg,

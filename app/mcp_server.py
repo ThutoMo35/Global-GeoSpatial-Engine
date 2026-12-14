@@ -8,6 +8,8 @@ from app.services.java_runtime import java_runtime_status
 from app.services.analytics import profile_table
 from app.services.environmental_health import provider_catalog as environmental_health_providers, search_pollution, search_health_indicator, scenario_probability
 from app.services.earth_intelligence import catalogue as earth_catalogue, sdg_goals, sdg_observations, weather, geology, usgs_water, detect_patterns, cluster_spatial_points
+from app.services.connectivity import connector_catalogue, validate_connector_manifest
+from app.services.cbnrm import cbnrm_catalogue, validate_cb_nrm_project
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -113,6 +115,26 @@ def gge_pattern_analysis(values: list[float], window: int = 5,
 def gge_spatial_pattern_clusters(points: list[dict], epsilon_km: float = 10.0, min_samples: int = 3) -> dict:
     """Cluster WGS84 point observations using bounded haversine density clustering."""
     return cluster_spatial_points(points, epsilon_km, min_samples)
+
+@mcp.tool()
+def gge_connectivity_catalogue() -> dict:
+    """List interoperability protocols and candidate external system connectors."""
+    return connector_catalogue()
+
+@mcp.tool()
+def gge_validate_connector(manifest: dict) -> dict:
+    """Validate a connector manifest; does not connect or execute remote operations."""
+    return validate_connector_manifest(manifest)
+
+@mcp.tool()
+def gge_botswana_cbnrm_catalogue() -> dict:
+    """Return Botswana-local CBNRM legal context, resource themes and data model."""
+    return cbnrm_catalogue()
+
+@mcp.tool()
+def gge_botswana_cbnrm_screen(project: dict) -> dict:
+    """Perform an initial CBNRM planning completeness screen, not legal approval."""
+    return validate_cb_nrm_project(project)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

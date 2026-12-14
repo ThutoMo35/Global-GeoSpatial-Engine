@@ -6,12 +6,12 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.3.0.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
+> **Current status: foundation / MVP scaffold, version 0.3.1.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
 
 ## Minimal operator interface
 The default dashboard must stay operational, not academic. It should expose only: System status, Start/Resume, Upload/Import, Open Map/Workspace, Generate/Export Report, and actionable Alerts. Statistical tests, model orchestration, outlier screening, gap analysis, provenance and verification run behind the scenes. Detailed diagnostics appear only in authorised drill-downs.
 
-## Current API
+## Operator dashboard\nA minimal same-origin dashboard is served at the application root. It displays backend health, uploads supported files and opens the country catalogue. It deliberately hides model and statistical internals.\n\n## Data and drivers\nThe provider candidates are listed in [catalog/providers.json](catalog/providers.json); driver and secret-reference definitions are in [config/drivers.json](config/drivers.json). All connectors are disabled until credentials, licence and service terms are checked. A catalogue entry does not mean a live connection.\n\n## Current API
 - GET /health
 - GET /api/v1/info
 - GET /api/v1/countries

@@ -6,7 +6,7 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.6.1.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
+> **Current status: foundation / MVP scaffold, version 0.6.2.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
 
 ## Minimal operator interface
 The default dashboard must stay operational, not academic. It should expose only: System status, Start/Resume, Upload/Import, Open Map/Workspace, Generate/Export Report, and actionable Alerts. Statistical tests, model orchestration, outlier screening, gap analysis, provenance and verification run behind the scenes. Detailed diagnostics appear only in authorised drill-downs.
@@ -66,3 +66,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [Roadmap](do
 
 ## Fluid mechanics and Navier–Stokes reference
 GGE 0.6.1 includes incompressible and compressible continuity/momentum equations, Newtonian stress, total energy and Fourier heat conduction, plus Reynolds/Froude/Weber/Peclet/CFL references. A bounded dimensionless-group calculator and 2D central-difference divergence diagnostic are exposed at `/api/v1/fluid-dynamics/formulae`, `/api/v1/fluid-dynamics/dimensionless` and `/api/v1/fluid-dynamics/continuity-check-2d`. These are equation references and diagnostics, not a CFD solver. See the fluid dynamics service docstring and tests for scope and limits.
+
+
+## Geoscience and re-engineering cycle (0.6.2)
+Added equation references and bounded screening calculations for plate kinematics, seismic moment, crustal stress/strain, surface-water continuity and catchment balances, open-channel flow, Darcy groundwater flow, transmissivity, storativity, confined aquifer flow and surface-groundwater exchange. Hypotheses are explicitly labelled and include tests and falsification criteria. API routes are under `/api/v1/geoscience`; MCP tools expose formulae, hypotheses and selected calculators. The gated re-engineering workflow is exposed at `/api/v1/reengineering/cycle`. It produces a repair plan and evidence gates; it does not autonomously edit, merge or deploy code.

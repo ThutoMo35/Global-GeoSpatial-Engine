@@ -1,5 +1,10 @@
 # GGE Documentation Index
 
+## AI and document capabilities
+- [AI Orchestra](AI_ORCHESTRA.md)
+- [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
+- [Document Intelligence and Voice](DOCUMENTS_AND_VOICE.md)
+
 ## Legal and user-facing documents
 - [EULA](legal/EULA.md)
 - [Terms and Conditions](legal/TERMS_AND_CONDITIONS.md)
@@ -14,6 +19,7 @@
 - [Security Architecture](security/SECURITY_ARCHITECTURE.md)
 - [Threat Model](security/THREAT_MODEL.md)
 - [Incident Response](security/INCIDENT_RESPONSE.md)
+- [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
 - [Repository Vulnerability Policy](../SECURITY.md)
 
 ## Operations

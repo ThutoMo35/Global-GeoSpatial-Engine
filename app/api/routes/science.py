@@ -44,7 +44,7 @@ def ingest(payload:ObservationBatch):
 
 
 from app.services.environmental_samples import (
-    screen_sample_batch, soil_test_catalogue, water_composition_catalogue,
+    screen_sample_batch, soil_test_catalogue, water_composition_catalogue, derive_water_chemistry, derive_soil_indicators,
 )
 
 
@@ -89,3 +89,23 @@ def ingest_soil_tests(payload: ObservationBatch):
 @router.post("/water-composition/ingest")
 def ingest_water_composition(payload: ObservationBatch):
     return _ingest_environmental_samples(payload, "water")
+
+
+class EnvironmentalSampleRequest(BaseModel):
+    sample: dict[str, Any]
+
+
+@router.post("/soil-tests/derived")
+def derive_soil_sample(payload: EnvironmentalSampleRequest):
+    try:
+        return derive_soil_indicators(payload.sample)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/water-composition/derived")
+def derive_water_sample(payload: EnvironmentalSampleRequest):
+    try:
+        return derive_water_chemistry(payload.sample)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

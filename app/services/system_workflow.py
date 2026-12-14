@@ -48,20 +48,23 @@ def _connect(db_path: str | None = None) -> sqlite3.Connection:
     for name, declaration in migrations.items():
         if name not in columns:
             conn.execute(f"ALTER TABLE workflow_runs ADD COLUMN {name} {declaration}")
-    conn.execute(
-        "UPDATE workflow_runs SET current_stage=? WHERE current_stage IS NULL AND stage_index < ?",
-        (STAGE_IDS[0], len(STAGE_IDS)),
-    )
-    # Preserve the true completed prefix when migrating legacy linear runs.
+    # Migrate legacy sequential runs without losing their actual progress.
     legacy = conn.execute(
-        "SELECT run_id, stage_index FROM workflow_runs WHERE completed_stages='[]' AND stage_index > 0"
+        "SELECT run_id, stage_index, current_stage, completed_stages FROM workflow_runs"
     ).fetchall()
     for row in legacy:
-        prefix = STAGE_IDS[:min(row["stage_index"], len(STAGE_IDS))]
-        conn.execute(
-            "UPDATE workflow_runs SET completed_stages=? WHERE run_id=?",
-            (json.dumps(prefix), row["run_id"]),
-        )
+        index = min(row["stage_index"], len(STAGE_IDS))
+        if row["current_stage"] is None:
+            current = STAGE_IDS[index] if index < len(STAGE_IDS) else None
+            conn.execute(
+                "UPDATE workflow_runs SET current_stage=? WHERE run_id=?",
+                (current, row["run_id"]),
+            )
+        if row["completed_stages"] == "[]" and index > 0:
+            conn.execute(
+                "UPDATE workflow_runs SET completed_stages=? WHERE run_id=?",
+                (json.dumps(STAGE_IDS[:index]), row["run_id"]),
+            )
     conn.commit()
     return conn
 

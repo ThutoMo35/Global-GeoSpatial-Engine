@@ -14,7 +14,7 @@ def test_all_core_routers_are_mounted():
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
   "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
   "/api/v1/science/processes","/api/v1/devices/discover",
-  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform"}
+  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():
@@ -27,6 +27,8 @@ def test_platform_health_and_openapi_are_available():
  assert "/api/v1/maps/layers/{layer}/features" in schema.json()["paths"]
  assert "/api/v1/ecology/feasibility" in schema.json()["paths"]
  assert "/api/v1/data/transform" in schema.json()["paths"]
+ assert "/api/v1/science/soil-tests/ingest" in schema.json()["paths"]
+ assert "/api/v1/science/water-composition/ingest" in schema.json()["paths"]
 
 def test_static_catalogues_are_valid_json():
  for path in (ROOT/"catalog/providers.json",ROOT/"config/drivers.json"):
@@ -55,3 +57,23 @@ def test_data_transform_api():
  response=client.post("/api/v1/data/transform",json={"records":[{"x":4,"y":2},{"x":1,"y":3}],"operations":[{"op":"derive","as":"z","left":"x","right":"y","operator":"add"},{"op":"sort","field":"z","descending":True}]})
  assert response.status_code==200, response.text
  assert response.json()["records"][0]["z"]==6
+
+def test_soil_and_water_composition_ingestion_api(tmp_path, monkeypatch):
+ monkeypatch.setenv("GGE_INGEST_DIR", str(tmp_path / "ingest"))
+ soil={"sample_id":"S-1","collected_at":"2026-12-14T08:00:00Z",
+  "latitude":-24.65,"longitude":25.91,"soil_depth":"0-15 cm",
+  "results":[{"analyte":"pH","value":6.4,"unit":"pH units"},
+             {"analyte":"organic_carbon","value":0.8,"unit":"%"}]}
+ water={"sample_id":"W-1","collected_at":"2026-12-14T09:00:00Z",
+  "latitude":-24.65,"longitude":25.91,"water_body":"Borehole BH-01",
+  "sample_point":"Raw outlet",
+  "results":[{"analyte":"calcium","value":32,"unit":"mg/L"},
+             {"analyte":"chloride","value":18,"unit":"mg/L"}]}
+ soil_response=client.post("/api/v1/science/soil-tests/ingest",json={"records":[soil]})
+ water_response=client.post("/api/v1/science/water-composition/ingest",json={"records":[water]})
+ assert soil_response.status_code==200, soil_response.text
+ assert water_response.status_code==200, water_response.text
+ assert soil_response.json()["matrix"]=="soil"
+ assert water_response.json()["matrix"]=="water"
+ assert soil_response.json()["storage_status"]=="quarantined_original_batch"
+ assert water_response.json()["screening"]["accepted"]==1

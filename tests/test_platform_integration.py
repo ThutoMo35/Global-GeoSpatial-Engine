@@ -12,7 +12,8 @@ def test_all_core_routers_are_mounted():
  expected={"/health","/api/v1/info","/api/v1/connectivity/catalogue",
   "/api/v1/cbnrm/catalogue","/api/v1/earth-intelligence/catalogue",
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
-  "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",\n  "/api/v1/science/processes","/api/v1/devices/discover"}
+  "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
+  "/api/v1/science/processes","/api/v1/devices/discover"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():
@@ -32,7 +33,7 @@ def test_core_api_catalogues_respond_without_external_network():
  for endpoint in ("/api/v1/connectivity/catalogue","/api/v1/cbnrm/catalogue",
                   "/api/v1/earth-intelligence/catalogue",
                   "/api/v1/environmental-health/providers",
-                  "/api/v1/fluid-dynamics/formulae"):
+                  "/api/v1/fluid-dynamics/formulae","/api/v1/science/processes","/api/v1/devices/policy"):
   response=client.get(endpoint)
   assert response.status_code==200, (endpoint,response.text)
 

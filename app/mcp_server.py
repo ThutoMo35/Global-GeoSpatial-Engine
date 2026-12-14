@@ -18,6 +18,7 @@ from app.services.device_discovery import discover_local_devices,device_connecti
 from app.services.temporal_layers import ingest_features,query_features
 from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
 from app.services.data_transform import transform_records
+from app.services.system_workflow import workflow_catalogue
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -267,3 +268,9 @@ def gge_java_runtime_status() -> dict:
 
 if __name__ == "__main__":
     mcp.run(transport="stdio")
+
+
+@mcp.tool()
+def gge_system_workflow_catalogue() -> dict:
+    """Return the end-to-end GGE project workflow stages and safety gates."""
+    return workflow_catalogue()

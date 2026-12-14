@@ -1,7 +1,7 @@
 """REST endpoints for SDG, weather, geology, hydrology and pattern analysis."""
 from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
-from app.services.earth_intelligence import catalogue, sdg_goals, sdg_observations, weather, geology, usgs_water, detect_patterns
+from app.services.earth_intelligence import catalogue, sdg_goals, sdg_observations, weather, geology, usgs_water, detect_patterns, cluster_spatial_points
 
 router=APIRouter(prefix="/earth-intelligence",tags=["earth-intelligence"])
 
@@ -42,6 +42,11 @@ async def water_data(station_id:str,parameter_code:str|None=None):
  try: return await usgs_water(station_id,parameter_code)
  except ValueError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
  except Exception as exc: raise HTTPException(status_code=502,detail=f"USGS water provider unavailable: {type(exc).__name__}") from exc
+
+@router.post("/patterns/spatial-clusters")
+def spatial_clusters(points:list[dict],epsilon_km:float=10.0,min_samples:int=3):
+ try: return cluster_spatial_points(points,epsilon_km,min_samples)
+ except ValueError as exc: raise HTTPException(status_code=422,detail=str(exc)) from exc
 
 @router.post("/patterns/timeseries")
 def patterns(payload:PatternRequest):

@@ -34,28 +34,7 @@ ASPECTS = [
  {"id":"resources_energy","name":"Resource use, energy and circularity","receptors":["natural capital","communities","ecosystems"],"pressures":["water/energy demand","raw material use","inefficient processes"],"indicators":["energy intensity","water intensity","material footprint","reuse","recycling"]},
  {"id":"disaster_risk","name":"Disaster risk, resilience and emergency management","receptors":["people","assets","ecosystems","critical services"],"pressures":["flood","drought","fire","heatwave","storm","industrial accident"],"indicators":["hazard","exposure","vulnerability","risk","response time","recovery"]},
  {"id":"cumulative_transboundary","name":"Cumulative, induced and transboundary effects","receptors":["shared catchments","regional airsheds","migratory species","border communities"],"pressures":["multiple projects","upstream activities","regional emissions","induced development"],"indicators":["cumulative footprint","shared water balance","regional pollutant load","cross-border impacts"]},
- {"id":"governance","name":"Governance, human rights and environmental justice","receptors":["communities","traditional institutions","rights holders"],"pressures":["exclusion","unequal benefit distribution","inadequate consultation"],"indicators":["participation","grievances","benefit distribution","access to information","procedural fairness"]},
-]""SDG, meteorology, geology, hydrology, environmental aspects and pattern analytics."""
-from __future__ import annotations
-from datetime import datetime, timezone
-from typing import Any
-import math
-import httpx
-
-SDG_BASE = "https://unstats.un.org/SDGAPI/v1/sdg"
-MACROSTRAT_BASE = "https://macrostrat.org/api/v2"
-USGS_WATER_BASE = "https://api.waterdata.usgs.gov"
-OPEN_METEO_BASE = "https://api.open-meteo.com/v1"
-
-ASPECTS = [
- {"id":"air","name":"Air quality","receptors":["human health","vegetation","materials","climate"],"pressures":["combustion","industry","dust","wildfire"],"indicators":["PM2.5","PM10","NO2","SO2","O3","CO"]},
- {"id":"water","name":"Water resources and quality","receptors":["surface water","groundwater","wetlands","people","ecosystems"],"pressures":["abstraction","effluent","runoff","sedimentation"],"indicators":["flow","level","pH","EC","turbidity","nutrients","metals","microbiology"]},
- {"id":"land_soil","name":"Land and soil","receptors":["soil","land capability","agriculture","habitats"],"pressures":["erosion","contamination","compaction","salinisation","land conversion"],"indicators":["soil loss","soil organic carbon","pH","EC","land cover","vegetation condition"]},
- {"id":"biodiversity","name":"Biodiversity and ecosystem services","receptors":["species","habitats","connectivity","ecosystem services"],"pressures":["fragmentation","invasive species","harvesting","pollution","fire"],"indicators":["species richness","occupancy","habitat extent","connectivity"]},
- {"id":"climate","name":"Climate and hazards","receptors":["communities","infrastructure","ecosystems","water security"],"pressures":["heat","drought","extreme rainfall","wind","fire weather"],"indicators":["temperature","precipitation","SPI","SPEI","heat days","extreme rainfall"]},
- {"id":"noise_light","name":"Noise and artificial light","receptors":["people","wildlife"],"pressures":["transport","industry","urban lighting"],"indicators":["LAeq","night-time radiance"]},
- {"id":"waste_chemicals","name":"Waste and hazardous substances","receptors":["soil","water","air","people","biota"],"pressures":["solid waste","hazardous waste","chemicals","tailings"],"indicators":["waste generation","recovery rate","contaminant concentration","leachate"]},
- {"id":"heritage","name":"Cultural and archaeological heritage","receptors":["sites","landscape","intangible heritage"],"pressures":["development","erosion","vandalism","climate hazards"],"indicators":["site condition","disturbance","buffer integrity"]},
+ {"id":"governance","name":"Governance, human rights and environmental justice","receptors":["communities","traditional institutions","rights holders"],"pressures":["exclusion","unequal benefit distribution","inadequate consultation"],"indicators":["participation","grievances","benefit distribution","access to information","procedural fairness"]}
 ]
 
 LAW_REGISTER = [

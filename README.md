@@ -91,3 +91,6 @@ Added equation references and bounded screening calculations for plate kinematic
 - POST `/api/v1/data/transform` runs up to 30 allowlisted transformations over up to 10,000 JSON records: select, rename, filter, derive arithmetic columns, sort, deduplicate, explicit fill/drop nulls, and grouped count/sum/mean/min/max.
 - Transformations execute in order, return a step log and new records, and do not mutate the supplied source records. No Python, SQL, shell or arbitrary expression evaluation is accepted.
 - Missing-value handling must be explicit. Numeric derivations reject non-finite values and division by zero. This is an in-memory JSON table engine; large datasets, raster algebra, full vector overlay/editing, CRS reprojection and durable transformation history require separate workflows.
+
+
+CI note: pull-request checks execute the full pytest suite followed by Ruff linting; a failed checkout is an infrastructure/ref-resolution failure, not a test result.

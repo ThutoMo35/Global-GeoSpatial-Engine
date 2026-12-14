@@ -31,6 +31,25 @@ def read_research_file(path,max_records=100000):
   try:import rasterio
   except ImportError as e:raise RuntimeError("Install research-raster extra: rasterio") from e
   with rasterio.open(p) as d:return {"format":"geotiff","crs":str(d.crs) if d.crs else None,"bounds":list(d.bounds),"width":d.width,"height":d.height,"bands":d.count,"dtypes":list(d.dtypes),"nodata":d.nodata}
+ if ext==".zip":
+  import zipfile,tempfile
+  with zipfile.ZipFile(p) as archive:
+   entries=archive.infolist()
+   if len(entries)>1000:raise ValueError("Archive contains too many files")
+   total=sum(x.file_size for x in entries)
+   if total>MAX_BYTES*2:raise ValueError("Expanded archive exceeds safety limit")
+   for item in entries:
+    name=Path(item.filename)
+    if name.is_absolute() or ".." in name.parts or item.is_dir() and name.is_absolute():raise ValueError("Unsafe archive path")
+    if (item.external_attr>>16)&0o170000==0o120000:raise ValueError("Archive symlinks are not accepted")
+   with tempfile.TemporaryDirectory(prefix="gge-research-") as folder:
+    archive.extractall(folder)
+    shp=list(Path(folder).rglob("*.shp"))
+    if not shp:raise ValueError("ZIP archive contains no shapefile")
+    try:import geopandas as gpd
+    except ImportError as e:raise RuntimeError("Install research-vector extra: geopandas and pyogrio") from e
+    d=gpd.read_file(shp[0],rows=max_records)
+    return {"format":"shapefile_archive","crs":str(d.crs) if d.crs else None,"geometry_types":sorted(str(x) for x in d.geom_type.unique()),"columns":list(d.columns),"count":len(d),"preview":json.loads(d.head(100).to_json())}
  if ext in {".gpkg",".shp"}:
   try:import geopandas as gpd
   except ImportError as e:raise RuntimeError("Install research-vector extra: geopandas and pyogrio") from e

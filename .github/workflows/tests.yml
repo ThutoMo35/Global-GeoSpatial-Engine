@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           # Test the actual PR head commit; do not depend on GitHub's synthetic merge ref.
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

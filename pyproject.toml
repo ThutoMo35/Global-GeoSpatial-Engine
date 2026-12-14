@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "global-geospatial-engine"
-version = "0.1.1"
+version = "0.2.0"
 description = "Modular global geospatial intelligence and decision-support API"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,7 +16,8 @@ dependencies = [
   "pydantic>=2.6,<3.0",
   "pydantic-settings>=2.2,<3.0",
   "pyproj>=3.6,<4.0",
-  "shapely>=2.0,<3.0"
+  "shapely>=2.0,<3.0",
+  "python-multipart>=0.0.9,<1.0"
 ]
 
 [project.optional-dependencies]

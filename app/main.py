@@ -1,8 +1,10 @@
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes.documents import router as documents_router
 from app.api.routes.meta import router as meta_router
@@ -22,7 +24,7 @@ logging.basicConfig(
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.3.0",
+    version="0.3.1",
     description="Global geospatial intelligence foundation API.",
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,
@@ -41,3 +43,8 @@ app.include_router(documents_router, prefix=settings.api_prefix)
 @app.get("/health", tags=["platform"])
 def health():
     return {"status": "ok", "service": settings.service_name}
+
+
+_FRONTEND = Path(__file__).resolve().parents[1] / "frontend"
+if _FRONTEND.is_dir():
+    app.mount("/", StaticFiles(directory=_FRONTEND, html=True), name="frontend")

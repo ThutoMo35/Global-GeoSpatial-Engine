@@ -113,3 +113,15 @@ GGE includes a persistent, evidence-gated project workflow that coordinates the 
 The workflow engine supports two modes: linear mode follows a fixed sequence; dynamic mode follows a validated directed acyclic graph (DAG) and requires an explicit operator choice at branch points. Custom dynamic definitions provide a start stage and stage objects with id, name, purpose and allowed next stage IDs. Cycles, unknown transitions and malformed graphs are rejected. Every selected route is written to the audit log. API create requests accept mode=linear or mode=dynamic and an optional definition; advance requests accept next_stage when a branch has multiple choices. The workflow state machine persists runs in SQLite (GGE_WORKFLOW_DB, default var/workflows.sqlite3). API: GET /api/v1/workflow/catalogue, POST /api/v1/workflow/runs, GET /api/v1/workflow/runs/{run_id}, and POST /api/v1/workflow/runs/{run_id}/advance. Each stage requires evidence; the human-review stage requires approved=true before publication can proceed. MCP exposes the workflow catalogue as gge_system_workflow_catalogue.
 
 The workflow records evidence references supplied by the operator; it does not independently verify that referenced artefacts are truthful, execute provider acquisition automatically, or grant legal/engineering certification. API authentication and role-based reviewer identity are still required before exposing workflow operations to untrusted networks.
+
+## Soil testing and water composition ingestion
+
+GGE accepts structured laboratory sample batches through:
+- `GET /api/v1/science/soil-tests/catalogue`
+- `POST /api/v1/science/soil-tests/ingest`
+- `GET /api/v1/science/water-composition/catalogue`
+- `POST /api/v1/science/water-composition/ingest`
+
+Each sample carries sample identity, collection time, coordinates and matrix-specific metadata. Each result carries an analyte, numeric result and reported unit, with optional method, detection limit, qualifier and uncertainty metadata. Soil examples include pH, electrical conductivity, organic carbon, nutrients, texture, bulk density, salinity and trace metals. Water examples include pH, conductivity, TDS, alkalinity, hardness, major ions, nutrients and selected trace metals.
+
+Batches are screened for required metadata, coordinate ranges, numeric values, units, missing fields and duplicate sample IDs, then the exact original JSON batch is SHA-256 hashed and retained in matrix-specific quarantine folders under `GGE_INGEST_DIR`. Accepted means intake-complete, not scientifically validated or safe/compliant. Reported units are not converted. The platform does not infer drinking-water or soil standards, lab accreditation, calibration or regulatory compliance. Raw and quarantined records require controlled access and backup.

@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.6.2",
+        "version": "0.6.3",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -47,6 +47,9 @@ def platform_info():
             "plate tectonics, surface-water, groundwater and surface-subsurface exchange equation references",
             "testable research hypotheses with explicit falsification criteria",
             "gated re-engineering cycle blueprint",
+            "scientific process catalogue with observation QA/QC and descriptive screening",
+            "provenance-preserving quarantined observation batch ingestion",
+            "passive local USB/serial device discovery and device safety policy",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
@@ -61,6 +64,9 @@ def platform_info():
             "full legal compliance engine and treaty-status verification",
             "seasonal decomposition, spatial autocorrelation and advanced pattern classifiers",
             "live third-party system connections pending endpoint credentials and integration tests",
+            "automatic Bluetooth pairing and vendor-specific sensor drivers",
+            "authenticated SensorThings/network gateway discovery and ingestion",
+            "production ingestion warehouse, retention policies and trusted-data promotion workflow",
             "statutory CBNRM approval, rights and compliance determination",
             "validated general-purpose computational fluid dynamics solver",
             "full tectonic plate kinematic and geodynamic inversion engine",

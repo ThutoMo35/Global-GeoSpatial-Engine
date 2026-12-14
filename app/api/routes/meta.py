@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.6.3",
+        "version": "0.6.4",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -50,6 +50,9 @@ def platform_info():
             "scientific process catalogue with observation QA/QC and descriptive screening",
             "provenance-preserving quarantined observation batch ingestion",
             "passive local USB/serial device discovery and device safety policy",
+            "append-only time-aware GeoJSON map layers with historical backfill and as-of snapshots",
+            "ecological research catalogue and biodiversity indices",
+            "evidence-qualified weighted research feasibility screening",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",

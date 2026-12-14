@@ -11,6 +11,8 @@ from app.services.earth_intelligence import catalogue as earth_catalogue, sdg_go
 from app.services.connectivity import connector_catalogue, validate_connector_manifest
 from app.services.cbnrm import cbnrm_catalogue, validate_cb_nrm_project
 from app.services.fluid_dynamics import FORMULAE as fluid_formulae, dimensionless_groups, divergence_2d
+from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES as geoscience_hypotheses, darcy_flow, water_balance, tectonic_velocity_from_euler_pole
+from app.services.reengineering import cycle_blueprint
 
 mcp = FastMCP("Global GeoSpatial Engine")
 

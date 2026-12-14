@@ -79,3 +79,36 @@ Provide one navigation and field-mapping platform across Android phones/tablets,
 - Android Auto/CarPlay policy and distraction checks.
 - No CAN/OBD write/control capability.
 - Battery, heat, storage, memory and long-session tests.
+
+
+## Provisional factory Honda Fit installation path (vehicle details unknown)
+
+The first deployment is phone-first. Do not assume the factory head unit supports third-party app installation or Android Auto.
+
+### Compatibility decision tree
+
+1. Identify the vehicle model year, market of origin, VIN/chassis family and factory head-unit model/part number. Do not publish the VIN; use it only with an authorised Honda dealer/parts lookup if needed.
+2. While parked, inspect the head unit's HOME/Settings menus for Smartphone Connection, Android Auto, Apple CarPlay, USB smartphone connection and registered device lists.
+3. Check the exact head-unit manual and the matching regional Honda compatibility documentation. A Fit model-year range alone is insufficient because trims, option packages, markets and replacement units differ.
+4. If Android Auto is explicitly supported, connect a compatible Android phone using a known-good USB data cable to the designated smartphone/data USB port. Complete first-time pairing while parked and accept prompts on both devices.
+5. If Android Auto is absent, greyed out or fails with a known-good data cable and supported phone, treat factory projection as unsupported until the exact unit is identified. Bluetooth audio is not Android Auto and does not project the GGE map.
+6. Install/use GGE on the phone as the fallback. Provide safe mounting, voice prompts and Bluetooth audio where available. Do not mirror the phone using unofficial video adapters or bypass driver-distraction restrictions.
+7. Only consider an aftermarket head unit after checking the exact Fit dashboard fascia, wiring harness, antenna adapter, steering-wheel controls, reverse camera, microphone, USB routing, vehicle settings and installer competence. Preserve the original unit and connectors where possible.
+
+### Known official reference examples
+
+Honda's Japanese 2023 Fit owner documentation describes Android Auto and Apple CarPlay smartphone integration. Honda's Fit navigation compatibility table shows that features vary by navigation/head-unit specification. These examples establish that compatible Fit factory systems exist, not that this unidentified vehicle has one. Android Auto's official guidance requires a compatible vehicle/head unit, supported phone and suitable USB connection; regional feature availability can vary.
+
+### First field verification checklist
+
+- Vehicle year, market/import origin and trim recorded.
+- Head-unit model/part number and firmware recorded.
+- Android Auto / CarPlay menu presence photographed (avoid personal data).
+- Designated USB port identified; cable verified for data, not charge-only.
+- Phone OS and Android Auto support checked.
+- Pairing tested while parked.
+- GGE Android Auto category and host policy eligibility confirmed before projection implementation.
+- Phone-only GGE mode tested as fallback.
+- No vehicle wiring, CAN bus or safety system modification performed during initial compatibility assessment.
+
+Until the vehicle-specific checks pass, set the Honda factory projection adapter state to `unknown`, not `supported` or `unsupported`.

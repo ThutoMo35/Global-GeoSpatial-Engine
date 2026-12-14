@@ -8,7 +8,7 @@ class DiversityRequest(BaseModel):
  counts:list[float]=Field(min_length=1,max_length=10000)
 class FeasibilityRequest(BaseModel):
  criteria:list[dict[str,Any]]=Field(min_length=1,max_length=30)
- context:dict[str,Any]={}
+ context:dict[str,Any]=Field(default_factory=dict)
 
 @router.get("/processes")
 def processes(): return ecological_process_catalogue()

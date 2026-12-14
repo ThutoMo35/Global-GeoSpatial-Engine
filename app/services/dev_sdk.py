@@ -28,12 +28,12 @@ def sdk_manifest() -> dict:
         "capabilities": [
             "spatial_validation", "evidence_assessment", "bounded_combinatorics",
             "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",
-            "archaeological_discovery", "optional_java_runtime_status", "robust_tabular_profiling", "pollution_data_discovery", "public_health_indicator_access", "scenario_probability_analytics",
+            "archaeological_discovery", "optional_java_runtime_status", "robust_tabular_profiling", "pollution_data_discovery", "public_health_indicator_access", "scenario_probability_analytics", "sdg_indicator_access", "environmental_aspect_register", "environmental_law_index", "meteorology_forecasts", "geological_context", "hydrology_provider_access", "time_series_pattern_recognition",
         ],
         "mcp": {"transport": "stdio", "optional_dependency": "mcp",
                 "tools": ["gge_platform_info", "gge_assess_claims",
                           "gge_factorial_design", "gge_linear_extrapolation", "gge_archaeology_providers",
-                          "gge_archaeology_search", "gge_java_runtime_status", "gge_profile_table", "gge_environmental_health_providers", "gge_pollution_search", "gge_health_indicator", "gge_scenario_probability"]},
+                          "gge_archaeology_search", "gge_java_runtime_status", "gge_profile_table", "gge_environmental_health_providers", "gge_pollution_search", "gge_health_indicator", "gge_scenario_probability", "gge_earth_intelligence_catalogue", "gge_sdg_goals", "gge_sdg_observations", "gge_meteorology_forecast", "gge_geological_context", "gge_usgs_hydrology", "gge_pattern_analysis"]},
         "safety": {"vehicle_control": False, "unverified_claims": "withhold",
                    "external_side_effects": "disabled_by_default"},
     }

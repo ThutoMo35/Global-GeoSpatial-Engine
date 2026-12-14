@@ -23,6 +23,7 @@ from app.api.routes.science import router as science_router
 from app.api.routes.devices import router as devices_router
 from app.api.routes.temporal_maps import router as temporal_maps_router
 from app.api.routes.ecology import router as ecology_router
+from app.api.routes.data_transform import router as data_transform_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -38,7 +39,7 @@ logging.basicConfig(
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.6.4",
+    version="0.6.5",
     description="Global geospatial intelligence foundation API.",
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,
@@ -66,6 +67,7 @@ app.include_router(science_router, prefix=settings.api_prefix)
 app.include_router(devices_router, prefix=settings.api_prefix)
 app.include_router(temporal_maps_router, prefix=settings.api_prefix)
 app.include_router(ecology_router, prefix=settings.api_prefix)
+app.include_router(data_transform_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

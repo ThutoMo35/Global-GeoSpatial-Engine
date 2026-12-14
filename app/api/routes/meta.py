@@ -1,0 +1,43 @@
+import json
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
+
+from app.core.config import settings
+
+router = APIRouter(tags=["platform"])
+PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
+
+
+@router.get("/info")
+def platform_info():
+    return {
+        "name": settings.service_name,
+        "version": "0.1.0",
+        "status": "foundation",
+        "country_profile": settings.default_country,
+        "language": settings.default_language,
+        "implemented": [
+            "GeoJSON FeatureCollection validation",
+            "WGS84 coordinate bounds checks",
+            "spatial summary and bounding box",
+            "ellipsoidal area and distance service functions",
+        ],
+        "not_yet_implemented": [
+            "production database and raster catalogue",
+            "global authoritative data ingestion",
+            "trained AI models and specialist agents",
+            "certified engineering or environmental workflows",
+        ],
+    }
+
+
+@router.get("/countries")
+def countries():
+    profiles = []
+    for path in sorted(PROFILE_DIR.glob("*.json")):
+        try:
+            profiles.append(json.loads(path.read_text(encoding="utf-8")))
+        except (OSError, json.JSONDecodeError) as exc:
+            raise HTTPException(status_code=500, detail=f"Invalid country profile: {path.name}") from exc
+    return {"count": len(profiles), "profiles": profiles}

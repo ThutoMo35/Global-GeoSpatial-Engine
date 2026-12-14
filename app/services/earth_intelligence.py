@@ -1,0 +1,126 @@
+"""SDG, meteorology, geology, hydrology, environmental aspects and pattern analytics."""
+from __future__ import annotations
+from datetime import datetime, timezone
+from typing import Any
+import math
+import httpx
+
+SDG_BASE = "https://unstats.un.org/SDGAPI/v1/sdg"
+MACROSTRAT_BASE = "https://macrostrat.org/api/v2"
+USGS_WATER_BASE = "https://api.waterdata.usgs.gov"
+OPEN_METEO_BASE = "https://api.open-meteo.com/v1"
+
+ASPECTS = [
+ {"id":"air","name":"Air quality","receptors":["human health","vegetation","materials","climate"],"pressures":["combustion","industry","dust","wildfire"],"indicators":["PM2.5","PM10","NO2","SO2","O3","CO"]},
+ {"id":"water","name":"Water resources and quality","receptors":["surface water","groundwater","wetlands","people","ecosystems"],"pressures":["abstraction","effluent","runoff","sedimentation"],"indicators":["flow","level","pH","EC","turbidity","nutrients","metals","microbiology"]},
+ {"id":"land_soil","name":"Land and soil","receptors":["soil","land capability","agriculture","habitats"],"pressures":["erosion","contamination","compaction","salinisation","land conversion"],"indicators":["soil loss","soil organic carbon","pH","EC","land cover","vegetation condition"]},
+ {"id":"biodiversity","name":"Biodiversity and ecosystem services","receptors":["species","habitats","connectivity","ecosystem services"],"pressures":["fragmentation","invasive species","harvesting","pollution","fire"],"indicators":["species richness","occupancy","habitat extent","connectivity"]},
+ {"id":"climate","name":"Climate and hazards","receptors":["communities","infrastructure","ecosystems","water security"],"pressures":["heat","drought","extreme rainfall","wind","fire weather"],"indicators":["temperature","precipitation","SPI","SPEI","heat days","extreme rainfall"]},
+ {"id":"noise_light","name":"Noise and artificial light","receptors":["people","wildlife"],"pressures":["transport","industry","urban lighting"],"indicators":["LAeq","night-time radiance"]},
+ {"id":"waste_chemicals","name":"Waste and hazardous substances","receptors":["soil","water","air","people","biota"],"pressures":["solid waste","hazardous waste","chemicals","tailings"],"indicators":["waste generation","recovery rate","contaminant concentration","leachate"]},
+ {"id":"heritage","name":"Cultural and archaeological heritage","receptors":["sites","landscape","intangible heritage"],"pressures":["development","erosion","vandalism","climate hazards"],"indicators":["site condition","disturbance","buffer integrity"]},
+]
+
+LAW_REGISTER = [
+ {"id":"BW_ENV_ASSESSMENT","jurisdiction":"Botswana","title":"Environmental Assessment Act, Chapter 65:07","topic":["EIA","screening","scoping","mitigation","monitoring"],"source":"https://elaws.gov.bw/principal-legislation/environmental-assessment/","status":"official_portal_reference","note":"Check consolidated amendments, subsidiary instruments and commencement."},
+ {"id":"BW_WASTE","jurisdiction":"Botswana","title":"Waste Management Act, Chapter 65:06","topic":["waste","hazardous waste","pollution"],"source":"https://elaws.gov.bw/","status":"official_portal_catalogue","note":"Search Botswana e-Laws for current consolidated text and regulations."},
+ {"id":"BW_ATMOSPHERIC","jurisdiction":"Botswana","title":"Atmospheric Pollution (Prevention) Act, Chapter 65:03","topic":["air emissions","industrial pollution"],"source":"https://elaws.gov.bw/","status":"official_portal_catalogue","note":"Verify current text, regulations and applicability."},
+ {"id":"BW_WATER","jurisdiction":"Botswana","title":"Water Act, Chapter 34:01","topic":["water abstraction","water pollution","water resources"],"source":"https://elaws.gov.bw/","status":"official_portal_catalogue","note":"Verify current consolidated text, permits and subsidiary legislation."},
+ {"id":"BW_MET","jurisdiction":"Botswana","title":"National Meteorological Service Act, 2009","topic":["meteorological services","weather data"],"source":"https://elaws.gov.bw/","status":"official_portal_catalogue","note":"Data access terms and authority responsibilities require confirmation."},
+ {"id":"INTL_ESPOO","jurisdiction":"International","title":"Convention on Environmental Impact Assessment in a Transboundary Context (Espoo)","topic":["transboundary EIA"],"source":"https://unece.org/environment-policy/environmental-assessment/espoo-convention"},
+ {"id":"INTL_AARHUS","jurisdiction":"International","title":"Convention on Access to Information, Public Participation in Decision-making and Access to Justice in Environmental Matters (Aarhus)","topic":["environmental information","public participation","access to justice"],"source":"https://unece.org/environment-policy/public-participation/aarhus-convention"},
+ {"id":"INTL_BIODIVERSITY","jurisdiction":"International","title":"Convention on Biological Diversity","topic":["biodiversity","conservation","impact assessment"],"source":"https://www.cbd.int/convention/"},
+ {"id":"INTL_UNFCCC","jurisdiction":"International","title":"United Nations Framework Convention on Climate Change and Paris Agreement","topic":["climate","GHG","adaptation","mitigation"],"source":"https://unfccc.int/"},
+ {"id":"INTL_RAM","jurisdiction":"International","title":"Ramsar Convention on Wetlands","topic":["wetlands","waterbirds","wetland conservation"],"source":"https://www.ramsar.org/"},
+ {"id":"INTL_BASEL","jurisdiction":"International","title":"Basel Convention on the Control of Transboundary Movements of Hazardous Wastes and Their Disposal","topic":["hazardous waste","transboundary movement"],"source":"https://www.basel.int/"},
+ {"id":"INTL_STOCKHOLM","jurisdiction":"International","title":"Stockholm Convention on Persistent Organic Pollutants","topic":["persistent organic pollutants","chemicals"],"source":"https://www.pops.int/"},
+ {"id":"INTL_UNCCD","jurisdiction":"International","title":"United Nations Convention to Combat Desertification","topic":["desertification","drought","land degradation"],"source":"https://www.unccd.int/"},
+ {"id":"INTL_CITES","jurisdiction":"International","title":"Convention on International Trade in Endangered Species of Wild Fauna and Flora","topic":["wildlife trade","species"],"source":"https://cites.org/"},
+]
+
+PROVIDERS = [
+ {"id":"unsd_sdg","domain":"sustainable_development","status":"live_adapter","url":"https://unstats.un.org/sdgapi/swagger/","coverage":"Global SDG indicator observations; country coverage varies","licence":"UNSD data attribution and release metadata; check series source"},
+ {"id":"open_meteo","domain":"meteorology","status":"live_adapter","url":"https://open-meteo.com/en/docs","coverage":"Global model-based forecasts and historical weather; variable/model dependent","licence":"Terms differ between free non-commercial and commercial services"},
+ {"id":"copernicus_cds_era5","domain":"meteorology_climate","status":"catalogue_only_credentials_and_dataset_terms","url":"https://cds.climate.copernicus.eu/en/how-to-api","coverage":"Global reanalysis; dataset-dependent","licence":"Accept dataset-specific terms before retrieval"},
+ {"id":"chirps_v3","domain":"precipitation","status":"catalogue_only_gridded_download","url":"https://www.chc.ucsb.edu/data/chirps3","coverage":"60N-60S; 1981-present; gridded precipitation"},
+ {"id":"macrostrat_v2","domain":"geology","status":"live_adapter","url":"https://macrostrat.org/api","coverage":"Integrated map units and stratigraphic records; mapped coverage varies","licence":"CC BY 4.0; attribute Macrostrat and original sources"},
+ {"id":"usgs_water","domain":"hydrology","status":"live_adapter_us_only","url":"https://api.waterdata.usgs.gov/","coverage":"United States monitoring network only"},
+ {"id":"hydrosheds","domain":"hydrography","status":"catalogue_only_download","url":"https://www.hydrosheds.org/products","coverage":"Global hydrography products; resolution varies"},
+]
+
+def catalogue() -> dict:
+ return {"providers":PROVIDERS,"environmental_aspects":ASPECTS,"legislation":LAW_REGISTER,
+         "retrieved_at":datetime.now(timezone.utc).isoformat(),
+         "legal_notice":"Research index only, not legal advice. Applicability, ratification, commencement, amendments, permits and regulations must be checked with official authorities."}
+
+async def sdg_goals() -> dict:
+ async with httpx.AsyncClient(timeout=25) as c:
+  r=await c.get(f"{SDG_BASE}/Goal/List",params={"includechildren":"true"})
+  r.raise_for_status()
+ return {"provider":"UNSD SDG API","goals":r.json(),"retrieved_at":datetime.now(timezone.utc).isoformat()}
+
+async def sdg_observations(indicator: str, area_code: int=72, start_year: int|None=None, end_year: int|None=None, page_size:int=100) -> dict:
+ if not indicator or len(indicator)>80 or not indicator.replace("_","").replace(".","").isalnum(): raise ValueError("Invalid SDG indicator code.")
+ if not 1<=page_size<=500: raise ValueError("page_size must be 1..500.")
+ params={"indicator":indicator,"areaCode":area_code,"page":1,"pageSize":page_size}
+ if start_year is not None: params["timePeriodStart"]=start_year
+ if end_year is not None: params["timePeriodEnd"]=end_year
+ if start_year is not None and end_year is not None and start_year>end_year: raise ValueError("start_year must be <= end_year.")
+ async with httpx.AsyncClient(timeout=25) as c:
+  r=await c.get(f"{SDG_BASE}/Indicator/Data",params=params); r.raise_for_status()
+ return {"provider":"UNSD SDG API","query":params,"data":r.json(),"retrieved_at":datetime.now(timezone.utc).isoformat()}
+
+async def weather(latitude:float, longitude:float, days:int=7) -> dict:
+ if not -90<=latitude<=90 or not -180<=longitude<=180: raise ValueError("Invalid WGS84 coordinates.")
+ if not 1<=days<=16: raise ValueError("forecast days must be 1..16.")
+ params={"latitude":latitude,"longitude":longitude,"forecast_days":days,
+         "daily":"temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
+         "hourly":"temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m"}
+ async with httpx.AsyncClient(timeout=25) as c:
+  r=await c.get(f"{OPEN_METEO_BASE}/forecast",params=params); r.raise_for_status()
+ return {"provider":"Open-Meteo","data":r.json(),"retrieved_at":datetime.now(timezone.utc).isoformat(),
+         "note":"Numerical weather model output; not a substitute for official meteorological warnings."}
+
+async def geology(latitude:float, longitude:float) -> dict:
+ if not -90<=latitude<=90 or not -180<=longitude<=180: raise ValueError("Invalid WGS84 coordinates.")
+ async with httpx.AsyncClient(timeout=25,headers={"User-Agent":"GGE/0.5.1 (geospatial research)"}) as c:
+  r=await c.get(f"{MACROSTRAT_BASE}/geologic_units/map",params={"lat":latitude,"lng":longitude})
+  r.raise_for_status()
+ return {"provider":"Macrostrat API v2","latitude":latitude,"longitude":longitude,
+         "data":r.json(),"licence":"CC BY 4.0; cite Macrostrat and original map sources.",
+         "retrieved_at":datetime.now(timezone.utc).isoformat(),
+         "note":"Regional map interpretation only; not a substitute for site investigation, borehole logs or geological survey."}
+
+async def usgs_water(station_id:str, parameter_code:str|None=None) -> dict:
+ if not station_id or len(station_id)>40: raise ValueError("A valid USGS monitoring location identifier is required.")
+ params={"monitoring_location_id":station_id,"time_series_data":["continuous"]}
+ if parameter_code: params["parameter_code"]=parameter_code
+ async with httpx.AsyncClient(timeout=25) as c:
+  r=await c.get(f"{USGS_WATER_BASE}/ogcapi/v0/collections/continuous/items",params=params)
+  r.raise_for_status()
+ return {"provider":"USGS Water Data API","geographic_scope":"United States only","query":params,
+         "data":r.json(),"retrieved_at":datetime.now(timezone.utc).isoformat(),
+         "note":"USGS station coverage does not extend to Botswana; use local agencies and global gridded products there."}
+
+def detect_patterns(values:list[float], window:int=5, z_threshold:float=2.5, cusum_drift:float=0.5) -> dict:
+ if len(values)<8 or len(values)>100000: raise ValueError("Provide 8..100000 ordered numeric observations.")
+ if any(not isinstance(v,(int,float)) or not math.isfinite(v) for v in values): raise ValueError("All values must be finite numbers.")
+ if not 3<=window<=min(1000,len(values)//2): raise ValueError("window must be 3..half the series length (max 1000).")
+ if z_threshold<=0 or cusum_drift<0: raise ValueError("Thresholds must be positive/non-negative.")
+ mean=sum(values)/len(values); variance=sum((v-mean)**2 for v in values)/len(values); sd=math.sqrt(variance)
+ z=[(v-mean)/sd if sd else 0.0 for v in values]
+ anomalies=[i for i,v in enumerate(z) if abs(v)>=z_threshold]
+ rolling=[]
+ for i in range(window-1,len(values)):
+  chunk=values[i-window+1:i+1]; rolling.append({"index":i,"mean":sum(chunk)/window})
+ # Two-sided cumulative sum over standardised residuals.
+ pos=neg=0.0; shifts=[]
+ for i,resid in enumerate(z):
+  pos=max(0.0,pos+resid-cusum_drift); neg=min(0.0,neg+resid+cusum_drift)
+  if pos>=5 or neg<=-5: shifts.append(i); pos=neg=0.0
+ return {"algorithm":"descriptive_timeseries_pattern_suite_v1","n":len(values),
+         "summary":{"mean":mean,"standard_deviation":sd,"minimum":min(values),"maximum":max(values)},
+         "anomaly_indices":anomalies,"anomaly_z_scores":[z[i] for i in anomalies],
+         "rolling_mean":rolling,"cusum_change_signal_indices":shifts,
+         "limitations":"Indices refer to input order; provide evenly spaced observations for temporal interpretation. Signals are exploratory, not causal or automatically confirmed change points.",
+         "observations_modified":False}

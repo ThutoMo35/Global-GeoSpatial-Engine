@@ -15,6 +15,8 @@ from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES 
 from app.services.reengineering import cycle_blueprint
 from app.services.science_processes import scientific_process_catalogue,screen_observations,descriptive_summary
 from app.services.device_discovery import discover_local_devices,device_connection_policy
+from app.services.temporal_layers import ingest_features,query_features
+from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -228,6 +230,29 @@ def gge_local_device_discovery() -> dict:
 def gge_device_connection_policy() -> dict:
     """Return safe device trust, connection and ingestion requirements."""
     return device_connection_policy()
+
+
+@mcp.tool()
+def gge_ecological_research_catalogue() -> dict:
+    """Return ecological research domains, methods and data requirements."""
+    return ecological_process_catalogue()
+
+@mcp.tool()
+def gge_biodiversity_indices(counts: list[float]) -> dict:
+    """Calculate Shannon, Simpson and Pielou indices from species counts."""
+    return biodiversity_indices(counts)
+
+@mcp.tool()
+def gge_research_feasibility(criteria: list[dict], context: dict | None = None) -> dict:
+    """Run an evidence-qualified weighted feasibility screening; not a certification."""
+    return feasibility_assessment(criteria, context)
+
+@mcp.tool()
+def gge_temporal_map_query(layer: str, start: str | None = None,
+                           end: str | None = None, at: str | None = None,
+                           limit: int = 5000) -> dict:
+    """Query historical intervals or latest-known feature snapshot at a given time."""
+    return query_features(layer, start, end, at, limit)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

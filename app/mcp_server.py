@@ -13,6 +13,8 @@ from app.services.cbnrm import cbnrm_catalogue, validate_cb_nrm_project
 from app.services.fluid_dynamics import FORMULAE as fluid_formulae, dimensionless_groups, divergence_2d
 from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES as geoscience_hypotheses, darcy_flow, water_balance, tectonic_velocity_from_euler_pole
 from app.services.reengineering import cycle_blueprint
+from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES as geoscience_hypotheses, darcy_flow, water_balance, tectonic_velocity_from_euler_pole
+from app.services.reengineering import cycle_blueprint
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -160,6 +162,46 @@ def gge_fluid_continuity_check_2d(u_x: list[list[float]], u_y: list[list[float]]
                                   dx: float, dy: float) -> dict:
     """Estimate 2D incompressibility divergence using central differences; not a CFD solver."""
     return divergence_2d(u_x, u_y, dx, dy)
+
+
+@mcp.tool()
+def gge_geoscience_formulae() -> dict:
+    """Return plate tectonics, surface-water, groundwater and exchange formulae."""
+    return geoscience_formulae
+
+@mcp.tool()
+def gge_geoscience_hypotheses() -> dict:
+    """Return explicitly labelled, falsifiable research hypotheses, not facts."""
+    return {"items": geoscience_hypotheses}
+
+@mcp.tool()
+def gge_groundwater_darcy(hydraulic_conductivity: float, area: float, head_drop: float,
+                          flow_length: float, effective_porosity: float | None = None,
+                          aquifer_thickness: float | None = None) -> dict:
+    """Calculate a simplified 1D Darcy-flow screening estimate."""
+    return darcy_flow(hydraulic_conductivity, area, head_drop, flow_length,
+                      effective_porosity, aquifer_thickness)
+
+@mcp.tool()
+def gge_surface_water_balance(precipitation_m3: float, evapotranspiration_m3: float,
+                              runoff_out_m3: float, groundwater_out_m3: float = 0,
+                              groundwater_in_m3: float = 0, abstraction_m3: float = 0) -> dict:
+    """Calculate a stated-period control-volume water balance."""
+    return water_balance(precipitation_m3, evapotranspiration_m3, runoff_out_m3,
+                         groundwater_out_m3, groundwater_in_m3, abstraction_m3)
+
+@mcp.tool()
+def gge_plate_euler_pole_speed(latitude_deg: float, longitude_deg: float,
+                               pole_latitude_deg: float, pole_longitude_deg: float,
+                               angular_rate_deg_per_myr: float) -> dict:
+    """Estimate plate-rotation speed magnitude from an Euler pole; not a full vector."""
+    return tectonic_velocity_from_euler_pole(latitude_deg, longitude_deg,
+        pole_latitude_deg, pole_longitude_deg, angular_rate_deg_per_myr)
+
+@mcp.tool()
+def gge_reengineering_cycle() -> dict:
+    """Return gated inspect-test-diagnose-repair-verify re-engineering workflow."""
+    return cycle_blueprint()
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

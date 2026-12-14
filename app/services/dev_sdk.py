@@ -27,11 +27,13 @@ def sdk_manifest() -> dict:
         "api_version": "v1",
         "capabilities": [
             "spatial_validation", "evidence_assessment", "bounded_combinatorics",
-            "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",\n            "archaeological_discovery", "optional_java_runtime_status",
+            "factorial_designs", "linear_scenario_extrapolation", "capacity_profiles",
+            "archaeological_discovery", "optional_java_runtime_status",
         ],
         "mcp": {"transport": "stdio", "optional_dependency": "mcp",
                 "tools": ["gge_platform_info", "gge_assess_claims",
-                          "gge_factorial_design", "gge_linear_extrapolation", "gge_archaeology_providers",\n                          "gge_archaeology_search", "gge_java_runtime_status"]},
+                          "gge_factorial_design", "gge_linear_extrapolation", "gge_archaeology_providers",
+                          "gge_archaeology_search", "gge_java_runtime_status"]},
         "safety": {"vehicle_control": False, "unverified_claims": "withhold",
                    "external_side_effects": "disabled_by_default"},
     }

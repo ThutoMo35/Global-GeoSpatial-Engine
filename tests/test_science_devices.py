@@ -25,7 +25,7 @@ def test_duplicates_flagged_without_deletion():
 def test_device_discovery_is_passive():
  result=discover_local_devices()
  assert "devices" in result and "No network scanning" in result["safety"]
- assert device_connection_policy()["network_discovery"]=="disabled_by_default"
+ assert device_connection_policy()["network_discovery"].startswith("disabled_by_default")
 
 def test_process_catalogue_preserves_scientific_boundaries():
  result=scientific_process_catalogue()

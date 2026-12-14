@@ -12,7 +12,8 @@ def fetch_provider_data(connector_id,parameters,purpose="research_noncommercial"
  s=CONNECTORS[connector_id]
  if purpose not in {"research_noncommercial","commercial","internal"}:raise ValueError("Invalid use purpose")
  if s["commercial"]=="noncommercial_only" and purpose=="commercial":raise PermissionError("Commercial use requires provider commercial plan or permission")
- if s["commercial"] in {"record_level_review","collection_review"} and purpose=="commercial" and not declared_licence:raise PermissionError("Dataset/record licence review required for commercial use")
+ if s["commercial"] in {"record_level_review","collection_review"} and purpose=="commercial":
+  if declared_licence not in {"CC0-1.0","CC-BY-4.0","CC-BY-3.0","public-domain"}:raise PermissionError("Commercial use requires a verified commercial-compatible licence; unknown or non-commercial terms are blocked")
  if not isinstance(parameters,dict) or set(parameters)-set(s["fields"]):raise ValueError("Unsupported connector parameters")
  if connector_id.startswith("open-meteo"):
   for k,lo,hi in [("latitude",-90,90),("longitude",-180,180)]:

@@ -170,6 +170,24 @@
       "enabled": false,
       "env": [],
       "note": "Optional runtime only; not required by GGE core; no auto-install."
+    },
+    {
+      "id": "openaq",
+      "type": "air_quality_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [
+        "OPENAQ_API_KEY"
+      ],
+      "note": "Read-only API v3; credentials from environment only; apply source-level licence and quota controls."
+    },
+    {
+      "id": "who_gho",
+      "type": "public_health_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Read-only aggregate indicators; preserve metadata and suppress unsupported interpretations."
     }
   ]
 }

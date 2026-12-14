@@ -1,3 +1,4 @@
+import math
 import pytest
 from app.services.experiment_engine import (
     count_permutations, count_combinations, enumerate_permutations,
@@ -28,3 +29,14 @@ def test_linear_extrapolation_labels_outside_training_range():
     assert result["predictions"][0]["estimate"] == pytest.approx(4)
     assert result["predictions"][1]["is_extrapolation"] is True
     assert result["observed_data_modified"] is False
+
+
+@pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf, True])
+def test_extrapolation_rejects_non_finite_or_boolean_values(bad):
+    with pytest.raises(ValueError):
+        linear_extrapolation([1, 2, 3], [2, 4, 6], [bad])
+
+
+def test_integer_parameters_reject_booleans():
+    with pytest.raises(ValueError):
+        count_combinations(True, 1)

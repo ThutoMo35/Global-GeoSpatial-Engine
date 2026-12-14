@@ -70,3 +70,11 @@ GGE 0.6.1 includes incompressible and compressible continuity/momentum equations
 
 ## Geoscience and re-engineering cycle (0.6.2)
 Added equation references and bounded screening calculations for plate kinematics, seismic moment, crustal stress/strain, surface-water continuity and catchment balances, open-channel flow, Darcy groundwater flow, transmissivity, storativity, confined aquifer flow and surface-groundwater exchange. Hypotheses are explicitly labelled and include tests and falsification criteria. API routes are under `/api/v1/geoscience`; MCP tools expose formulae, hypotheses and selected calculators. The gated re-engineering workflow is exposed at `/api/v1/reengineering/cycle`. It produces a repair plan and evidence gates; it does not autonomously edit, merge or deploy code.
+
+
+## Scientific processes, device discovery and data ingestion (0.6.3)
+- Scientific process catalogue: intake/provenance, QA/QC, harmonisation, derivation, analysis, independent validation and reproducible publication.
+- Observation screening validates timestamp timezone, variable, numeric finite values, units, device identity and WGS84 coordinates; duplicates and invalid rows are quarantined, never silently deleted.
+- POST `/api/v1/science/observations/ingest` stores the original JSON batch in a quarantine directory with SHA-256 provenance and a screening report. POST `/api/v1/science/observations/screen` and `/summary` provide validation and descriptive statistics.
+- GET `/api/v1/devices/discover` passively enumerates locally visible Linux USB/serial and macOS serial devices. It does not open, pair or command devices and does not scan networks. GET `/api/v1/devices/policy` describes the safe connection requirements.
+- Network sensors, Bluetooth pairing and vendor-specific drivers require explicit configuration, allowlisting, device trust, authentication and integration tests. No live external devices are claimed connected. Production ingestion requires authentication, malware controls, encryption, retention/deletion governance and a trusted-data promotion process.

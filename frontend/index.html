@@ -44,6 +44,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label for="earthLon">Longitude</label><input id="earthLon" type="number" value="25.91" step="any">
 <button id="weatherBtn">Weather forecast</button><button id="geologyBtn" class="secondary">Geological context</button><pre id="earthSpatialResult">Choose weather or geology.</pre>
 <label for="patternValues">Ordered numeric observations (comma-separated)</label><textarea id="patternValues">10,10,11,9,10,12,11,10,10,35</textarea><button id="patternBtn">Recognise patterns</button><pre id="patternResult">No pattern analysis.</pre></article>
+<article class="card"><h2>System connectivity</h2><p class="muted">Discover protocols and candidate integrations. Registration validation does not connect systems.</p><button id="connectors">Discover connectors</button><pre id="connectorResult">No request yet.</pre></article>
+<article class="card"><h2>Botswana CBNRM workspace</h2><p class="muted">Community-based natural resource management: local resource planning, governance, livelihoods, benefit-sharing and monitoring.</p><button id="cbnrm">Open Botswana CBNRM profile</button><pre id="cbnrmResult">No request yet.</pre></article>
 <article class="card"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
 <textarea id="records" spellcheck="false">[
   {"rain_mm": 12.5, "station": "A"},
@@ -68,6 +70,8 @@ $('info').onclick=()=>action('info','systemResult',()=>api('/api/v1/info'));
 $('java').onclick=()=>action('java','systemResult',()=>api('/api/v1/sdk/java'));
 $('providers').onclick=()=>action('providers','providerResult',()=>api('/api/v1/archaeology/providers'));
 $('archSearch').onclick=()=>action('archSearch','archResult',()=>{const q=$('archQuery').value.trim();if(!q)throw new Error('Enter search terms.');const params=new URLSearchParams({provider:$('archProvider').value,q,limit:'10'});if($('bbox').value.trim())params.set('bbox',$('bbox').value.trim());if($('years').value.trim()){const y=$('years').value.split(',').map(v=>Number(v.trim()));if(y.length!==2||y.some(v=>!Number.isInteger(v)))throw new Error('Chronology must be two integer years separated by a comma.');params.set('start_year',String(y[0]));params.set('stop_year',String(y[1]));}return api('/api/v1/archaeology/search?'+params.toString());});
+$('connectors').onclick=()=>action('connectors','connectorResult',()=>api('/api/v1/connectivity/catalogue'));
+$('cbnrm').onclick=()=>action('cbnrm','cbnrmResult',()=>api('/api/v1/cbnrm/catalogue'));
 $('earthCatalogue').onclick=()=>action('earthCatalogue','earthResult',()=>api('/api/v1/earth-intelligence/catalogue'));
 $('sdgGoals').onclick=()=>action('sdgGoals','earthResult',()=>api('/api/v1/earth-intelligence/sdg/goals'));
 $('weatherBtn').onclick=()=>action('weatherBtn','earthSpatialResult',()=>api('/api/v1/earth-intelligence/meteorology/forecast?'+new URLSearchParams({latitude:$('earthLat').value,longitude:$('earthLon').value,days:'7'})));

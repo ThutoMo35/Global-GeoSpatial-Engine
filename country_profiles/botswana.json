@@ -1,0 +1,11 @@
+{
+  "code": "BW",
+  "name": "Botswana",
+  "enabled": true,
+  "default_crs": "EPSG:4326",
+  "metric_crs_candidates": ["EPSG:32735"],
+  "coordinate_order": "longitude,latitude",
+  "administrative_hierarchy": ["country", "district", "subdistrict", "village_or_locality", "ward_or_neighbourhood"],
+  "reference_implementation": true,
+  "notes": "EPSG:32735 may be suitable for metric work in parts of Botswana; select and validate the local projected CRS for each area of interest. Administrative boundaries and official datasets must be sourced and licensed before use."
+}

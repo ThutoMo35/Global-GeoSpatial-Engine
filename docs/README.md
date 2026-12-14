@@ -1,0 +1,26 @@
+# GGE Documentation Index
+
+## Legal and user-facing documents
+- [EULA](legal/EULA.md)
+- [Terms and Conditions](legal/TERMS_AND_CONDITIONS.md)
+- [Privacy Notice](legal/PRIVACY_NOTICE.md)
+- [Disclaimer](legal/DISCLAIMER.md)
+- [Liability Notice](legal/LIABILITY_NOTICE.md)
+- [Errors and Omissions Notice](legal/ERRORS_AND_OMISSIONS.md)
+- [Botswana Legal Context](legal/BOTSWANA_LEGAL_CONTEXT.md)
+- [Legal Review Checklist](legal/LEGAL_REVIEW_CHECKLIST.md)
+
+## Security
+- [Security Architecture](security/SECURITY_ARCHITECTURE.md)
+- [Threat Model](security/THREAT_MODEL.md)
+- [Incident Response](security/INCIDENT_RESPONSE.md)
+- [Repository Vulnerability Policy](../SECURITY.md)
+
+## Operations
+- [Error and Exception Handling](operations/ERROR_HANDLING.md)
+- [Release, Backup and Recovery](operations/RELEASE_AND_BACKUP.md)
+- [Data Governance](DATA_GOVERNANCE.md)
+- [Roadmap](ROADMAP.md)
+
+## Document control
+Each controlled document should have an owner, version, approval status, effective date and next review date before production adoption. Legal and privacy documents must reflect the actual operating entity, product behaviour and data flows.

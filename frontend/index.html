@@ -27,6 +27,18 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label for="bbox">WGS84 bounding box (optional: west,south,east,north)</label><input id="bbox" placeholder="e.g. 20,-27,30,-17">
 <label for="years">Chronology (optional: start year,end year)</label><input id="years" placeholder="e.g. -500,1800">
 <button id="archSearch">Search archaeology</button><pre id="archResult">Search results will appear here.</pre></article>
+<article class="card"><h2>Pollution & public health</h2><p class="muted">Query OpenAQ station readings or WHO aggregate health indicators. OpenAQ requires OPENAQ_API_KEY on the server.</p>
+<label for="pollCountry">Country (ISO-2 for air quality, ISO-3 for WHO)</label><input id="pollCountry" value="BW" maxlength="3">
+<label for="pollParameter">Pollutant</label><select id="pollParameter"><option value="pm25">PM2.5</option><option value="pm10">PM10</option><option value="no2">NO2</option><option value="so2">SO2</option><option value="o3">Ozone</option><option value="co">CO</option><option value="bc">Black carbon</option></select>
+<button id="pollSearch">Fetch pollution datapoints</button>
+<label for="healthIndicator">WHO GHO indicator code</label><input id="healthIndicator" placeholder="e.g. WHOSIS_000001">
+<button id="healthSearch" class="secondary">Fetch health indicator</button><pre id="environmentResult">Choose a data query.</pre>
+<hr><h2>Best / worst-case probability</h2><p class="muted">Triangular Monte Carlo: enter low, most likely, high and threshold values in the same unit.</p>
+<label>Low / best-case assumption</label><input id="scLow" type="number" value="5" step="any">
+<label>Central / most likely</label><input id="scMid" type="number" value="15" step="any">
+<label>High / worst-case assumption</label><input id="scHigh" type="number" value="35" step="any">
+<label>Threshold</label><input id="scThreshold" type="number" value="25" step="any">
+<button id="scenario">Calculate exceedance probability</button><pre id="scenarioResult">No scenario calculated.</pre></article>
 <article class="card"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
 <textarea id="records" spellcheck="false">[
   {"rain_mm": 12.5, "station": "A"},
@@ -51,6 +63,9 @@ $('info').onclick=()=>action('info','systemResult',()=>api('/api/v1/info'));
 $('java').onclick=()=>action('java','systemResult',()=>api('/api/v1/sdk/java'));
 $('providers').onclick=()=>action('providers','providerResult',()=>api('/api/v1/archaeology/providers'));
 $('archSearch').onclick=()=>action('archSearch','archResult',()=>{const q=$('archQuery').value.trim();if(!q)throw new Error('Enter search terms.');const params=new URLSearchParams({provider:$('archProvider').value,q,limit:'10'});if($('bbox').value.trim())params.set('bbox',$('bbox').value.trim());if($('years').value.trim()){const y=$('years').value.split(',').map(v=>Number(v.trim()));if(y.length!==2||y.some(v=>!Number.isInteger(v)))throw new Error('Chronology must be two integer years separated by a comma.');params.set('start_year',String(y[0]));params.set('stop_year',String(y[1]));}return api('/api/v1/archaeology/search?'+params.toString());});
+$('pollSearch').onclick=()=>action('pollSearch','environmentResult',()=>{const params=new URLSearchParams({parameter:$('pollParameter').value,limit:'50'});const country=$('pollCountry').value.trim();if(country)params.set('country',country);return api('/api/v1/environmental-health/pollution?'+params.toString());});
+$('healthSearch').onclick=()=>action('healthSearch','environmentResult',()=>{const indicator=$('healthIndicator').value.trim();if(!indicator)throw new Error('Enter a WHO GHO indicator code.');const params=new URLSearchParams({indicator,top:'100'});const country=$('pollCountry').value.trim();if(country)params.set('country',country);return api('/api/v1/environmental-health/health-indicator?'+params.toString());});
+$('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/environmental-health/scenario/probability',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({low:Number($('scLow').value),central:Number($('scMid').value),high:Number($('scHigh').value),threshold:Number($('scThreshold').value),samples:10000,seed:42})}));
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
 refresh();

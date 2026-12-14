@@ -115,3 +115,121 @@ def water_composition_catalogue() -> dict[str, Any]:
         "result_fields": ["analyte", "value", "unit", "method", "detection_limit", "qualifier", "uncertainty"],
         "notice": "Analyte list is an ingestion vocabulary, not a drinking-water standard or compliance determination.",
     }
+
+
+# Explicit equivalent weights (mg/L per meq/L); no automatic conversion of stored data.
+ION_EQUIVALENT_WEIGHTS = {
+    "calcium": 20.039, "magnesium": 12.1525, "sodium": 22.9898,
+    "potassium": 39.0983, "bicarbonate": 61.0168, "carbonate": 30.004,
+    "chloride": 35.453, "sulphate": 48.03, "nitrate": 62.0049,
+}
+
+
+def _result_map(sample: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    results = sample.get("results")
+    if not isinstance(results, list):
+        raise ValueError("sample results must be a list")
+    mapped = {}
+    for result in results:
+        if not isinstance(result, dict) or not isinstance(result.get("analyte"), str):
+            continue
+        name = result["analyte"].strip().casefold().replace(" ", "_")
+        if name in mapped:
+            raise ValueError(f"duplicate analyte result: {name}")
+        mapped[name] = result
+    return mapped
+
+
+def derive_water_chemistry(sample: dict[str, Any]) -> dict[str, Any]:
+    """Calculate common screening indices only from compatible, explicitly reported units."""
+    if not isinstance(sample, dict):
+        raise ValueError("sample must be an object")
+    results = _result_map(sample)
+    derived: dict[str, Any] = {}
+    warnings: list[str] = []
+    required_mg = {"calcium", "magnesium"}
+    if required_mg <= results.keys() and all(results[k].get("unit", "").casefold() == "mg/l" for k in required_mg):
+        ca, mg = (float(results[k]["value"]) for k in ("calcium", "magnesium"))
+        if ca < 0 or mg < 0 or not isfinite(ca + mg):
+            raise ValueError("calcium and magnesium must be finite and non-negative")
+        derived["total_hardness_as_caco3_mg_l"] = ca * 2.497 + mg * 4.118
+    else:
+        warnings.append("Hardness not calculated: calcium and magnesium results in mg/L are both required.")
+    cation_names = ("calcium", "magnesium", "sodium", "potassium")
+    anion_names = ("bicarbonate", "carbonate", "chloride", "sulphate", "nitrate")
+    def meq(names):
+        total = 0.0
+        used = []
+        for name in names:
+            item = results.get(name)
+            if item is None:
+                continue
+            if item.get("unit", "").casefold() != "mg/l":
+                raise ValueError(f"{name} must be reported in mg/L for ionic calculations")
+            value = item.get("value")
+            if not _finite_number(value) or value < 0:
+                raise ValueError(f"{name} must be finite and non-negative")
+            total += float(value) / ION_EQUIVALENT_WEIGHTS[name]
+            used.append(name)
+        return total, used
+    cations, c_used = meq(cation_names)
+    anions, a_used = meq(anion_names)
+    if len(c_used) >= 2 and len(a_used) >= 2 and cations + anions > 0:
+        derived["cation_meq_l"] = cations
+        derived["anion_meq_l"] = anions
+        derived["charge_balance_error_percent"] = 100 * (cations - anions) / (cations + anions)
+        derived["charge_balance_ions_used"] = {"cations": c_used, "anions": a_used}
+        warnings.append("Charge-balance error is a laboratory data consistency screen, not proof of analytical validity.")
+    else:
+        warnings.append("Charge balance not calculated: at least two reported cations and two anions in mg/L are required.")
+    if {"sodium", "calcium", "magnesium"} <= results.keys():
+        names = ("sodium", "calcium", "magnesium")
+        if all(results[k].get("unit", "").casefold() == "mg/l" for k in names):
+            vals = {k: float(results[k]["value"]) / ION_EQUIVALENT_WEIGHTS[k] for k in names}
+            if any(not isfinite(v) or v < 0 for v in vals.values()):
+                raise ValueError("sodium, calcium and magnesium must be finite and non-negative")
+            denominator = (vals["calcium"] + vals["magnesium"]) / 2
+            if denominator > 0:
+                derived["sodium_adsorption_ratio"] = vals["sodium"] / denominator ** 0.5
+                warnings.append("SAR is a screening index; irrigation interpretation requires EC, soil properties and local guidance.")
+    return {"sample_id": sample.get("sample_id"), "derived": derived, "warnings": warnings,
+            "source_results_modified": False, "method": "gge_water_chemistry_indices_v1"}
+
+
+def derive_soil_indicators(sample: dict[str, Any]) -> dict[str, Any]:
+    """Calculate transparent compositional indices where analyte and units are explicit."""
+    if not isinstance(sample, dict):
+        raise ValueError("sample must be an object")
+    results = _result_map(sample)
+    derived: dict[str, Any] = {}
+    warnings: list[str] = []
+    texture = {}
+    for analyte in ("sand", "silt", "clay"):
+        item = results.get(analyte)
+        if item is not None:
+            if item.get("unit") not in {"%", "percent"} or not _finite_number(item.get("value")):
+                raise ValueError(f"{analyte} must be a finite percentage")
+            value = float(item["value"])
+            if not 0 <= value <= 100:
+                raise ValueError(f"{analyte} percentage must be between 0 and 100")
+            texture[analyte] = value
+    if len(texture) == 3:
+        total = sum(texture.values())
+        derived["texture_fraction_total_percent"] = total
+        derived["texture_fraction_balance_error_percent"] = total - 100
+        warnings.append("Texture fractions are not assigned a textural class; use a recognised classification system and laboratory method.")
+    na = results.get("exchangeable_sodium")
+    cec = results.get("cation_exchange_capacity")
+    if na is not None and cec is not None:
+        unit_na = na.get("unit", "").casefold()
+        unit_cec = cec.get("unit", "").casefold()
+        if unit_na in {"cmol(+)/kg", "cmolc/kg"} and unit_cec in {"cmol(+)/kg", "cmolc/kg"}:
+            n, capacity = na.get("value"), cec.get("value")
+            if not _finite_number(n) or not _finite_number(capacity) or n < 0 or capacity <= 0:
+                raise ValueError("exchangeable sodium must be non-negative and CEC positive")
+            derived["exchangeable_sodium_percentage"] = float(n) / float(capacity) * 100
+            warnings.append("ESP interpretation requires soil-specific context and applicable guidance; no sodicity class is assigned.")
+        else:
+            warnings.append("ESP not calculated: exchangeable sodium and CEC must both use cmolc/kg-compatible units.")
+    return {"sample_id": sample.get("sample_id), "derived": derived, "warnings": warnings,
+            "source_results_modified": False, "method": "gge_soil_indicators_v1"}

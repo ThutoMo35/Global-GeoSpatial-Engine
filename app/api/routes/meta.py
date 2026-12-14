@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.4.1",
+        "version": "0.4.2",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -25,7 +25,7 @@ def platform_info():
             "backend outlier and evidence-gap diagnostics",
             "Cronbach alpha helper",
             "fail-safe and AI ensemble interfaces",
-            "quarantined text document intake",\n            "developer SDK capability manifest",\n            "evidence-linked claim abstention",\n            "bounded permutations, combinations and factorial designs",\n            "linear scenario extrapolation with range warnings",\n            "optional stdio Model Context Protocol server",
+            "quarantined text document intake",\n            "developer SDK capability manifest",\n            "evidence-linked claim abstention",\n            "bounded permutations, combinations and factorial designs",\n            "linear scenario extrapolation with range warnings",\n            "optional stdio Model Context Protocol server",\n            "read-only archaeological discovery API and MCP tools",\n            "optional Java runtime detection",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",

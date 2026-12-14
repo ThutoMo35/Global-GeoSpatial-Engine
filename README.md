@@ -125,3 +125,18 @@ GGE accepts structured laboratory sample batches through:
 Each sample carries sample identity, collection time, coordinates and matrix-specific metadata. Each result carries an analyte, numeric result and reported unit, with optional method, detection limit, qualifier and uncertainty metadata. Soil examples include pH, electrical conductivity, organic carbon, nutrients, texture, bulk density, salinity and trace metals. Water examples include pH, conductivity, TDS, alkalinity, hardness, major ions, nutrients and selected trace metals.
 
 Batches are screened for required metadata, coordinate ranges, numeric values, units, missing fields and duplicate sample IDs, then the exact original JSON batch is SHA-256 hashed and retained in matrix-specific quarantine folders under `GGE_INGEST_DIR`. Accepted means intake-complete, not scientifically validated or safe/compliant. Reported units are not converted. The platform does not infer drinking-water or soil standards, lab accreditation, calibration or regulatory compliance. Raw and quarantined records require controlled access and backup.
+
+
+## Scientific knowledge and environmental sample analysis
+
+GGE includes a searchable scientific knowledge index at:
+- `GET /api/v1/knowledge/catalogue`
+- `GET /api/v1/knowledge/search?q=Darcy&domain=hydrogeology`
+
+The index distinguishes theories, laws, principles, criteria, models, concepts and assessment frameworks. Initial coverage includes plate tectonics, stratigraphic principles, isostasy, earthquake mechanics, geomorphology, Darcy flow, aquifer models, catchment water balances, ecosystem theory, succession, biodiversity, resilience, ecosystem services, DPSIR, source-pathway-receptor, EIA mitigation hierarchy, cumulative effects, soil formation, eutrophication, drought propagation and environmental flows. Entries include definitions, equations/variables where applicable, uses and limitations. They are educational reference entries, not evidence that a theory applies at a specific site.
+
+Soil and water sample analysis endpoints:
+- `POST /api/v1/science/soil-tests/derived`: texture fraction balance and exchangeable sodium percentage (ESP) when compatible analytes and units are present.
+- `POST /api/v1/science/water-composition/derived`: total hardness as CaCO3, sodium adsorption ratio (SAR), and ionic charge-balance error when compatible major-ion results are reported in mg/L.
+
+These are transparent screening calculations, not soil textural classification, irrigation approval, drinking-water safety determinations or regulatory compliance. Original reported values are never changed. Unsupported or incompatible units are not silently converted.

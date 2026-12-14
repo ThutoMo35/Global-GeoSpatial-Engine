@@ -7,6 +7,7 @@ from app.services.archaeology import provider_catalog, search_archaeology
 from app.services.java_runtime import java_runtime_status
 from app.services.analytics import profile_table
 from app.services.environmental_health import provider_catalog as environmental_health_providers, search_pollution, search_health_indicator, scenario_probability
+from app.services.earth_intelligence import catalogue as earth_catalogue, sdg_goals, sdg_observations, weather, geology, usgs_water, detect_patterns
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -69,6 +70,44 @@ def gge_scenario_probability(low: float, central: float, high: float, threshold:
     """Bounded triangular Monte Carlo probability of threshold exceedance."""
     return scenario_probability(low=low, central=central, high=high, threshold=threshold,
                                 samples=samples, seed=seed)
+
+@mcp.tool()
+def gge_earth_intelligence_catalogue() -> dict:
+    """List SDG, environmental aspect, legislation and Earth-data providers."""
+    return earth_catalogue()
+
+@mcp.tool()
+async def gge_sdg_goals() -> dict:
+    """Retrieve the current UN SDG goal/target/indicator hierarchy."""
+    return await sdg_goals()
+
+@mcp.tool()
+async def gge_sdg_observations(indicator: str, area_code: int = 72,
+                               start_year: int | None = None, end_year: int | None = None,
+                               page_size: int = 100) -> dict:
+    """Retrieve SDG observations; Botswana M49 code is 72."""
+    return await sdg_observations(indicator, area_code, start_year, end_year, page_size)
+
+@mcp.tool()
+async def gge_meteorology_forecast(latitude: float, longitude: float, days: int = 7) -> dict:
+    """Retrieve Open-Meteo model forecast for WGS84 coordinates."""
+    return await weather(latitude, longitude, days)
+
+@mcp.tool()
+async def gge_geological_context(latitude: float, longitude: float) -> dict:
+    """Retrieve Macrostrat regional geological map context, not a site investigation."""
+    return await geology(latitude, longitude)
+
+@mcp.tool()
+async def gge_usgs_hydrology(station_id: str, parameter_code: str | None = None) -> dict:
+    """Retrieve USGS water observations; US monitoring locations only."""
+    return await usgs_water(station_id, parameter_code)
+
+@mcp.tool()
+def gge_pattern_analysis(values: list[float], window: int = 5,
+                         z_threshold: float = 2.5, cusum_drift: float = 0.5) -> dict:
+    """Detect exploratory time-series anomalies, rolling means and CUSUM signals."""
+    return detect_patterns(values, window, z_threshold, cusum_drift)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

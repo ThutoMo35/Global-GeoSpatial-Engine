@@ -21,6 +21,12 @@ The default dashboard must stay operational, not academic. It should expose only
 
 Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
+## Interactive analytics and data quality
+- Deterministic table profiler for missingness, distinct values, entropy, numeric distributions, quartiles, standard deviation, MAD outlier flags and exact duplicate rows.
+- REST endpoint `POST /api/v1/analytics/profile` and MCP tool `gge_profile_table`.
+- Interactive dashboard panels for provider discovery, archaeological search, Java runtime status, tabular profiling and quarantined uploads.
+- Outliers are flagged, never automatically removed; algorithm limitations and data provenance remain explicit.
+
 ## Archaeology and cultural heritage\n- Read-only Open Context API search with GeoJSON-LD/JSON-LD, WGS84 bounding-box and BCE/CE chronology filters.\n- Europeana Search API adapter requiring EUROPEANA_API_KEY in the X-Api-Key header.\n- ARIADNE and tDAR catalogue entries; no unverified machine API claims.\n- MCP tools expose provider discovery and bounded read-only archaeology search.\n- Preserve record-level rights, provenance and coordinate uncertainty; protect sensitive heritage locations.\n\n## Optional Java runtime\nThe Python core does not require Java. GGE can detect a Java runtime; use a supported JRE only for selected JVM-based GIS/ETL tools. See docs/JAVA_RUNTIME.md.\n\n## Backend analytical foundations
 - MAD modified z-score and IQR outlier screening; flags never auto-delete records.
 - Virgin, grey, knowledge and data-gap classification; gap filling must be labelled and traceable, never fabricated as observed data.

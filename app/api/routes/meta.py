@@ -13,7 +13,7 @@ PROFILE_DIR = Path(__file__).resolve().parents[3] / "country_profiles"
 def platform_info():
     return {
         "name": settings.service_name,
-        "version": "0.6.0",
+        "version": "0.6.1",
         "status": "foundation",
         "country_profile": settings.default_country,
         "language": settings.default_language,
@@ -43,6 +43,7 @@ def platform_info():
             "time-series anomaly, rolling mean and CUSUM pattern signals",
             "external-system connector contracts and protocol discovery",
             "Botswana-local CBNRM planning, governance and monitoring schema",
+            "Navier-Stokes and fluid mechanics formula reference with dimensionless diagnostics",
         ],
         "not_yet_implemented": [
             "production database and raster catalogue",
@@ -58,6 +59,7 @@ def platform_info():
             "seasonal decomposition, spatial autocorrelation and advanced pattern classifiers",
             "live third-party system connections pending endpoint credentials and integration tests",
             "statutory CBNRM approval, rights and compliance determination",
+            "validated general-purpose computational fluid dynamics solver",
         ],
     }
 

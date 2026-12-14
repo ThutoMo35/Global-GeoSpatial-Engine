@@ -94,3 +94,22 @@ Added equation references and bounded screening calculations for plate kinematic
 
 
 CI note: pull-request checks execute the full pytest suite followed by Ruff linting; a failed checkout is an infrastructure/ref-resolution failure, not a test result.
+
+
+## End-to-end system workflow (0.6.6)
+
+GGE includes a persistent, evidence-gated project workflow that coordinates the scientific lifecycle:
+
+1. Project intake and scope definition.
+2. Data acquisition and original-source retention.
+3. Provenance, validation and QA/QC.
+4. Schema, unit, CRS and temporal harmonisation.
+5. Spatial and scientific analysis using selected GGE services.
+6. Independent validation of methods, assumptions and uncertainty.
+7. Human review and explicit approval.
+8. Versioned reporting and publication.
+9. Archival of reproducible inputs, outputs and audit history.
+
+The workflow state machine persists runs in SQLite (GGE_WORKFLOW_DB, default var/workflows.sqlite3). API: GET /api/v1/workflow/catalogue, POST /api/v1/workflow/runs, GET /api/v1/workflow/runs/{run_id}, and POST /api/v1/workflow/runs/{run_id}/advance. Each stage requires evidence; the human-review stage requires approved=true before publication can proceed. MCP exposes the workflow catalogue as gge_system_workflow_catalogue.
+
+The workflow records evidence references supplied by the operator; it does not independently verify that referenced artefacts are truthful, execute provider acquisition automatically, or grant legal/engineering certification. API authentication and role-based reviewer identity are still required before exposing workflow operations to untrusted networks.

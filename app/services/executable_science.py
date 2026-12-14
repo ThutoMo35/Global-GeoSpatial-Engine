@@ -48,12 +48,15 @@ def execute_algorithm(algorithm_id: str, parameters: dict) -> dict:
     if spec is None: raise ValueError("Unknown algorithm_id")
     if spec["status"]!="executable": raise ValueError("Algorithm is not executable")
     fn=spec["function"]
-    if fn=="darcy_flow": result=darcy_flow(**parameters)
-    elif fn=="water_balance": result=water_balance(**parameters)
-    elif fn=="dimensionless_groups": result=dimensionless_groups(**parameters)
-    elif fn=="biodiversity_indices": result=biodiversity_indices(**parameters)
-    elif fn=="median_mad_screen": result=median_mad_screen(**parameters)
-    else: raise ValueError("No registered implementation")
+    try:
+        if fn=="darcy_flow": result=darcy_flow(**parameters)
+        elif fn=="water_balance": result=water_balance(**parameters)
+        elif fn=="dimensionless_groups": result=dimensionless_groups(**parameters)
+        elif fn=="biodiversity_indices": result=biodiversity_indices(**parameters)
+        elif fn=="median_mad_screen": result=median_mad_screen(**parameters)
+        else: raise ValueError("No registered implementation")
+    except TypeError as exc:
+        raise ValueError(f"Invalid parameter set for {algorithm_id}: {exc}") from exc
     return {"algorithm":spec,"result":result,"execution":"completed",
             "reproducibility":{"algorithm_id":algorithm_id,"parameters":parameters},
             "warning":"Calculation output is not automatically a validated site-specific scientific conclusion."}

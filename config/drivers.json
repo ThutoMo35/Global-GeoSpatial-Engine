@@ -188,6 +188,64 @@
       "enabled": true,
       "env": [],
       "note": "Read-only aggregate indicators; preserve metadata and suppress unsupported interpretations."
+    },
+    {
+      "id": "unsd_sdg",
+      "type": "sdg_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Read-only official SDG API; retain M49 codes and series metadata."
+    },
+    {
+      "id": "open_meteo",
+      "type": "meteorology_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Forecast adapter; respect service terms and attribution."
+    },
+    {
+      "id": "macrostrat_v2",
+      "type": "geology_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "CC BY 4.0 attribution required; regional context only."
+    },
+    {
+      "id": "usgs_water",
+      "type": "hydrology_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [],
+      "note": "USGS network only; enable only for US data requests."
+    },
+    {
+      "id": "copernicus_cds",
+      "type": "climate_reanalysis_provider",
+      "package": "cdsapi (optional)",
+      "enabled": false,
+      "env": [
+        "CDS_API_KEY"
+      ],
+      "note": "Requires CDS account, accepted dataset terms and separately installed cdsapi; catalogue only until configured."
+    },
+    {
+      "id": "chirps_v3",
+      "type": "precipitation_dataset",
+      "package": "rasterio/xarray (optional)",
+      "enabled": false,
+      "env": [],
+      "note": "Gridded data download/ingestion; not a live station API."
+    },
+    {
+      "id": "hydrosheds",
+      "type": "hydrography_dataset",
+      "package": "geopandas/rasterio (optional)",
+      "enabled": false,
+      "env": [],
+      "note": "Versioned global data download; not real-time hydrology."
     }
   ]
 }

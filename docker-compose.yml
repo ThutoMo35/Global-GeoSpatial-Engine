@@ -1,0 +1,10 @@
+services:
+  gge-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      GGE_ENV: development
+      GGE_DEFAULT_COUNTRY: global
+      GGE_DEFAULT_LANGUAGE: en
+    restart: unless-stopped

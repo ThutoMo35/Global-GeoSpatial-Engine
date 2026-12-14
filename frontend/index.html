@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10243a"><title>GGE | Global GeoSpatial Engine</title>
+<style>
+:root{font-family:Inter,system-ui,sans-serif;color:#172b3a;background:#f3f6f8}
+*{box-sizing:border-box}body{margin:0}.top{background:#10243a;color:#fff;padding:22px max(22px,calc((100% - 1080px)/2))}
+main{max-width:1080px;margin:32px auto;padding:0 20px}.sub{opacity:.78}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.card{background:#fff;border:1px solid #dce4ea;border-radius:14px;padding:20px;box-shadow:0 3px 14px #10243a0a}
+h1{margin:0 0 5px;font-size:24px}h2{font-size:17px;margin:0 0 12px}
+button,.link{display:inline-block;border:0;border-radius:9px;background:#145b83;color:#fff;padding:11px 15px;font-weight:650;text-decoration:none;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}input{max-width:100%}.muted{color:#617382;font-size:14px}.status{font-weight:700}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#9aa8b3;margin-right:8px}
+#message{margin-top:16px;white-space:pre-wrap}.foot{margin:28px 0;color:#617382;font-size:12px}
+</style></head>
+<body>
+<header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Integrated geospatial intelligence workspace</div></header>
+<main>
+<section class="grid">
+<article class="card"><h2>System status</h2><p class="status" id="health"><span class="dot"></span>Checking services…</p><p class="muted" id="version">Connecting to GGE backend</p><button id="refresh">Refresh status</button></article>
+<article class="card"><h2>Upload data</h2><p class="muted">Import a UTF-8 text dataset or document for quarantined processing. Current MVP limit: 10 MiB.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><p><button id="upload">Upload file</button></p></article>
+<article class="card"><h2>Data workspace</h2><p class="muted">Open configured country profiles and available reference coverage.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+</section>
+<div id="message" role="status" aria-live="polite"></div>
+<p class="foot">GGE decision-support platform · Data and model outputs require source-specific verification. Copyright © 2026 ACM Studios Botswana.</p>
+</main>
+<script>
+const health=document.getElementById('health'),version=document.getElementById('version'),message=document.getElementById('message');
+async function refresh(){health.textContent='Checking…';try{const r=await fetch('/health',{headers:{'Accept':'application/json'}});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();health.textContent=d.status==='ok'?'Online':'Needs attention';version.textContent=d.service||'GGE backend';}catch(e){health.textContent='Unavailable';version.textContent='Backend connection failed';}}
+document.getElementById('refresh').addEventListener('click',refresh);
+document.getElementById('upload').addEventListener('click',async()=>{const f=document.getElementById('file').files[0];if(!f){message.textContent='Choose a file first.';return;}const b=document.getElementById('upload');b.disabled=true;message.textContent='Uploading to quarantine…';try{const fd=new FormData();fd.append('file',f);const r=await fetch('/api/v1/documents/upload',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.message||d.detail||'Upload failed');message.textContent='Upload received. Reference: '+d.document_id+'\nStatus: '+d.status+'\nSHA-256: '+d.sha256;}catch(e){message.textContent='Upload failed: '+e.message;}finally{b.disabled=false;}});
+refresh();
+</script></body></html>

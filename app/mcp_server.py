@@ -6,6 +6,7 @@ from app.services.experiment_engine import enumerate_factorial_design, linear_ex
 from app.services.archaeology import provider_catalog, search_archaeology
 from app.services.java_runtime import java_runtime_status
 from app.services.analytics import profile_table
+from app.services.environmental_health import provider_catalog as environmental_health_providers, search_pollution, search_health_indicator, scenario_probability
 
 mcp = FastMCP("Global GeoSpatial Engine")
 
@@ -46,6 +47,28 @@ def gge_archaeology_search(provider: str, query: str, limit: int = 10,
 def gge_profile_table(records: list[dict]) -> dict:
     """Profile up to 10,000 tabular JSON records; flags but never deletes outliers."""
     return profile_table(records)
+
+@mcp.tool()
+def gge_environmental_health_providers() -> dict:
+    """List pollution and public-health data providers with integration status."""
+    return environmental_health_providers()
+
+@mcp.tool()
+async def gge_pollution_search(country: str | None = None, parameter: str = "pm25", limit: int = 100) -> dict:
+    """Read-only OpenAQ search; requires OPENAQ_API_KEY in server environment."""
+    return await search_pollution(country=country, parameter=parameter, limit=limit)
+
+@mcp.tool()
+async def gge_health_indicator(indicator: str, country: str | None = None, top: int = 100) -> dict:
+    """Read-only aggregate WHO GHO indicator query."""
+    return await search_health_indicator(indicator=indicator, country=country, top=top)
+
+@mcp.tool()
+def gge_scenario_probability(low: float, central: float, high: float, threshold: float,
+                             samples: int = 10000, seed: int = 42) -> dict:
+    """Bounded triangular Monte Carlo probability of threshold exceedance."""
+    return scenario_probability(low=low, central=central, high=high, threshold=threshold,
+                                samples=samples, seed=seed)
 
 @mcp.tool()
 def gge_java_runtime_status() -> dict:

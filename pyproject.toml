@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "global-geospatial-engine"
-version = "0.6.3"
+version = "0.6.4"
 description = "Modular global geospatial intelligence and decision-support API"
 readme = "README.md"
 requires-python = ">=3.11"

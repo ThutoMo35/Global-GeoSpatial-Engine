@@ -81,7 +81,7 @@ A model-card licence applies to the named model artefact, not automatically to t
 
 Implemented in this PR branch: a static adapter catalogue; passive local USB/serial inventory; GPX/GeoJSON/KML/CSV exchange direction; safety constraints prohibiting CAN/OBD writes and autonomous vehicle control; and the non-connecting exact-profile compatibility evaluator.
 
-Not implemented or not verified: Android phone application, offline routing engine, production tile service, Android Auto/AAOS application, Apple CarPlay entitlement, any Honda Fit head-unit profile, GNSS receiver pairing, NMEA/RTCM parser, NTRIP client/caster account, survey vendor SDK, live device field tests, or deployment-specific routing/data quotas. No vehicle was accessed and no external service was called.
+Not implemented or not verified: Android phone application, offline routing engine, production tile service, Android Auto/AAOS application, Apple CarPlay entitlement, any Honda Fit head-unit profile, GNSS receiver pairing, NMEA/RTCM parser, NTRIP client/caster account, survey vendor SDK, live device field tests, or deployment-specific routing/data quotas. No provider data API was queried and no vehicle was accessed.
 
 Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-trip tests; (2) implement an offline-first route contract and a self-hosted routing-engine adapter in a test container; (3) add receiver-specific NMEA capability manifests and malformed/stale-fix tests; (4) implement RTCM/NTRIP only after protocol licensing and receiver/caster evidence; (5) build Android phone GNSS UI before car projection; (6) complete platform certification and exact vehicle/head-unit field trials.
 

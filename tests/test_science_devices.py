@@ -2,6 +2,7 @@ import pytest
 
 from app.services.science_processes import screen_observations,descriptive_summary,scientific_process_catalogue
 from app.services.device_discovery import discover_local_devices,device_connection_policy
+from app.services.device_compatibility import evaluate_vehicle_compatibility
 
 def sample():
  return [{"observed_at":"2026-12-14T10:00:00Z","variable":"water_level","value":2.1,"unit":"m","device_id":"logger-01","latitude":-24.65,"longitude":25.91},
@@ -34,9 +35,6 @@ def test_process_catalogue_preserves_scientific_boundaries():
  assert "qa_qc" in [x["id"] for x in result["processes"]]
  assert "preserve raw observations" in result["principles"]
 
-
-
-from app.services.device_compatibility import evaluate_vehicle_compatibility
 
 
 def _vehicle_profile(**overrides):

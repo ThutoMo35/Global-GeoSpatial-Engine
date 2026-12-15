@@ -85,14 +85,14 @@ def evaluate_vehicle_compatibility(profile: dict[str, Any]) -> dict[str, Any]:
     capabilities: dict[str, str] = {}
     for field in _CAPABILITY_FIELDS:
         value = profile.get(field, "unknown")
-        if value not in _ALLOWED_SUPPORT:
+        if not isinstance(value, str) or value not in _ALLOWED_SUPPORT:
             raise ValueError(f"{field} must be supported, unsupported or unknown")
         capabilities[field] = value
 
     connections: dict[str, str] = {}
     for field in _CONNECTION_FIELDS:
         value = profile.get(field, "unknown")
-        if value not in _ALLOWED_CONNECTION:
+        if not isinstance(value, str) or value not in _ALLOWED_CONNECTION:
             raise ValueError(
                 f"{field} must be wired, wireless, both, unsupported or unknown"
             )

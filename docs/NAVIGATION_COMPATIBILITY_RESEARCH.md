@@ -54,8 +54,8 @@ Recommended architecture: a provider-neutral routing contract with self-hostable
 - **STAC 1.1.0** is an OGC Community Standard for discovery of spatiotemporal assets including satellite imagery, lidar, DEMs, vector data and ML labels. Prefer STAC metadata and asset links for catalog discovery.
 - **OGC API - Features 1.0 Core** provides interoperable feature access; its core geometry CRS is WGS 84 with longitude/latitude axis order. Keep CRS explicit and do not silently reinterpret coordinates.
 - **GeoParquet 2.0.0** is the current specification surfaced by the project research, but its project page states OGC approval is still pending. Store the exact format version in manifests and validate before adopting it as a canonical exchange format.
-- **Copernicus Sentinel data** are provided on a free, full and open basis under the Sentinel Data Legal Notice. Other portal content may have different, including non-commercial, restrictions. The Data Space Ecosystem also applies account quotas and transfer/concurrency limits; design for throttling and quota-aware downloads.
-- **OpenAQ API v3** requires an API key. Its published general-use limit is 60 requests/minute and 2,000/hour, with 429 responses and attribution/terms requirements. Respect response headers and back off rather than retrying continuously.
+- **Copernicus Sentinel data** are provided on a free, full and open basis under the Sentinel Data Legal Notice. Other portal content may have different, including non-commercial, restrictions. General-user quotas are API-specific: the current quota table lists S3 at 2,000 requests/minute, with immediately available data limited to 20 MB/s per connection, four concurrent connections and 12 TB over a rolling 30-day window. After the transfer limit, throughput is reduced and concurrency is restricted. Sentinel Hub separately lists 10,000 requests/month, 300/minute and 10,000 processing units/month; direct COG access lists 50,000 requests/month. Do not apply one interface's quota to OData, STAC, S3, openEO or Sentinel Hub indiscriminately. Build per-provider rate limiters and expose quota state.
+- **OpenAQ API v3** requires an API key. The published free general-use limit is 60 requests/minute and 2,000/hour per API key. The service returns 429 when exceeded and exposes rate-limit headers; terms require source attribution and prohibit abandoned perpetual polling. Respect headers and back off rather than retrying continuously. Botswana station coverage has not been checked through the live API in this run.
 - **USGS 3DEP** products are free and have no use restrictions, but this is a United States elevation programme; it is not a substitute for Botswana/global elevation coverage.
 - **OpenStreetMap** data are globally useful but ODbL applies. Public tile service terms are separate from the data licence.
 
@@ -73,6 +73,23 @@ Coverage and service status must be evaluated by dataset/collection, country, da
 | Esri EO-DINO (announced 2026-12-10) | Public model-weight licence not verified in this review | Announced multisensor Earth-observation foundation model spanning aerial, optical and SAR imagery. | Watchlist only. Do not integrate until a public model card, weight access, licence, data rights and reproducible evaluation are available. |
 
 NVIDIA's Earth2Studio framework is Apache-2.0, but its own documentation states that model and data assets retain their providers' individual licences. A model-card licence applies to the named model artefact, not automatically to training datasets, source code, libraries, derived labels, or every hosted inference service. Record separate weights/code/data licences, model revision and checksum before evaluation. No model weights were downloaded or executed in this research run.
+
+### Model-agnostic intelligence architecture
+
+GGE should keep domain workflows independent of any single model vendor or runtime. Each registered algorithm/model should implement a versioned task contract containing task identifier, input/output schemas, units, CRS, spatial and temporal support, required modalities, preprocessing, model revision, weights checksum, hardware/runtime requirements, licence references, provenance and evaluation status.
+
+The registry should support multiple method families rather than routing every problem to a foundation model:
+
+- Statistical and numerical baselines; supervised, unsupervised, semi-supervised, self-supervised, active and transfer learning.
+- Deep learning and computer vision for raster, imagery, point-cloud and sensor tasks.
+- Geospatial/spatiotemporal learning, graph neural networks and spatial interaction models.
+- Bayesian/probabilistic inference, ensembles, uncertainty propagation and calibrated prediction intervals.
+- Causal inference with explicit assumptions and confounder/identifiability checks; optimisation with declared objective, constraints and solver diagnostics.
+- Knowledge graphs and retrieval-augmented research with source-level citations and evidence grades.
+- Agent orchestration with typed tools, least privilege, sandboxing, audit logs, independent verification and human approval.
+- Reinforcement learning only in simulation/digital-twin or paper environments until safety, policy and independent validation gates are approved; never use it to control a live vehicle or physical actuator.
+
+A model adapter must be replaceable without changing the domain API. A result should include prediction, units, uncertainty/calibration metadata, provenance, model/version, data lineage, warnings and an abstain/review state. Missing inputs, out-of-domain geography, unsupported sensors or drift should degrade to a documented baseline or human review, not an invented confident answer.
 
 ### Required model-evaluation contract
 
@@ -117,8 +134,8 @@ Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-tri
 - [OGC API - Features](https://www.ogc.org/standards/ogcapi-features/)
 - [GeoParquet specification project](https://github.com/opengeospatial/geoparquet)
 - [Copernicus Data Space terms](https://dataspace.copernicus.eu/terms-and-conditions)
-- [Copernicus Data Space quotas](https://documentation.dataspace.copernicus.eu/Quotas.html)
-- [OpenAQ rate limits](https://docs.openaq.org/using-the-api/rate-limits)
+- [Copernicus Data Space quotas and interface-specific limits](https://documentation.dataspace.copernicus.eu/Quotas.html)
+- [OpenAQ rate limits and response headers](https://docs.openaq.org/using-the-api/rate-limits)
 - [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
 - [Microsoft Aurora 1.5 research release](https://www.microsoft.com/en-us/research/blog/aurora-1-5-extending-open-foundation-models-for-weather-and-earth-system-applications/)
 - [Microsoft Aurora commercial-use FAQ](https://www.microsoft.com/en-us/research/project/aurora-forecasting/faq/)

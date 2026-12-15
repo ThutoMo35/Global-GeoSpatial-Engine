@@ -1,3 +1,5 @@
+import pytest
+
 from app.services.science_processes import screen_observations,descriptive_summary,scientific_process_catalogue
 from app.services.device_discovery import discover_local_devices,device_connection_policy
 
@@ -31,3 +33,64 @@ def test_process_catalogue_preserves_scientific_boundaries():
  result=scientific_process_catalogue()
  assert "qa_qc" in [x["id"] for x in result["processes"]]
  assert "preserve raw observations" in result["principles"]
+
+
+
+from app.services.device_compatibility import evaluate_vehicle_compatibility
+
+
+def _vehicle_profile(**overrides):
+    profile = {
+        "make": "Honda",
+        "model": "Fit",
+        "model_year": 2018,
+        "region": "Southern Africa",
+        "head_unit_manufacturer": "Example OEM",
+        "head_unit_model": "HU-EXACT-01",
+        "head_unit_part_number": "P/N-EXACT-01",
+        "head_unit_os": "OEM embedded OS",
+        "firmware": "1.0.0",
+        "android_auto_support": "supported",
+        "android_automotive_os_support": "unknown",
+        "carplay_support": "unknown",
+        "usb_data_support": "supported",
+        "external_gnss_support": "unknown",
+        "android_auto_connection": "wired",
+        "carplay_connection": "unknown",
+    }
+    profile.update(overrides)
+    return profile
+
+
+def test_honda_fit_make_and_model_never_establish_installability():
+    result = evaluate_vehicle_compatibility(
+        {"make": "Honda", "model": "Fit", "model_year": 2018}
+    )
+    assert result["decision"] == "insufficient_identity"
+    assert result["installability_confirmed"] is False
+    assert result["recommendation"] == "phone_first"
+    assert result["safety"]["can_bus_write"] is False
+
+
+def test_exact_head_unit_profile_still_requires_authoritative_verification():
+    result = evaluate_vehicle_compatibility(_vehicle_profile())
+    assert result["decision"] == "candidate_only_unverified"
+    assert result["platform_assessment"]["android_auto"]["status"] == (
+        "reported_supported_unverified"
+    )
+    assert result["installability_confirmed"] is False
+
+
+def test_wired_projection_conflict_is_reported_not_silently_accepted():
+    result = evaluate_vehicle_compatibility(
+        _vehicle_profile(usb_data_support="unsupported")
+    )
+    assert any("wired projection" in warning for warning in result["warnings"])
+    assert result["installability_confirmed"] is False
+
+
+def test_invalid_capability_values_are_rejected():
+    with pytest.raises(ValueError):
+        evaluate_vehicle_compatibility(
+            _vehicle_profile(android_auto_support="probably")
+        )

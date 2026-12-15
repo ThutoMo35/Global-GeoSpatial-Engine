@@ -1,6 +1,6 @@
 """Deterministic scientific workflow primitives for sensor and field observations."""
 from __future__ import annotations
-from datetime import datetime, timezone
+from datetime import datetime
 from math import isfinite, sqrt
 from typing import Any
 

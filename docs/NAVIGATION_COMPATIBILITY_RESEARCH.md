@@ -1,0 +1,114 @@
+# GGE navigation, positioning, data and model research
+
+**Research reviewed:** 2026-12-15  
+**Status:** research and engineering guidance only. No external account was created, no paid service was enabled, no licence was accepted, and no physical device was paired or accessed.
+
+## 1. In-vehicle platform boundaries
+
+### Android Auto
+
+Android Auto is a phone-projection environment, not a generic Android application mirror. A navigation app must use the Android for Cars App Library and the approved navigation category and templates. The current navigation guidance identifies `NavigationTemplate` and `MapWithContentTemplate`; navigation apps must declare the navigation template permission and handle navigation intents. Google Play reviews app-category and driver-distraction requirements. Test with the Android Auto Desktop Head Unit (DHU), then with actual supported vehicles.
+
+### Android Automotive OS (AAOS)
+
+AAOS is an Android operating system running in the vehicle. It is distinct from Android Auto, although a vehicle can support both. A generic Android aftermarket head unit is not automatically AAOS and is not automatically certified for Google Play or Android Auto. Validate the exact OS build, hardware, Google Play availability, category requirements and OEM distribution path.
+
+### Apple CarPlay
+
+CarPlay is a separate iOS integration. Navigation apps require Apple's navigation entitlement (`com.apple.developer.carplay-maps`) and must provide turn-by-turn route guidance. The app must be entitled and provisioned; the presence of a CarPlay-capable display does not grant an app access. CarPlay is only presented when the phone and connected vehicle support it.
+
+### Honda Fit and other vehicles
+
+No Honda Fit compatibility is asserted by this project. A vehicle profile must identify make, model, model year, region, head-unit manufacturer/model/part number, OS and firmware. Projection, USB data and external GNSS support are separate capabilities. A factory system may not permit third-party app installation even if it supports Bluetooth audio or smartphone projection.
+
+GGE now provides a **non-connecting** evaluator at `POST /api/v1/devices/compatibility/evaluate`. It evaluates declared exact head-unit identity and capability fields, reports missing identity, flags contradictory declarations, and always sets `installability_confirmed=false`. Operator-supplied evidence references are not treated as verified. Use phone-first GGE mode until manufacturer documentation, platform eligibility and a controlled parked field test all agree.
+
+## 2. GNSS, RTK, RTCM, NTRIP and survey instruments
+
+- GNSS fix classes must remain distinct: standalone, SBAS, DGNSS, RTK float, RTK fixed and PPK. A receiver advertising RTK capability does not prove that a correction stream is available or that a current fix is fixed.
+- Record receiver make/model, firmware, antenna and antenna reference point, antenna height, constellation/frequency support, fix type, correction source, correction age, time, datum/coordinate epoch, geoid model, CRS, horizontal/vertical accuracy and DOP where available.
+- NMEA 0183 is a copyrighted interface standard with a tiered purchasing process. Do not reproduce the standard in GGE or claim complete NMEA compliance from a few parsed sentences. Implement only a documented, tested sentence subset supported by the connected receiver and applicable licence.
+- RTCM SC-104 defines GNSS data and correction message standards. Message availability and receiver support vary by receiver generation and firmware. Use only documented message profiles; do not infer that a device supports every RTCM message.
+- NTRIP is a transport for GNSS data streams, not a guarantee of correction quality, coverage or permission to use a caster. BKG documents NTRIP v2.0 as backward-compatible with v1.0 and notes that official standards are available from RTCM; correction service terms, regional mountpoint coverage, credentials and quotas must be checked independently.
+- Survey-instrument adapters must be specific to manufacturer, model, firmware and documented SDK/protocol. USB, Bluetooth SPP, BLE, Wi-Fi and serial discovery are not permission to pair, open or command a device. Keep read-only default and require operator approval before connection.
+
+## 3. Routing and map stack candidates
+
+| Component | Licence / rights | Engineering notes |
+|---|---|---|
+| OSRM | BSD-2-Clause software licence | Fast OSM-based routing; profile customisation and self-hosting required. |
+| Valhalla | MIT software licence | Tiled hierarchy, regional extracts, offline-oriented deployment, multimodal/time-based costing. |
+| GraphHopper | Apache-2.0 software licence | Java library/server, OSM and GTFS support, turn-by-turn, map matching and isochrones. |
+| MapLibre GL JS | BSD-3-Clause software licence | Rendering only; tiles, styles, fonts, sprites, geocoding and routing retain separate rights/terms. |
+| OpenStreetMap data | ODbL 1.0 | Attribute OSM and comply with share-alike obligations for a derivative database. |
+| OSM public tile server | Separate tile usage policy; best-effort, no SLA | Do not treat tile.openstreetmap.org as a production tile CDN. Use a compliant provider or self-hosted tiles. |
+
+Recommended architecture: a provider-neutral routing contract with self-hostable OSRM, Valhalla and GraphHopper adapters; MapLibre for rendering; independently licensed offline vector/raster packages; explicit OSM attribution and data-version manifests. Do not add Google/Mapbox commercial SDKs until account, billing, API terms, quota and data-retention review is approved.
+
+## 4. Geospatial standards and open data
+
+- **STAC 1.1.0** is an OGC Community Standard for discovery of spatiotemporal assets including satellite imagery, lidar, DEMs, vector data and ML labels. Prefer STAC metadata and asset links for catalog discovery.
+- **OGC API - Features 1.0 Core** provides interoperable feature access; its core geometry CRS is WGS 84 with longitude/latitude axis order. Keep CRS explicit and do not silently reinterpret coordinates.
+- **GeoParquet 2.0.0** is the current specification surfaced by the project research, but its project page states OGC approval is still pending. Store the exact format version in manifests and validate before adopting it as a canonical exchange format.
+- **Copernicus Sentinel data** are provided on a free, full and open basis under the Sentinel Data Legal Notice. Other portal content may have different, including non-commercial, restrictions. The Data Space Ecosystem also applies account quotas and transfer/concurrency limits; design for throttling and quota-aware downloads.
+- **OpenAQ API v3** requires an API key. Its published general-use limit is 60 requests/minute and 2,000/hour, with 429 responses and attribution/terms requirements. Respect response headers and back off rather than retrying continuously.
+- **USGS 3DEP** products are free and have no use restrictions, but this is a United States elevation programme; it is not a substitute for Botswana/global elevation coverage.
+- **OpenStreetMap** data are globally useful but ODbL applies. Public tile service terms are separate from the data licence.
+
+Coverage and service status must be evaluated by dataset/collection, country, date, resolution, CRS, quality, quota and licence. Catalogue presence is not proof of an operational connector.
+
+## 5. Geospatial AI model candidates (not integrated)
+
+| Model | Published model-card licence | Modalities / approach | GGE assessment |
+|---|---|---|---|
+| IBM/NASA Prithvi-EO-2.0 600M-TL | Apache-2.0 on the model card | Multi-temporal Earth observation; 3D spatiotemporal ViT masked-autoencoder architecture; HLS imagery. | Candidate for land-cover, vegetation, flood and change workflows after band/resolution/region checks. Model weights are large; not a phone/head-unit model. |
+| IBM/ESA TerraMind 1.0 base | Apache-2.0 on the model card | Multimodal EO encoder-decoder; optical, SAR, elevation and other aligned modalities; TerraMesh pretraining. | Strong candidate for multimodal EO tasks. Test missing-modality behaviour, modality harmonisation and Botswana transfer before any use. |
+| IBM/NASA Prithvi-WxC-1.0 2300M | CDLA-Permissive-2.0 on the model card | Weather/climate time-series foundation model using MERRA-2 context. | Potential atmosphere/climate candidate, but the distinct CDLA licence requires a separate legal review. |
+
+A model-card licence applies to the named model artefact, not automatically to training datasets, source code, libraries, derived labels, or every hosted inference service. Record separate weights/code/data licences, model revision and checksum before evaluation. No model weights were downloaded or executed in this research run.
+
+### Required model-evaluation contract
+
+1. Use spatially blocked and temporally blocked validation; never rely only on random pixel splits where adjacent pixels or repeat acquisitions can leak across train/test.
+2. Preserve collection IDs, acquisition time, sensor/bands, resolution, CRS, cloud/quality masks, preprocessing, labels and label provenance.
+3. Compare a transparent baseline with each foundation model and task-specific model.
+4. Report task metrics, confidence intervals, calibration (e.g. reliability curves/Brier score), class imbalance, spatial/temporal generalisation and subgroup performance.
+5. Quantify predictive uncertainty; monitor input and residual drift; define abstention and human-review thresholds.
+6. Publish model cards, dataset cards, reproducibility manifests, inference hardware requirements and failure cases.
+7. Human approval remains required before consequential planning, environmental compliance, public-health or field-safety decisions.
+
+## 6. Engineering state and blockers
+
+Implemented in this PR branch: a static adapter catalogue; passive local USB/serial inventory; GPX/GeoJSON/KML/CSV exchange direction; safety constraints prohibiting CAN/OBD writes and autonomous vehicle control; and the non-connecting exact-profile compatibility evaluator.
+
+Not implemented or not verified: Android phone application, offline routing engine, production tile service, Android Auto/AAOS application, Apple CarPlay entitlement, any Honda Fit head-unit profile, GNSS receiver pairing, NMEA/RTCM parser, NTRIP client/caster account, survey vendor SDK, live device field tests, or deployment-specific routing/data quotas. No vehicle was accessed and no external service was called.
+
+Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-trip tests; (2) implement an offline-first route contract and a self-hosted routing-engine adapter in a test container; (3) add receiver-specific NMEA capability manifests and malformed/stale-fix tests; (4) implement RTCM/NTRIP only after protocol licensing and receiver/caster evidence; (5) build Android phone GNSS UI before car projection; (6) complete platform certification and exact vehicle/head-unit field trials.
+
+## 7. Primary references
+
+- [Android for Cars App Library](https://developer.android.com/training/cars/apps/library)
+- [Android navigation app requirements](https://developer.android.com/training/cars/apps/navigation)
+- [Android car app quality guidelines](https://developer.android.com/docs/quality-guidelines/car-app-quality)
+- [Android Automotive OS overview](https://developer.android.com/training/cars/platforms/automotive-os)
+- [Apple CarPlay framework](https://developer.apple.com/documentation/carplay/)
+- [Apple CarPlay entitlement preparation](https://developer.apple.com/documentation/carplay/preparing-your-ios-app-for-carplay-development)
+- [Apple CarPlay navigation entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.carplay-maps)
+- [NMEA 0183 purchasing and licensing](https://www.nmea.org/nmea-0183.html)
+- [BKG NTRIP protocol and developer documentation](https://igs.bkg.bund.de/ntrip/)
+- [OSRM](https://github.com/Project-OSRM/osrm-backend)
+- [Valhalla](https://valhalla.github.io/valhalla/)
+- [GraphHopper](https://github.com/graphhopper/graphhopper)
+- [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js)
+- [OpenStreetMap copyright and ODbL](https://www.openstreetmap.org/copyright)
+- [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/)
+- [OGC STAC](https://www.ogc.org/standards/stac/)
+- [OGC API - Features](https://www.ogc.org/standards/ogcapi-features/)
+- [GeoParquet specification project](https://github.com/opengeospatial/geoparquet)
+- [Copernicus Data Space terms](https://dataspace.copernicus.eu/terms-and-conditions)
+- [Copernicus Data Space quotas](https://documentation.dataspace.copernicus.eu/Quotas.html)
+- [OpenAQ rate limits](https://docs.openaq.org/using-the-api/rate-limits)
+- [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
+- [Prithvi-EO-2.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL)
+- [TerraMind 1.0 base model card](https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-base)
+- [Prithvi-WxC-1.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M)

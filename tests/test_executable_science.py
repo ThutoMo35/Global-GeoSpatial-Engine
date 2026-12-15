@@ -1,5 +1,5 @@
 import pytest
-from app.services.executable_science import execute_algorithm, list_algorithms, median_mad_screen
+from app.services.executable_science import execute_algorithm, median_mad_screen
 from app.services.data_providers import provider_catalogue
 
 

@@ -1,7 +1,6 @@
 """SDG, meteorology, geology, hydrology, environmental aspects and pattern analytics."""
 from __future__ import annotations
 from datetime import datetime, timezone
-from typing import Any
 import math
 import httpx
 

@@ -5,7 +5,7 @@ models without a validated implementation remain reference_only; no arbitrary
 expression evaluation, Python, SQL or shell execution is permitted.
 """
 from __future__ import annotations
-from math import isfinite, sqrt, log
+from math import isfinite
 from typing import Any
 from app.services.fluid_dynamics import dimensionless_groups
 from app.services.geoscience import darcy_flow, water_balance

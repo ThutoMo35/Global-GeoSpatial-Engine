@@ -1,5 +1,3 @@
-import json
-from pathlib import Path
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -44,3 +42,16 @@ def test_research_upload_rejects_executable(tmp_path,monkeypatch):
     response=TestClient(app).post("/api/v1/research/uploads",
       files={"file":("payload.py",b"print(1)","text/plain")})
     assert response.status_code==415
+
+
+
+def test_vehicle_compatibility_api_does_not_infer_from_make_and_model():
+    response = TestClient(app).post(
+        "/api/v1/devices/compatibility/evaluate",
+        json={"make": "Honda", "model": "Fit", "model_year": 2018},
+    )
+    assert response.status_code == 200, response.text
+    result = response.json()
+    assert result["decision"] == "insufficient_identity"
+    assert result["installability_confirmed"] is False
+    assert result["recommendation"] == "phone_first"

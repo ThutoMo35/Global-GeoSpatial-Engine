@@ -15,7 +15,7 @@ from app.services.geoscience import FORMULAE as geoscience_formulae, HYPOTHESES 
 from app.services.reengineering import cycle_blueprint
 from app.services.science_processes import scientific_process_catalogue,screen_observations,descriptive_summary
 from app.services.device_discovery import discover_local_devices,device_connection_policy
-from app.services.temporal_layers import ingest_features,query_features
+from app.services.temporal_layers import query_features
 from app.services.ecological_research import biodiversity_indices,ecological_process_catalogue,feasibility_assessment
 from app.services.data_transform import transform_records
 from app.services.system_workflow import workflow_catalogue

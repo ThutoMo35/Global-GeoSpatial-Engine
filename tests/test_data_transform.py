@@ -21,3 +21,36 @@ def test_reject_arbitrary_code_and_divide_by_zero():
 
 def test_reject_implicit_or_invalid_operations():
  with pytest.raises(ValueError): transform_records([{"v":None}],[{"op":"fill_null","field":"v"}])
+
+
+
+def test_multiple_filter_steps_keep_each_steps_parameters():
+    rows = [
+        {"region": "north", "score": 10},
+        {"region": "south", "score": 9},
+        {"region": "north", "score": 3},
+    ]
+    result = transform_records(
+        rows,
+        [
+            {"op": "filter", "field": "region", "operator": "eq", "value": "north"},
+            {"op": "filter", "field": "score", "operator": "gte", "value": 5},
+        ],
+    )
+    assert result["records"] == [{"region": "north", "score": 10}]
+
+
+def test_multiple_filter_steps_keep_each_steps_parameters():
+    rows = [
+        {"region": "north", "score": 10},
+        {"region": "south", "score": 9},
+        {"region": "north", "score": 3},
+    ]
+    result = transform_records(
+        rows,
+        [
+            {"op": "filter", "field": "region", "operator": "eq", "value": "north"},
+            {"op": "filter", "field": "score", "operator": "gte", "value": 5},
+        ],
+    )
+    assert result["records"] == [{"region": "north", "score": 10}]

@@ -112,3 +112,10 @@ Honda's Japanese 2023 Fit owner documentation describes Android Auto and Apple C
 - No vehicle wiring, CAN bus or safety system modification performed during initial compatibility assessment.
 
 Until the vehicle-specific checks pass, set the Honda factory projection adapter state to `unknown`, not `supported` or `unsupported`.
+
+
+## Compatibility evaluation API
+
+A non-connecting evaluator is available at `POST /api/v1/devices/compatibility/evaluate`. It requires exact vehicle and head-unit identity fields before assessing declared Android Auto, Android Automotive OS, CarPlay, USB-data and external-GNSS capabilities. It never probes, pairs, installs or controls a device. All declarations and evidence references remain unverified and the API always returns `installability_confirmed: false`; manufacturer evidence and a controlled field test are still required.
+
+See [Navigation Compatibility Research](NAVIGATION_COMPATIBILITY_RESEARCH.md) for the current platform, GNSS/RTK/NTRIP, routing-engine, standards, data-rights and model-candidate review.

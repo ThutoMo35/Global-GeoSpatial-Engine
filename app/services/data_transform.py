@@ -8,6 +8,31 @@ from typing import Any
 _ALLOWED_FILTERS={"eq","ne","gt","gte","lt","lte","in","not_in","contains","is_null","not_null"}
 _ALLOWED_AGGREGATES={"count","sum","mean","min","max"}
 
+def _matches_filter(row: dict[str, Any], field: str, operator: str, value: Any) -> bool:
+    current = row.get(field)
+    if operator == "eq":
+        return current == value
+    if operator == "ne":
+        return current != value
+    if operator == "gt":
+        return current is not None and current > value
+    if operator == "gte":
+        return current is not None and current >= value
+    if operator == "lt":
+        return current is not None and current < value
+    if operator == "lte":
+        return current is not None and current <= value
+    if operator == "in":
+        return current in value
+    if operator == "not_in":
+        return current not in value
+    if operator == "contains":
+        return isinstance(current, (str, list, dict)) and value in current
+    if operator == "is_null":
+        return current is None
+    return current is not None
+
+
 def transform_records(records:list[dict[str,Any]],operations:list[dict[str,Any]])->dict:
     if not isinstance(records,list) or not records or len(records)>10000: raise ValueError("records must contain 1..10000 rows")
     if not all(isinstance(r,dict) for r in records): raise ValueError("every row must be an object")
@@ -29,20 +54,8 @@ def transform_records(records:list[dict[str,Any]],operations:list[dict[str,Any]]
             field,operator=op.get("field"),op.get("operator")
             if not isinstance(field,str) or operator not in _ALLOWED_FILTERS: raise ValueError("filter requires a field and supported operator")
             value=op.get("value")
-            def matches(r):
-                x=r.get(field)
-                if operator=="eq": return x==value
-                if operator=="ne": return x!=value
-                if operator=="gt": return x is not None and x>value
-                if operator=="gte": return x is not None and x>=value
-                if operator=="lt": return x is not None and x<value
-                if operator=="lte": return x is not None and x<=value
-                if operator=="in": return x in value
-                if operator=="not_in": return x not in value
-                if operator=="contains": return isinstance(x,(str,list,dict)) and value in x
-                if operator=="is_null": return x is None
-                return x is not None
-            try: rows=[r for r in rows if matches(r)]
+            try:
+                rows = [r for r in rows if _matches_filter(r, field, operator, value)]
             except (TypeError,KeyError) as exc: raise ValueError("filter comparison uses incompatible values") from exc
         elif kind=="derive":
             target,left,right,operator=op.get("as"),op.get("left"),op.get("right"),op.get("operator")
@@ -52,7 +65,14 @@ def transform_records(records:list[dict[str,Any]],operations:list[dict[str,Any]]
                 if a is None or b is None: r[target]=None; continue
                 if any(isinstance(x,bool) or not isinstance(x,(int,float)) or not isfinite(x) for x in (a,b)): raise ValueError("derive inputs must be finite numeric values")
                 if operator=="divide" and b==0: raise ValueError("division by zero in derived column")
-                r[target]={"add":lambda:a+b,"subtract":lambda:a-b,"multiply":lambda:a*b,"divide":lambda:a/b}[operator]()
+                if operator == "add":
+                    r[target] = a + b
+                elif operator == "subtract":
+                    r[target] = a - b
+                elif operator == "multiply":
+                    r[target] = a * b
+                else:
+                    r[target] = a / b
         elif kind=="sort":
             field=op.get("field")
             if not isinstance(field,str): raise ValueError("sort requires field")
@@ -89,7 +109,14 @@ def transform_records(records:list[dict[str,Any]],operations:list[dict[str,Any]]
                     if fn=="count": item[name]=len(group) if col is None else len(vals)
                     else:
                         if not vals or any(isinstance(v,bool) or not isinstance(v,(int,float)) for v in vals): raise ValueError("numeric aggregation requires numeric values")
-                        item[name]={"sum":lambda:sum(vals),"mean":lambda:sum(vals)/len(vals),"min":lambda:min(vals),"max":lambda:max(vals)}[fn]()
+                        if fn == "sum":
+                            item[name] = sum(vals)
+                        elif fn == "mean":
+                            item[name] = sum(vals) / len(vals)
+                        elif fn == "min":
+                            item[name] = min(vals)
+                        else:
+                            item[name] = max(vals)
                 output.append(item)
             rows=output
         else: raise ValueError(f"unsupported transformation: {kind}")

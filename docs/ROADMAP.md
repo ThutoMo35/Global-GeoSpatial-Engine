@@ -23,3 +23,20 @@ Lawful scholarly discovery, evidence grading, citations, specialist agents, mode
 
 ## Release gates
 Each phase requires tests, documentation, data/licence review, security review and a rollback path. An adapter or interface alone does not make a feature operational.
+
+
+## Phase 6 — Navigation, positioning and field devices
+- [x] Capability-driven adapter catalogue with Android Auto, AAOS, CarPlay, GNSS, RTCM/NTRIP and survey-instrument boundaries.
+- [x] Passive local device discovery and exact vehicle/head-unit compatibility evaluation that never claims installability.
+- [ ] GPX/GeoJSON/KML import/export round-trip validation and offline-first route contract.
+- [ ] Self-hosted OSRM/Valhalla/GraphHopper adapter and country coverage/quality tests.
+- [ ] Android phone GNSS UI, fix-quality reporting, offline routing and safe loss-of-fix fallback.
+- [ ] Receiver-specific NMEA/RTCM/NTRIP adapters after licence, receiver, caster and field verification.
+- [ ] Android Auto/AAOS and CarPlay applications after platform eligibility, entitlement, review and device certification.
+- [ ] Honda Fit and other vehicle trials using exact regional head-unit model, part number, OS and firmware.
+
+## Phase 7 — Model governance and geospatial AI evaluation
+- [ ] Model/provider registry with separate weights, code and dataset licences, revisions, checksums and hardware requirements.
+- [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
+- [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.
+- [ ] Botswana and SADC transfer/generalisation tests before operational use of global foundation models.

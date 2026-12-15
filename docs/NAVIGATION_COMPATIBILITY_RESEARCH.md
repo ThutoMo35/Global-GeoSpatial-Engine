@@ -65,11 +65,14 @@ Coverage and service status must be evaluated by dataset/collection, country, da
 
 | Model | Published model-card licence | Modalities / approach | GGE assessment |
 |---|---|---|---|
-| IBM/NASA Prithvi-EO-2.0 600M-TL | Apache-2.0 on the model card | Multi-temporal Earth observation; 3D spatiotemporal ViT masked-autoencoder architecture; HLS imagery. | Candidate for land-cover, vegetation, flood and change workflows after band/resolution/region checks. Model weights are large; not a phone/head-unit model. |
-| IBM/ESA TerraMind 1.0 base | Apache-2.0 on the model card | Multimodal EO encoder-decoder; optical, SAR, elevation and other aligned modalities; TerraMesh pretraining. | Strong candidate for multimodal EO tasks. Test missing-modality behaviour, modality harmonisation and Botswana transfer before any use. |
-| IBM/NASA Prithvi-WxC-1.0 2300M | CDLA-Permissive-2.0 on the model card | Weather/climate time-series foundation model using MERRA-2 context. | Potential atmosphere/climate candidate, but the distinct CDLA licence requires a separate legal review. |
+| Microsoft Aurora 1.5 (2026) | MIT on the public code/model card; Microsoft asks commercial applicants to contact its team | Earth-system forecasting; expanded 26 surface variables, hourly lead times and probabilistic ensembles; specialised weather, air-pollution and ocean-wave variants. | High-priority atmosphere/marine candidate. Confirm commercial deployment terms with Microsoft, input reanalysis/forecast data rights and Botswana calibration before use. |
+| NVIDIA Earth-2 Atlas (released 2026-01-26) | NVIDIA Open Model License (custom terms) | 2.5B-parameter latent-diffusion model; global 0.25° ERA5 forecasting with ensemble generation. | Strong global weather candidate, but review the custom model licence and ERA5/data terms; GPU/server workload, not an in-car model. |
+| IBM/NASA Prithvi-EO-2.0 600M-TL | Apache-2.0 on the model card; 2.64 GB weight artefact | Multi-temporal Earth observation; 3D spatiotemporal ViT masked-autoencoder architecture; six-band HLS imagery. | Candidate for land-cover, vegetation, flood and change workflows after band/resolution/region checks. Not a phone/head-unit model. |
+| IBM/ESA TerraMind 1.0 base | Apache-2.0 on the model card; 1.53 GB weight artefact | Multimodal EO encoder-decoder; optical, SAR, elevation and other aligned modalities; TerraMesh pretraining. | Strong candidate for multimodal EO tasks. Test missing-modality behaviour, modality harmonisation and Botswana transfer before any use. |
+| IBM/NASA Prithvi-WxC-1.0 2300M | CDLA-Permissive-2.0 on the model card; 28.4 GB weight artefact | 2.3B-parameter weather/climate time-series foundation model using MERRA-2 context. | Potential atmosphere/climate candidate, but the distinct CDLA licence and large hardware footprint require separate review. |
+| Esri EO-DINO (announced 2026-12-10) | Public model-weight licence not verified in this review | Announced multisensor Earth-observation foundation model spanning aerial, optical and SAR imagery. | Watchlist only. Do not integrate until a public model card, weight access, licence, data rights and reproducible evaluation are available. |
 
-A model-card licence applies to the named model artefact, not automatically to training datasets, source code, libraries, derived labels, or every hosted inference service. Record separate weights/code/data licences, model revision and checksum before evaluation. No model weights were downloaded or executed in this research run.
+NVIDIA's Earth2Studio framework is Apache-2.0, but its own documentation states that model and data assets retain their providers' individual licences. A model-card licence applies to the named model artefact, not automatically to training datasets, source code, libraries, derived labels, or every hosted inference service. Record separate weights/code/data licences, model revision and checksum before evaluation. No model weights were downloaded or executed in this research run.
 
 ### Required model-evaluation contract
 
@@ -117,6 +120,12 @@ Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-tri
 - [Copernicus Data Space quotas](https://documentation.dataspace.copernicus.eu/Quotas.html)
 - [OpenAQ rate limits](https://docs.openaq.org/using-the-api/rate-limits)
 - [USGS 3DEP](https://www.usgs.gov/3d-elevation-program)
+- [Microsoft Aurora 1.5 research release](https://www.microsoft.com/en-us/research/blog/aurora-1-5-extending-open-foundation-models-for-weather-and-earth-system-applications/)
+- [Microsoft Aurora commercial-use FAQ](https://www.microsoft.com/en-us/research/project/aurora-forecasting/faq/)
+- [Aurora model card and MIT licence](https://huggingface.co/microsoft/aurora)
+- [NVIDIA Earth-2 Atlas model card and licence](https://huggingface.co/nvidia/atlas-era5)
+- [NVIDIA Earth2Studio framework and asset-licence guidance](https://github.com/NVIDIA/earth2studio)
+- [Esri EO-DINO announcement, 2026-12-10](https://www.esri.com/arcgis-blog/products/arcgis-enterprise/geoai/eo-dino-esri-earth-observation-foundation-model)
 - [Prithvi-EO-2.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL)
 - [TerraMind 1.0 base model card](https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-base)
 - [Prithvi-WxC-1.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M)

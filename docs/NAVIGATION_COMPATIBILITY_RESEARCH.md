@@ -28,7 +28,9 @@ GGE now provides a **non-connecting** evaluator at `POST /api/v1/devices/compati
 - GNSS fix classes must remain distinct: standalone, SBAS, DGNSS, RTK float, RTK fixed and PPK. A receiver advertising RTK capability does not prove that a correction stream is available or that a current fix is fixed.
 - Record receiver make/model, firmware, antenna and antenna reference point, antenna height, constellation/frequency support, fix type, correction source, correction age, time, datum/coordinate epoch, geoid model, CRS, horizontal/vertical accuracy and DOP where available.
 - NMEA 0183 is a copyrighted interface standard with a tiered purchasing process. Do not reproduce the standard in GGE or claim complete NMEA compliance from a few parsed sentences. Implement only a documented, tested sentence subset supported by the connected receiver and applicable licence.
-- RTCM SC-104 defines GNSS data and correction message standards. Message availability and receiver support vary by receiver generation and firmware. Use only documented message profiles; do not infer that a device supports every RTCM message.
+- RTCM SC-104 defines GNSS data and correction message standards. The current RTCM catalogue lists RTCM 10403.4 (Differential GNSS Services, Version 3, November 2024 with Amendment 1) and RTCM 10410.1 (NTRIP Version 2.0 with Amendment 2, January 2021); the standards are sold through RTCM. Message availability and receiver support vary by receiver generation and firmware. Use only documented message profiles; do not infer that a device supports every RTCM message. No standards were purchased or accepted in this run.
+- **RINEX 4.02** is the current IGS receiver-independent exchange format for GNSS observation, navigation and meteorological files. It is an offline/file-exchange contract, not an NTRIP correction transport, NMEA live stream or total-station command protocol. Keep RINEX import/export separate from real-time receiver adapters.
+- USB CDC/serial, Bluetooth SPP/BLE and Wi-Fi are transport choices, not proof of a common instrument protocol. Leica/Trimble/Topcon/Sokkia and other instrument families require model/firmware-specific documented formats or vendor SDK terms; do not reverse-engineer or send control commands by default.
 - NTRIP is a transport for GNSS data streams, not a guarantee of correction quality, coverage or permission to use a caster. BKG documents NTRIP v2.0 as backward-compatible with v1.0 and notes that official standards are available from RTCM; correction service terms, regional mountpoint coverage, credentials and quotas must be checked independently.
 - Survey-instrument adapters must be specific to manufacturer, model, firmware and documented SDK/protocol. USB, Bluetooth SPP, BLE, Wi-Fi and serial discovery are not permission to pair, open or command a device. Keep read-only default and require operator approval before connection.
 
@@ -96,6 +98,8 @@ Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-tri
 - [Apple CarPlay navigation entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.carplay-maps)
 - [NMEA 0183 purchasing and licensing](https://www.nmea.org/nmea-0183.html)
 - [BKG NTRIP protocol and developer documentation](https://igs.bkg.bund.de/ntrip/)
+- [RTCM published standards and purchase catalogue](https://www.rtcm.org/publications)
+- [International GNSS Service formats and standards (RINEX 4.02)](https://igs.org/formats-and-standards/)
 - [OSRM](https://github.com/Project-OSRM/osrm-backend)
 - [Valhalla](https://valhalla.github.io/valhalla/)
 - [GraphHopper](https://github.com/graphhopper/graphhopper)

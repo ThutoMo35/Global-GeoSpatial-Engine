@@ -79,11 +79,11 @@ def differentiate_central(f,x,step=None):
 def solve_ode_rk4(rhs,t0,y0,t1,steps=1000):
  if not y0 or not 1<=steps<=200000:raise ValueError("Invalid ODE inputs")
  y=list(map(float,y0));h=(t1-t0)/steps;t=t0
- def add(a,b,k):return [x+k*z for x,z in zip(a,b)]
+ def add(a,b,k):return [x+k*z for x,z in zip(a,b,strict=True)]
  for _ in range(steps):
   k1=list(rhs(t,y));k2=list(rhs(t+h/2,add(y,k1,h/2)));k3=list(rhs(t+h/2,add(y,k2,h/2)));k4=list(rhs(t+h,add(y,k3,h)))
   if any(len(k)!=len(y) for k in (k1,k2,k3,k4)):raise ValueError("ODE dimension mismatch")
-  y=[v+h*(a+2*b+2*c+d)/6 for v,a,b,c,d in zip(y,k1,k2,k3,k4)];t+=h
+  y=[v+h*(a+2*b+2*c+d)/6 for v,a,b,c,d in zip(y,k1,k2,k3,k4,strict=True)];t+=h
   if any(not math.isfinite(v) for v in y):raise ValueError("ODE diverged")
  return {"t":t,"y":y,"method":"classical_RK4","steps":steps}
 def solve_heat_1d_explicit(initial,diffusivity,dx,dt,steps,boundary=None):

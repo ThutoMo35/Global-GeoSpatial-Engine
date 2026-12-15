@@ -101,7 +101,7 @@ def transform_records(records:list[dict[str,Any]],operations:list[dict[str,Any]]
             for r in rows: groups.setdefault(tuple(r.get(k) for k in keys),[]).append(r)
             output=[]
             for key,group in groups.items():
-                item=dict(zip(keys,key))
+                item=dict(zip(keys,key,strict=True))
                 for spec in specs:
                     col,name,fn=spec.get("field"),spec.get("as"),spec.get("function")
                     if not isinstance(name,str) or fn not in _ALLOWED_AGGREGATES: raise ValueError("invalid aggregation specification")

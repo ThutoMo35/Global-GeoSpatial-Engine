@@ -21,7 +21,7 @@ def _db():
 
 def _time(value):
     try: dt=datetime.fromisoformat(str(value).replace("Z","+00:00"))
-    except (ValueError,TypeError): raise ValueError("observed_at must be an ISO-8601 timestamp")
+    except (ValueError,TypeError) as exc: raise ValueError("observed_at must be an ISO-8601 timestamp") from exc
     if dt.tzinfo is None: raise ValueError("observed_at must include a timezone")
     return dt.astimezone(timezone.utc).isoformat()
 

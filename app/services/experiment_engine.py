@@ -46,7 +46,7 @@ def enumerate_factorial_design(factors: dict[str, Sequence], *, max_runs: int = 
     names, levels = list(factors), list(factors.values())
     total = prod(len(x) for x in levels)
     _guard(total, max_runs)
-    return [dict(zip(names, row)) for row in product(*levels)]
+    return [dict(zip(names, row, strict=True)) for row in product(*levels)]
 
 
 def linear_extrapolation(x: Sequence[float], y: Sequence[float], future_x: Sequence[float]) -> dict:
@@ -60,7 +60,7 @@ def linear_extrapolation(x: Sequence[float], y: Sequence[float], future_x: Seque
     denom = sum((v - xbar) ** 2 for v in x)
     if denom == 0:
         raise ValueError("Predictor values must vary.")
-    slope = sum((a - xbar) * (b - ybar) for a, b in zip(x, y)) / denom
+    slope = sum((a - xbar) * (b - ybar) for a, b in zip(x, y, strict=True)) / denom
     intercept = ybar - slope * xbar
     lo, hi = min(x), max(x)
     return {

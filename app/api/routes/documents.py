@@ -21,11 +21,11 @@ async def upload_document(file: UploadFile = File(...)):
     if not payload: raise HTTPException(status_code=400, detail="Empty document.")
     if len(payload) > MAX_BYTES: raise HTTPException(status_code=413, detail="Document exceeds 10 MiB limit.")
     try: decoded = payload.decode("utf-8")
-    except UnicodeDecodeError:
-        raise HTTPException(status_code=415, detail="Only UTF-8 text documents are supported.")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(status_code=415, detail="Only UTF-8 text documents are supported.") from exc
     if suffix == ".json":
         try: json.loads(decoded)
-        except json.JSONDecodeError: raise HTTPException(status_code=422, detail="Invalid JSON document.")
+        except json.JSONDecodeError as exc: raise HTTPException(status_code=422, detail="Invalid JSON document.") from exc
     QUARANTINE.mkdir(parents=True, exist_ok=True)
     document_id = str(uuid.uuid4())
     destination = QUARANTINE / f"{document_id}{suffix}"

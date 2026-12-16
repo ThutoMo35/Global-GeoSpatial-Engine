@@ -46,6 +46,8 @@ def test_import_export_round_trip_preserves_geometry_and_properties(format_name)
     assert imported["feature_count"] == 2
     assert imported["coordinate_reference_system"] == "OGC:CRS84"
     assert imported["coordinate_order"].startswith("longitude,latitude")
+    if format_name in ("gpx", "kml"):
+        assert "source-tagged properties" in imported["coordinate_order"]
     actual = imported["feature_collection"]
     for expected_feature, actual_feature in zip(original["features"], actual["features"], strict=True):
         assert actual_feature["geometry"] == expected_feature["geometry"]

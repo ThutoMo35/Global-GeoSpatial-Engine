@@ -150,3 +150,13 @@ def test_provider_catalogue_records_current_api_quotas_and_rights():
  gbif=by_id["gbif"]
  assert "no guaranteed fixed request rate" in gbif["rate_limits"]["search_api"]
  assert gbif["data_rights"]["retain_record_level_licence"] is True
+
+
+def test_sensorthings_v2_is_catalogued_without_assuming_endpoint_access():
+ providers=json.loads((ROOT/"catalog"/"providers.json").read_text(encoding="utf-8"))["providers"]
+ provider=next(item for item in providers if item["id"]=="ogc_sensorthings_api_v2")
+ assert provider["status"]=="standard_candidate_not_connected"
+ assert "OData 4.01" in provider["interfaces"]
+ assert "No single global quota" in provider["rate_limits"]["policy"]
+ assert "endpoint operator" in provider["licence"]
+ assert provider["secret_refs"]==[]

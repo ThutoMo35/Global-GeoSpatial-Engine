@@ -4,7 +4,7 @@
 
 ## API
 
-POST /api/v1/navigation/offline/packages/validate accepts a JSON object containing a manifest. It validates metadata and returns separate validation, freshness, rights and integrity states. It performs no filesystem reads, downloads, external requests or routing calculations.
+POST /api/v1/navigation/offline/packages/validate accepts a JSON object containing a manifest. It validates metadata and returns separate validation, freshness, rights and integrity states. Requests above 512 KB are rejected before JSON parsing. It performs no filesystem reads, downloads, external requests or routing calculations.
 
 ## Manifest fields
 

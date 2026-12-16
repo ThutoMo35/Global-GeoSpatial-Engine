@@ -13,6 +13,7 @@
 ## Navigation and field positioning
 - [Navigation and Device Integration](NAVIGATION_AND_DEVICE_INTEGRATION.md)
 - [Navigation Exchange Profile](NAVIGATION_EXCHANGE_PROFILE.md)
+- [Offline Navigation Package Contract](OFFLINE_NAVIGATION_CONTRACT.md)
 - [Navigation Compatibility Research](NAVIGATION_COMPATIBILITY_RESEARCH.md)
 
 ## Legal and user-facing documents

@@ -128,3 +128,10 @@ def test_offline_package_manifest_api_rejects_unsafe_asset_paths():
  response=client.post("/api/v1/navigation/offline/packages/validate",
                       json={"manifest":manifest})
  assert response.status_code==422
+
+
+def test_offline_package_manifest_api_rejects_oversized_body():
+ oversized=b'{"manifest":{}' + b" "*(512_001) + b"}"
+ response=client.post("/api/v1/navigation/offline/packages/validate",
+                      content=oversized,headers={"content-type":"application/json"})
+ assert response.status_code==413

@@ -2,8 +2,8 @@
 import json
 from typing import Literal
 
-from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field, field_validator
+from fastapi import APIRouter, HTTPException, Request
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from app.services.navigation_exchange import (
     NavigationExchangeError,
@@ -75,7 +75,14 @@ def export_exchange(payload: NavigationExportRequest):
 
 
 @router.post("/offline/packages/validate")
-def validate_offline_package(payload: OfflinePackageManifestRequest):
+async def validate_offline_package(request: Request):
+    raw_body = await request.body()
+    if len(raw_body) > MAX_MANIFEST_BYTES:
+        raise HTTPException(status_code=413, detail="manifest exceeds the 512 KB metadata limit")
+    try:
+        payload = OfflinePackageManifestRequest.model_validate_json(raw_body)
+    except ValidationError as exc:
+        raise HTTPException(status_code=422, detail="Invalid offline package manifest request") from exc
     try:
         return validate_offline_package_manifest(payload.manifest)
     except OfflineManifestError as exc:

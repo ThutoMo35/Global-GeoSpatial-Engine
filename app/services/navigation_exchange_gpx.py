@@ -60,7 +60,7 @@ def _import_gpx(content: str) -> tuple[dict[str, Any], int]:
             coordinate, elevation = _gpx_point(child, counter)
             properties, feature_id = _properties_from_gpx(child)
             if elevation is not None:
-                properties['gge_vertical_observations'] = _vertical_property(elevation, 'gpx', 'GPX ele in metres; vertical datum not transformed')
+                properties['gge_vertical_observations'] = _vertical_property(elevation, 'gpx', 'GPX ele in metres; vertical reference not transformed to the WGS 84 ellipsoid')
             feature = {'type': 'Feature', 'geometry': {'type': 'Point', 'coordinates': coordinate}, 'properties': properties}
             if feature_id is not None:
                 feature['id'] = feature_id
@@ -70,9 +70,10 @@ def _import_gpx(content: str) -> tuple[dict[str, Any], int]:
             if len(points) < 2:
                 raise NavigationExchangeError('GPX route requires at least two route points')
             properties, feature_id = _properties_from_gpx(child)
+            properties["gge_gpx_element"] = "rte"
             elevations = [item[1] for item in points]
             if any((value is not None for value in elevations)):
-                properties['gge_vertical_observations'] = _vertical_property(elevations, 'gpx', 'GPX ele in metres; vertical datum not transformed')
+                properties['gge_vertical_observations'] = _vertical_property(elevations, 'gpx', 'GPX ele in metres; vertical reference not transformed to the WGS 84 ellipsoid')
             feature = {'type': 'Feature', 'geometry': {'type': 'LineString', 'coordinates': [item[0] for item in points]}, 'properties': properties}
             if feature_id is not None:
                 feature['id'] = feature_id
@@ -90,10 +91,11 @@ def _import_gpx(content: str) -> tuple[dict[str, Any], int]:
             if not segments:
                 raise NavigationExchangeError('GPX track requires at least one track segment')
             properties, feature_id = _properties_from_gpx(child)
+            properties["gge_gpx_element"] = "trk"
             has_elevation = any((value is not None for segment in elevation_segments for value in segment))
             if has_elevation:
                 vertical_values = elevation_segments[0] if len(segments) == 1 else elevation_segments
-                properties['gge_vertical_observations'] = _vertical_property(vertical_values, 'gpx', 'GPX ele in metres; vertical datum not transformed')
+                properties['gge_vertical_observations'] = _vertical_property(vertical_values, 'gpx', 'GPX ele in metres; vertical reference not transformed to the WGS 84 ellipsoid')
             geometry = {'type': 'LineString', 'coordinates': segments[0]} if len(segments) == 1 else {'type': 'MultiLineString', 'coordinates': segments}
             feature = {'type': 'Feature', 'geometry': geometry, 'properties': properties}
             if feature_id is not None:
@@ -130,17 +132,27 @@ def _export_gpx(collection: dict[str, Any]) -> str:
         vertical = _vertical_values(properties, 'gpx', geometry)
         if kind == 'Point':
             node = _gpx_point_element(root, 'wpt', geometry['coordinates'], vertical)
-        else:
-            node = ET.SubElement(root, f'{{{GPX_NS}}}trk')
-            segments = [geometry['coordinates']] if kind == 'LineString' else geometry['coordinates']
-            vertical_segments = [vertical] if kind == 'LineString' and vertical is not None else vertical
-            if vertical is None:
-                vertical_segments = [[] for _ in segments]
-            for segment_index, segment in enumerate(segments):
-                track_segment = ET.SubElement(node, f'{{{GPX_NS}}}trkseg')
-                elevations = vertical_segments[segment_index] if vertical_segments and segment_index < len(vertical_segments) else []
-                for point_index, point in enumerate(segment):
-                    elevation = elevations[point_index] if elevations else None
-                    _gpx_point_element(track_segment, 'trkpt', point, elevation)
+            _append_gpx_properties(node, properties, feature.get('id'))
+            continue
+
+        is_route = kind == 'LineString' and properties.get('gge_gpx_element') == 'rte'
+        node = ET.SubElement(root, f'{{{GPX_NS}}}rte' if is_route else f'{{{GPX_NS}}}trk')
         _append_gpx_properties(node, properties, feature.get('id'))
+        if is_route:
+            elevations = vertical if vertical is not None else []
+            for index, point in enumerate(geometry['coordinates']):
+                elevation = elevations[index] if elevations else None
+                _gpx_point_element(node, 'rtept', point, elevation)
+            continue
+
+        segments = [geometry['coordinates']] if kind == 'LineString' else geometry['coordinates']
+        vertical_segments = [vertical] if kind == 'LineString' and vertical is not None else vertical
+        if vertical is None:
+            vertical_segments = [[] for _ in segments]
+        for segment_index, segment in enumerate(segments):
+            track_segment = ET.SubElement(node, f'{{{GPX_NS}}}trkseg')
+            elevations = vertical_segments[segment_index] if vertical_segments and segment_index < len(vertical_segments) else []
+            for point_index, point in enumerate(segment):
+                elevation = elevations[point_index] if elevations else None
+                _gpx_point_element(track_segment, 'trkpt', point, elevation)
     return ET.tostring(root, encoding='unicode', xml_declaration=True)

@@ -209,3 +209,28 @@ Upstream references:
 - [MapLibre GL JS releases](https://github.com/maplibre/maplibre-gl-js/releases) and [BSD-3-Clause licence](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt)
 
 **Provisional architecture recommendation:** keep the GGE route-provider contract engine-neutral. Benchmark Valhalla first for offline, multi-modal and regional extracts; benchmark OSRM for fast road routing and map matching; retain GraphHopper as a Java/custom-model alternative. Do not select a production engine until the same Botswana/SADC extracts, vehicle profiles, laterite/graded-road scenarios, turn restrictions, ferry/border crossings, pedestrian routes and offline update workflows pass a reproducible route-quality benchmark. No engine was downloaded, built, or queried in this run.
+
+
+## Android raw GNSS, car projection and offline data formats — 2026-12-16
+
+Android's official raw-GNSS guidance states that raw measurements are mandatory on devices running Android 10/API 29 or later. That does not mean every measurement field is present: accumulated delta range/carrier phase, multi-frequency data and other fields depend on the chipset and OEM implementation. GGE must inspect runtime measurement capabilities and report actual fix quality rather than infer RTK readiness from Android version or phone brand.
+
+Android Auto navigation and point-of-interest apps use the Android for Cars App Library and its driver-optimised templates. Navigation map templates require the application to draw its own map. Android Automotive OS is a separate in-vehicle operating system; Android Auto projection support does not prove AAOS installation compatibility.
+
+Apple's current CarPlay navigation entitlement is com.apple.developer.carplay-maps and is intended for apps providing turn-by-turn route guidance. Entitlement availability and app review remain separate from head-unit compatibility. No CarPlay entitlement or Android Auto category approval is held by GGE.
+
+Offline data formats:
+- PMTiles v3 is a single-file tile archive. The specification is public domain/CC0 where applicable; reference implementations are BSD-3-Clause. The tile content has separate licence terms.
+- OGC GeoPackage 1.4.0 is an OGC encoding standard for vector features, raster tile matrix sets, imagery tiles and non-spatial tables in SQLite. It is a useful exchange/container candidate, not a routing graph format.
+- MapLibre GL JS exposes a custom resource protocol API and PMTiles integration. It is a rendering path, not an alternative to native Android Auto/AAOS or CarPlay compliance.
+- Valhalla graph tiles remain engine-specific. A PMTiles archive or GeoPackage must not be treated as a routable graph without a compatible engine graph and verified restrictions.
+
+No phone GNSS measurements were collected, no vehicle projection was attempted, no caster or survey instrument was contacted, and no data package was downloaded in this review.
+
+References:
+- [Android raw GNSS measurements](https://developer.android.com/develop/sensors-and-location/sensors/gnss)
+- [Android Auto navigation and POI app guidance](https://developers.google.com/cars/design/android-auto/apps/nav-apps)
+- [Android for Cars App Library](https://developer.android.com/design/ui/cars/guides/foundations/cal)
+- [Apple CarPlay navigation entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.developer.carplay-maps)
+- [PMTiles v3 specification](https://github.com/protomaps/PMTiles/blob/main/spec/v3/spec.md)
+- [OGC GeoPackage 1.4.0](https://www.ogc.org/standards/geopackage/)

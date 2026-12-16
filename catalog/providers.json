@@ -698,6 +698,35 @@
       "status": "legal_reference_and_local_domain_module",
       "url": "https://elaws.gov.bw/principal-legislation/community-based-natural-resources-management/",
       "verification": "CBNRM Act 18 of 2025 commenced 12 January 2026 per e-Laws portal. Verify current regulations, rights, CBO status and local approvals."
+    },
+    {
+      "id": "ogc_sensorthings_api_v2",
+      "name": "OGC SensorThings API Version 2.0",
+      "owner": "Open Geospatial Consortium",
+      "themes": [
+        "soil_moisture",
+        "water_quality",
+        "air_quality",
+        "environmental_sensors",
+        "field_surveys",
+        "laboratory_measurements"
+      ],
+      "coverage": "Deployment-specific; endpoint and observation coverage depend on the server operator.",
+      "interfaces": [
+        "REST API",
+        "OData 4.01",
+        "OGC Observations, Measurements and Samples alignment"
+      ],
+      "licence": "OGC standard is freely available to implement; data and service terms are controlled by each endpoint operator.",
+      "authentication": "Endpoint-specific; no generic credentials or public endpoint assumed.",
+      "secret_refs": [],
+      "refresh": "Provider-specific polling or event strategy; use bounded time windows, paging, caching and provenance.",
+      "rate_limits": {
+        "policy": "No single global quota; each SensorThings server defines its own rate, paging, authentication and retention policy."
+      },
+      "status": "standard_candidate_not_connected",
+      "url": "https://www.ogc.org/announcement/sensorthings-api-version-2-0-standard/",
+      "verification": "Version 2.0 aligns the API with OData 4.01 and OGC OMS / ISO 19156:2023. Candidate for environmental sensor, field-survey and laboratory observation ingestion. No endpoint or sample payload has been tested."
     }
   ]
 }

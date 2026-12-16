@@ -6,6 +6,7 @@
 
 ## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
+- [Model Candidate Registry](MODEL_REGISTRY.md)
 - [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
 - [Data Quality, Evidence Gaps and Statistics](DATA_QUALITY_AND_STATISTICS.md)
 - [Document Intelligence and Voice](DOCUMENTS_AND_VOICE.md)

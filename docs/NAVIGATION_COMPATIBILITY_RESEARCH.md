@@ -189,3 +189,23 @@ GeoCore-9B (NeurIPS 2026) is a 9.24B BF16 generative EO model with text/GSD/coor
 ### Implementation boundary
 
 The navigation exchange API does not calculate routes, fetch tiles, connect to GNSS, parse NMEA/RTCM, connect to NTRIP, pair survey instruments or communicate with vehicles. No external data API, correction caster, vendor SDK, app store or vehicle was accessed. No licence was accepted, no secret changed and no paid resource was enabled.
+
+
+### Routing and map-rendering engine release review
+
+Versions checked against upstream release pages on 2026-12-16:
+
+| Component | Latest release observed | Software licence | GGE relevance and constraints |
+|---|---|---|---|
+| OSRM | 26.11.0 (2026-11-01) | BSD-2-Clause | Fast car/bicycle/foot routing, nearest, table, map matching and trip APIs. Release 26.7.3 added `surface=laterite` handling to car/bicycle profiles, potentially useful for Botswana rural-road modelling; local OSM tagging and routing penalties still require field validation. |
+| Valhalla | 3.9.3 (2026-11-17) | MIT | Tiled hierarchical graph, multi-modal/time-dependent costing and regional tile extracts support an offline-first design. Verify extract update, memory, turn-cost and narrative behaviour on Botswana/SADC data. |
+| GraphHopper | 11.0 (2026-10-14) | Apache-2.0 | Java library/server, custom models, map matching and newer navigation/public-transport features. Confirm the exact distribution and any optional commercial web-service terms separately from the open-source engine. |
+| MapLibre GL JS | 6.22.0 (published 2026-12-10) | BSD-3-Clause | Candidate map renderer for browser/WebView; renderer licence does not grant tile/data rights and does not replace native Android Auto/CarPlay app compliance. |
+
+Upstream references:
+- [OSRM releases](https://github.com/Project-OSRM/osrm-backend/releases) and [OSRM licence](https://github.com/Project-OSRM/osrm-backend/blob/master/LICENSE.TXT)
+- [Valhalla releases](https://github.com/valhalla/valhalla/releases), [Valhalla licence](https://github.com/valhalla/valhalla) and [Valhalla offline/tiled architecture](https://valhalla.github.io/valhalla/)
+- [GraphHopper releases](https://github.com/graphhopper/graphhopper/releases) and [GraphHopper Apache-2.0 licence](https://github.com/graphhopper/graphhopper)
+- [MapLibre GL JS releases](https://github.com/maplibre/maplibre-gl-js/releases) and [BSD-3-Clause licence](https://github.com/maplibre/maplibre-gl-js/blob/main/LICENSE.txt)
+
+**Provisional architecture recommendation:** keep the GGE route-provider contract engine-neutral. Benchmark Valhalla first for offline, multi-modal and regional extracts; benchmark OSRM for fast road routing and map matching; retain GraphHopper as a Java/custom-model alternative. Do not select a production engine until the same Botswana/SADC extracts, vehicle profiles, laterite/graded-road scenarios, turn restrictions, ferry/border crossings, pedestrian routes and offline update workflows pass a reproducible route-quality benchmark. No engine was downloaded, built, or queried in this run.

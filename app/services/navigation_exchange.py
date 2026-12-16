@@ -14,7 +14,7 @@ def import_navigation_document(format: str, content: str) -> dict[str, Any]:
     """Import a bounded GPX 1.1, KML 2.2 or RFC 7946 GeoJSON document."""
     normalized_format = format.lower().strip() if isinstance(format, str) else ""
     if normalized_format == "geojson":
-        collection, positions = _normalize_feature_collectionh(_json_loads(content))
+        collection, positions = _normalize_feature_collection(_json_loads(content))
     elif normalized_format == "gpx":
         collection, positions = _import_gpx(content)
     elif normalized_format == "kml":

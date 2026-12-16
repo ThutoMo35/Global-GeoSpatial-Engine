@@ -107,6 +107,9 @@ def _import_gpx(content: str) -> tuple[dict[str, Any], int]:
     return (collection, counter[0])
 
 def _append_gpx_properties(parent: ET.Element, properties: dict[str, Any], feature_id: Any=None) -> None:
+    for key in ('name', 'desc', 'type'):
+        if properties.get(key) is not None:
+            ET.SubElement(parent, f'{{{GPX_NS}}}{key}').text = str(properties[key])
     extensions = ET.SubElement(parent, f'{{{GPX_NS}}}extensions')
     node = ET.SubElement(extensions, f'{{{GGE_NS}}}properties')
     node.text = json.dumps({'properties': properties, 'id': feature_id}, ensure_ascii=False, allow_nan=False, separators=(',', ':'))

@@ -1,10 +1,19 @@
 # GGE Documentation Index
 
-## Platform architecture and data providers\n- [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)\n- [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)\n\n## Backend intelligence and data quality
+## Platform architecture and data providers
+- [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)
+- [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)
+
+## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
 - [Dynamic Vector Security](SECURITY_DYNAMIC_VECTOR.md)
 - [Data Quality, Evidence Gaps and Statistics](DATA_QUALITY_AND_STATISTICS.md)
 - [Document Intelligence and Voice](DOCUMENTS_AND_VOICE.md)
+
+## Navigation and field positioning
+- [Navigation and Device Integration](NAVIGATION_AND_DEVICE_INTEGRATION.md)
+- [Navigation Exchange Profile](NAVIGATION_EXCHANGE_PROFILE.md)
+- [Navigation Compatibility Research](NAVIGATION_COMPATIBILITY_RESEARCH.md)
 
 ## Legal and user-facing documents
 - [EULA](legal/EULA.md)

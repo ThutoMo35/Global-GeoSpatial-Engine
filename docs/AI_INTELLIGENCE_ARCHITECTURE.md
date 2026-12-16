@@ -30,6 +30,16 @@ GGE uses a model-agnostic, evidence-grounded intelligence architecture. It does 
 - Language and knowledge: RAG, hybrid search, reranking, entity resolution, knowledge graphs, ontology mapping and constrained LLM tool use.
 - Computer vision/remote sensing: classification, object detection, segmentation, change detection, foundation-model embeddings and multimodal fusion.
 
+## Candidate model registry
+
+The initial machine-readable candidate catalogue is catalog/models.json, with licence and evidence notes in docs/MODEL_REGISTRY.md. It currently records Aurora 1.5, Prithvi-EO-2.0-600M-TL and GeoCore-9B. All remain research-watchlist entries; GGE has not downloaded or benchmarked their weights.
+
+Release distinctions matter: Microsoft Aurora repository v2.0.1 is a code/checkpoint-path release, while the documented model is Aurora 1.5. Aurora 1.5 adds 26 surface variables, 36 static variables, hourly lead-time support and a stochastic ensemble variant at 0.25 degrees. Microsoft asks commercial applicants to contact it despite MIT metadata on the code and model repository.
+
+Prithvi-EO-2.0-600M-TL is an Apache-2.0 600M model trained on 4.2 million HLS V2 30 m samples using six multispectral bands. Its time/location-aware input contract must be preserved during sensor harmonisation.
+
+GeoCore-9B is a 9.24B optical-image generator. Its weights and code are Apache-2.0, but Git-10M training data are CC BY-NC-ND 4.0 and DINOv3-Sat teacher terms are separate. The upstream reference reports more than approximately 41 GB parameter memory before activation memory for its single-device inference path. Keep it out of operational workflows until rights, hardware, provenance and regional bias are reviewed.
+
 ## Model lifecycle
 
 Every model must declare: task, owner, intended geography/population, training data versions and licences, label provenance, feature definitions, CRS/resolution/time window, split strategy, baselines, metrics, confidence calibration, subgroup performance, known failure modes, compute footprint, model licence, inference interface and rollback version.

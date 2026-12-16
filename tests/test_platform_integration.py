@@ -135,3 +135,18 @@ def test_offline_package_manifest_api_rejects_oversized_body():
  response=client.post("/api/v1/navigation/offline/packages/validate",
                       content=oversized,headers={"content-type":"application/json"})
  assert response.status_code==413
+
+
+def test_provider_catalogue_records_current_api_quotas_and_rights():
+ providers=json.loads((ROOT/"catalog"/"providers.json").read_text(encoding="utf-8"))["providers"]
+ by_id={provider["id"]:provider for provider in providers}
+ copernicus=by_id["copernicus_dataspace"]["rate_limits"]
+ assert copernicus["general_user_s3"]["requests_per_minute"]==2000
+ assert copernicus["general_user_s3"]["rolling_30_day_transfer_tb"]==12
+ assert copernicus["sentinel_hub"]["requests_per_minute"]==300
+ openaq=by_id["openaq_air_quality"]["rate_limits"]
+ assert openaq["free_general_use_per_minute"]==60
+ assert openaq["free_general_use_per_hour"]==2000
+ gbif=by_id["gbif"]
+ assert "no guaranteed fixed request rate" in gbif["rate_limits"]["search_api"]
+ assert gbif["data_rights"]["retain_record_level_licence"] is True

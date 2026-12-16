@@ -6,7 +6,7 @@ Copyright © 2026 ACM Studios Botswana. All Rights Reserved.
 
 GGE brings geospatial data, environmental science, spatial analysis, engineering calculations, research evidence and AI-assisted workflows into one auditable platform. Botswana is the initial reference profile; country configuration and language are independent for global expansion.
 
-> **Current status: foundation / MVP scaffold, version 0.6.4.** Includes API/spatial foundations, baseline security headers, exception handling, AI ensemble contracts, fail-safe primitives, vector novelty scoring, quarantined UTF-8 text upload, backend outlier/evidence-gap helpers and statistical-analysis helpers. Production-trained AI, authoritative global data ingestion, identity/RBAC, complete verification orchestration, OCR, semantic synthesis, voice services and production hardening remain outstanding.
+> **Current status: GGE 0.7 development branch.** Includes the scientific execution/research core, bounded environmental sample intake, provider and device capability catalogues, compatibility assessment, and bounded GPX 1.1 / KML 2.2 / RFC 7946 GeoJSON exchange. Production-trained AI, live global data ingestion, authenticated multi-user research workflows, offline routing, receiver-specific GNSS/RTK integrations, Android Auto/AAOS applications, CarPlay entitlement and production hardening remain gated.
 
 ## Minimal operator interface
 The default dashboard must stay operational, not academic. It should expose only: System status, Start/Resume, Upload/Import, Open Map/Workspace, Generate/Export Report, and actionable Alerts. Statistical tests, model orchestration, outlier screening, gap analysis, provenance and verification run behind the scenes. Detailed diagnostics appear only in authorised drill-downs.
@@ -226,3 +226,8 @@ Monte Carlo results depend on the selected input distributions and model; the cu
 ### Security and deployment
 
 Research upload and read APIs are not yet a multi-user secure research workspace. Before public deployment, add authentication/authorization, quotas, malware scanning, retention/deletion controls, private object storage, audit access logs, outbound network policy and connector-specific rate limits. Provider connectors use fixed hosts and do not accept arbitrary URLs, but production deployments should additionally configure egress allowlists and secret management.
+
+
+## Navigation file exchange
+
+The development branch exposes `POST /api/v1/navigation/exchange/import` and `POST /api/v1/navigation/exchange/export` for bounded GPX 1.1, KML 2.2 and RFC 7946 GeoJSON exchange. It supports Point, LineString and MultiLineString features with size/feature/position limits and rejects XML DTD/entity declarations. Vertical values are preserved with source-format metadata; no silent vertical-datum conversion is performed. This is file exchange only: it does not provide offline maps, route calculation, GNSS receiver access, NMEA/RTCM/NTRIP, vehicle projection or CAN/OBD control. See [Navigation Exchange Profile](docs/NAVIGATION_EXCHANGE_PROFILE.md).

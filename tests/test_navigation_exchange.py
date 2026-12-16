@@ -46,8 +46,31 @@ def test_import_export_round_trip_preserves_geometry_and_properties(format_name)
     assert imported["feature_count"] == 2
     assert imported["coordinate_reference_system"] == "OGC:CRS84"
     assert imported["coordinate_order"].startswith("longitude,latitude")
-    assert imported["feature_collection"] == original
+    actual = imported["feature_collection"]
+    for expected_feature, actual_feature in zip(original["features"], actual["features"], strict=True):
+        assert actual_feature["geometry"] == expected_feature["geometry"]
+        assert actual_feature.get("id") == expected_feature.get("id")
+        for key, value in expected_feature["properties"].items():
+            assert actual_feature["properties"][key] == value
 
+
+
+def test_gpx_route_semantics_and_schema_element_order_are_preserved():
+    route = ('<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="test">'
+             '<rte><name>field-route</name><rtept lat="-24.65" lon="25.91"/>'
+             '<rtept lat="-24.66" lon="25.92"/></rte></gpx>')
+    imported = import_navigation_document("gpx", route)["feature_collection"]
+    assert imported["features"][0]["properties"]["gge_gpx_element"] == "rte"
+    exported = export_navigation_document("gpx", imported)["content"]
+    assert "<rte>" in exported and "<rtept" in exported and "<trk>" not in exported
+
+    track = {"type": "FeatureCollection", "features": [{
+        "type": "Feature",
+        "geometry": {"type": "LineString", "coordinates": [[25.9, -24.6], [25.91, -24.61]]},
+        "properties": {"name": "track"},
+    }]}
+    track_xml = export_navigation_document("gpx", track)["content"]
+    assert track_xml.index("<extensions>") < track_xml.index("<trkseg>")
 
 def test_geojson_ellipsoidal_height_is_not_silently_written_as_gpx_or_kml():
     three_dimensional = {

@@ -11,8 +11,13 @@ from app.services.navigation_exchange import (
     import_navigation_document,
 )
 from app.services.navigation_exchange_core import MAX_DOCUMENT_BYTES
+from app.services.offline_navigation import (
+    OfflineManifestError,
+    validate_offline_package_manifest,
+)
 
 router = APIRouter(prefix="/navigation", tags=["navigation"])
+MAX_MANIFEST_BYTES = 512_000
 
 
 class NavigationImportRequest(BaseModel):
@@ -36,6 +41,23 @@ class NavigationExportRequest(BaseModel):
         return value
 
 
+class OfflinePackageManifestRequest(BaseModel):
+    manifest: dict
+
+    @field_validator("manifest")
+    @classmethod
+    def enforce_manifest_size(cls, value: dict) -> dict:
+        try:
+            size = len(
+                json.dumps(value, ensure_ascii=False, allow_nan=False).encode("utf-8")
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("manifest must contain finite JSON values") from exc
+        if size > MAX_MANIFEST_BYTES:
+            raise ValueError("manifest exceeds the 512 KB metadata limit")
+        return value
+
+
 @router.post("/exchange/import")
 def import_exchange(payload: NavigationImportRequest):
     try:
@@ -49,4 +71,12 @@ def export_exchange(payload: NavigationExportRequest):
     try:
         return export_navigation_document(payload.format, payload.feature_collection)
     except NavigationExchangeError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/offline/packages/validate")
+def validate_offline_package(payload: OfflinePackageManifestRequest):
+    try:
+        return validate_offline_package_manifest(payload.manifest)
+    except OfflineManifestError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

@@ -70,7 +70,8 @@ def test_gpx_route_semantics_and_schema_element_order_are_preserved():
         "properties": {"name": "track"},
     }]}
     track_xml = export_navigation_document("gpx", track)["content"]
-    assert track_xml.index("<extensions>") < track_xml.index("<trkseg>")
+    assert track_xml.index("<name>track</name>") < track_xml.index("<extensions>") < track_xml.index("<trkseg>")
+
 
 def test_geojson_ellipsoidal_height_is_not_silently_written_as_gpx_or_kml():
     three_dimensional = {

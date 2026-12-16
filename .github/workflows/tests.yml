@@ -28,7 +28,7 @@ jobs:
             "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/tarball/$SOURCE_SHA" \
             --output /tmp/gge-source.tar.gz
           tar -xzf /tmp/gge-source.tar.gz --strip-components=1 -C "$GITHUB_WORKSPACE"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
           cache: pip

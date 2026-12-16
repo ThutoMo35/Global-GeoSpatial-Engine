@@ -1,6 +1,6 @@
 {
   "catalog_version": "1.0.0",
-  "last_reviewed": "2026-12-14",
+  "last_reviewed": "2026-12-16",
   "policy": "Candidate catalogue only. Verify current terms and endpoint health before production ingestion.",
   "providers": [
     {
@@ -29,7 +29,29 @@
       "refresh": "Daily catalogue discovery; ingest approved new assets",
       "status": "catalogued_not_connected",
       "url": "https://dataspace.copernicus.eu/analyse/apis",
-      "verification": "Inspect collection, processing baseline, cloud mask, acquisition time, licence and checksums."
+      "verification": "Inspect collection, processing baseline, cloud mask, acquisition time, licence and checksums.",
+      "rate_limits": {
+        "general_user_s3": {
+          "requests_per_minute": 2000,
+          "concurrent_connections": 4,
+          "bandwidth_mb_per_second_per_connection": 20,
+          "rolling_30_day_transfer_tb": 12
+        },
+        "openEO": {
+          "requests_per_minute": 12,
+          "monthly_processing_units": 10000
+        },
+        "sentinel_hub": {
+          "requests_per_minute": 300,
+          "requests_per_month": 10000,
+          "processing_units_per_minute": 300,
+          "monthly_processing_units": 10000
+        },
+        "direct_cog": {
+          "requests_per_month": 50000
+        },
+        "note": "Interface-specific quotas; the 2,000 requests/minute value applies to S3, not every Copernicus API. Verify the live quota page before scheduled ingestion."
+      }
     },
     {
       "id": "landsat_usgs",
@@ -137,7 +159,18 @@
       "refresh": "Incremental queries; cache by download key and DOI",
       "status": "catalogued_not_connected",
       "url": "https://techdocs.gbif.org/en/openapi/v1/occurrence",
-      "verification": "Check taxon, coordinate uncertainty, basisOfRecord, eventDate, geospatial issues and licence."
+      "verification": "Check taxon, coordinate uncertainty, basisOfRecord, eventDate, geospatial issues and licence.",
+      "rate_limits": {
+        "search_api": "Load-dependent; no guaranteed fixed request rate. HTTP 429 requires backoff.",
+        "bulk_download": "Registered GBIF account; asynchronous download API; use instead of very long-running occurrence searches.",
+        "large_query_guidance": "If occurrence searches would take more than about 15 minutes, prefer a download request."
+      },
+      "data_rights": {
+        "retain_record_level_licence": true,
+        "retain_publisher_identifier": true,
+        "cite_download_doi_where_available": true,
+        "terms": "Dataset publisher licence takes precedence; GBIF Data User Agreement applies."
+      }
     },
     {
       "id": "soilgrids",
@@ -416,7 +449,14 @@
       "refresh": "On-demand; use bounded requests and cache by sensor/time window",
       "status": "adapter_implemented_endpoint_verification_required",
       "url": "https://docs.openaq.org/api",
-      "verification": "Use v3 locations, sensors and sensor measurement resources; validate station, sensor, unit, timestamps, flags and provider licence."
+      "verification": "Use v3 locations, sensors and sensor measurement resources; validate station, sensor, unit, timestamps, flags and provider licence.",
+      "rate_limits": {
+        "free_general_use_per_minute": 60,
+        "free_general_use_per_hour": 2000,
+        "scope": "per API key",
+        "on_429": "Respect x-ratelimit-used, x-ratelimit-remaining and x-ratelimit-reset; back off and cache."
+      },
+      "coverage_note": "Global catalogue, but station/sensor coverage and temporal continuity vary by country; Botswana coverage has not been checked by live API in this run."
     },
     {
       "id": "who_gho",

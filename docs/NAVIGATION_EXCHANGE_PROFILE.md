@@ -39,7 +39,7 @@ Vertical coordinates have different semantics across these formats:
 
 - RFC 7946 GeoJSON's optional third coordinate is metres above/below the WGS 84 reference ellipsoid.
 - GPX 1.1 has `ele` and a separate `geoidheight` element; the schema states WGS 84 coordinates and metric measurements, but this adapter does not infer or transform the vertical reference from `ele`.
-- OGC KML 2.3 defines altitude relative to the WGS 84 EGM96 geoid, with altitudeMode controlling absolute, relative-to-ground or clamp-to-ground behaviour.
+- OGC KML 2.3 uses the WGS 84 EGM96 geoid as its vertical datum for absolute altitude; `relativeToGround` is terrain-relative and `clampToGround` ignores the altitude component and projects to terrain. The adapter retains the raw value and altitudeMode rather than pretending these modes share one numeric reference.
 
 The adapter therefore keeps GPX `ele` and KML altitude values in the `gge_vertical_observations` property, including source format and (for KML) altitudeMode. It does not place these values into GeoJSON's third coordinate. GeoJSON 3D exports to GPX/KML are rejected until an explicit, verified vertical-datum transformation is available. Cross-format vertical observations remain properties rather than being rewritten as another format's altitude.
 

@@ -29,6 +29,7 @@ from app.api.routes.knowledge import router as knowledge_router
 from app.api.routes.research import router as research_router
 from app.api.routes.research_uploads import router as research_uploads_router
 from app.api.routes.scientific_core import router as scientific_core_router
+from app.api.routes.navigation import router as navigation_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -78,6 +79,7 @@ app.include_router(knowledge_router, prefix=settings.api_prefix)
 app.include_router(research_router, prefix=settings.api_prefix)
 app.include_router(research_uploads_router, prefix=settings.api_prefix)
 app.include_router(scientific_core_router, prefix=settings.api_prefix)
+app.include_router(navigation_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

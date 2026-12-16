@@ -29,7 +29,7 @@ Import accepts `format` (`geojson`, `gpx`, `kml`) and a UTF-8 `content` string. 
 
 **GPX:** GPX 1.1 waypoints, routes, tracks and multiple track segments. A GPX route remains a route when re-exported; a GPX track remains a track. New LineString/MultiLineString data without GPX route metadata export as tracks. GGE feature IDs and arbitrary JSON properties are carried in a namespaced GPX extension (`urn:gge:navigation:1`); external applications may discard extensions. GPX timestamps, geoidheight, fix, satellites, HDOP/VDOP/PDOP, links, symbols and other vendor extensions are not yet mapped.
 
-**KML:** KML 2.2 namespace and the supported KML 2.2/2.3 core subset: Point, LineString and homogeneous MultiGeometry LineStrings. KML styles, folders, tours, overlays, gx:Track, mixed MultiGeometry and other geometry types are not preserved. GGE IDs and properties use ExtendedData with a GGE extension.
+**KML:** KML 2.2 namespace and the supported KML 2.2/2.3 core subset: Point, LineString and homogeneous MultiGeometry LineStrings. KML styles, folders, tours, overlays, tessellate/extrude flags, gx:Track, mixed MultiGeometry and other geometry types are not preserved. GGE IDs and properties use ExtendedData with a GGE extension.
 
 **Property behaviour:** GPX/KML exports use an empty property object when GeoJSON properties are null. GPX/KML exports cannot represent a null geometry. This is a documented normalization, not a claim of byte-for-byte round-trip identity.
 

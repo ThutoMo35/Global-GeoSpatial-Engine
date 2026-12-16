@@ -33,6 +33,8 @@ Do not interpret a fresh manifest as proof that roads are current, navigable, op
 
 PMTiles v3 is a candidate single-file tile archive. The PMTiles specification is public domain/CC0 where applicable; reference implementations are BSD-3-Clause. Tile contents retain their own dataset licences and attribution. PMTiles is a map-tile container, not a routing graph.
 
+OGC GeoPackage 1.4.0 is a second candidate container when an offline bundle needs vector features, raster tile matrix sets and non-spatial tables in one SQLite database. GeoPackage is an interoperable data container, not a portable routing graph. MapLibre GL JS supports custom resource protocols and a PMTiles integration, but browser map rendering does not confer Android Auto, Android Automotive OS or CarPlay eligibility.
+
 Valhalla graph tiles are a separate, engine-specific routing data structure. Valhalla documents regional graph tiles for client-side and disconnected routing. OSRM and GraphHopper remain candidates for separately benchmarked self-hosted adapters. GGE does not treat one engine's graph files as portable to another.
 
 OpenStreetMap data are ODbL 1.0; attribution and share-alike obligations may apply. Do not bulk-prefetch public OSM tile-server content for offline packages. Use self-hosted tiles or a provider whose terms explicitly permit the intended offline use and redistribution.
@@ -47,3 +49,10 @@ OpenStreetMap data are ODbL 1.0; attribution and share-alike obligations may app
 - It does not enable CAN/OBD writes or autonomous vehicle control.
 
 Before an offline package can be marked ready, GGE still needs a trusted local asset verifier, atomic package installation, storage quotas, signed manifests, rollback, expiry enforcement, routing-engine-specific graph validation, route coverage and restriction tests, and a human-reviewed rights record.
+
+
+## Format references
+- [PMTiles v3 specification and licence](https://github.com/protomaps/PMTiles)
+- [MapLibre custom protocol API](https://maplibre.org/maplibre-gl-js/docs/API/functions/addProtocol/)
+- [OGC GeoPackage 1.4.0 standard](https://www.ogc.org/standards/geopackage/)
+- [Valhalla tiled graph architecture](https://github.com/valhalla/valhalla/blob/master/docs/docs/start/introduction.md)

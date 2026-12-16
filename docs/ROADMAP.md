@@ -37,7 +37,8 @@ Each phase requires tests, documentation, data/licence review, security review a
 - [ ] Honda Fit and other vehicle trials using exact regional head-unit model, part number, OS and firmware.
 
 ## Phase 7 — Model governance and geospatial AI evaluation
-- [ ] Model/provider registry with separate weights, code and dataset licences, revisions, checksums and hardware requirements.
+- [x] Initial static model candidate registry with separate code, weights, training-data and third-party licence fields, upstream revisions, hardware notes and GGE evaluation status.
+- [ ] Runtime model/provider registry with immutable weight acquisition, verified checksums, adapter health, measured hardware requirements and approval-based model promotion.
 - [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
 - [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.
 - [ ] Botswana and SADC transfer/generalisation tests before operational use of global foundation models.

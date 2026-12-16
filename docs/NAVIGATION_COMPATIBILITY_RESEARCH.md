@@ -1,6 +1,6 @@
 # GGE navigation, positioning, data and model research
 
-**Research reviewed:** 2026-12-15  
+**Research reviewed:** 2026-12-16  
 **Status:** research and engineering guidance only. No external account was created, no paid service was enabled, no licence was accepted, and no physical device was paired or accessed.
 
 ## 1. In-vehicle platform boundaries
@@ -146,3 +146,46 @@ Next engineering sequence: (1) formalise GPX/GeoJSON/KML import/export round-tri
 - [Prithvi-EO-2.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL)
 - [TerraMind 1.0 base model card](https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-base)
 - [Prithvi-WxC-1.0 model card](https://huggingface.co/ibm-nasa-geospatial/Prithvi-WxC-1.0-2300M)
+
+
+## Research update — 2026-12-16
+
+### GPX, GeoJSON and KML exchange
+
+The new GGE exchange profile implements a bounded subset rather than claiming full standards conformance. GPX 1.1 distinguishes routes (ordered waypoints) from tracks (segments); its schema specifies element order, including the placement of `extensions` before `rtept` or `trkseg`. GGE preserves route-vs-track identity and emits the extension in schema order. GPX exposes `ele` and a separate `geoidheight`; the GGE adapter does not infer a vertical transformation from `ele`.
+
+RFC 7946 GeoJSON uses WGS 84 longitude/latitude ordering; the optional third coordinate is ellipsoidal height. OGC KML 2.3 defines a vertical datum of WGS 84 EGM96 geoid and `altitudeMode` changes how the coordinate is interpreted. GGE therefore preserves GPX and KML vertical observations as source-tagged properties, does not copy them into GeoJSON Z, and rejects 3D GeoJSON export to GPX/KML without a verified datum transformation.
+
+Standards:
+- [RFC 7946 — The GeoJSON Format](https://www.rfc-editor.org/rfc/rfc7946)
+- [Topografix GPX 1.1 schema documentation](https://www.topografix.com/GPX/1/1/)
+- [OGC KML 2.3 standard](https://portal.ogc.org/files/12-007r2)
+
+### Android raw GNSS capability
+
+Android's current developer documentation says raw GNSS measurement support is mandatory on Android 10/API 29 and later, but individual fields remain optional and chipset-dependent. Pseudorange, pseudorange rate, navigation messages, AGC, ADR/carrier phase and multi-frequency support must be checked per device. Android 11/API 30 adds `GnssAntennaInfo` for model-specific phase-centre and signal-gain characteristics. This supports a capability-driven adapter, not a blanket claim that every Android device supplies RTK-grade carrier phase. Device-specific capture and ground-truth testing remain mandatory.
+
+- [Android Raw GNSS Measurements](https://developer.android.com/develop/sensors-and-location/sensors/gnss)
+
+### Vehicle UI policy
+
+Android for Cars guidance limits screen information, actions and task depth to reduce driver distraction; GGE's vehicle interface should therefore expose only essential navigation content, short flows and saved destinations. CarPlay support is not automatic: Apple requires the matching entitlement, provisioning profile and approval for the supported app type before the app appears in CarPlay. Honda Fit compatibility remains unresolved until exact regional head-unit model, part number, OS and firmware are identified and field-tested.
+
+- [Android for Cars — driver tasks and distraction](https://developers.google.com/cars/design/create-apps/apps-for-drivers/design-tasks)
+- [Apple — Preparing your iOS app for CarPlay development](https://developer.apple.com/documentation/carplay/preparing-your-ios-app-for-carplay-development)
+
+### Offline map rights
+
+The current OpenStreetMap tile policy prohibits bulk downloading, pre-seeding, tile archives and offline download features on `tile.openstreetmap.org`. It requires visible attribution, identifiable User-Agent and caching rules. GGE must use self-hosted tiles or a provider that explicitly permits offline packages; ODbL data rights do not grant unlimited rights to the public tile service.
+
+- [OpenStreetMap tile usage policy](https://openstreetmap.github.io/owg-website/policies/tiles/)
+
+### Earth-observation model candidate
+
+GeoCore-9B (NeurIPS 2026) is a 9.24B BF16 generative EO model with text/GSD/coordinate conditioning and 256x256 RGB optical inputs. Its model repository declares Apache-2.0 weights, but Git-10M training data are CC BY-NC-ND 4.0 and the model card states (re)training on that data is non-commercial. Regional coverage is described as uneven. It remains a research watchlist item pending legal review, weight/checksum verification, hardware benchmarking and spatial/temporal evaluation. Synthetic imagery must never be treated as a real observation or ground truth.
+
+- [GeoCore-9B model card and licence notes](https://github.com/KAIST-VICLab/GeoCore-9B/blob/main/huggingface/README.md)
+
+### Implementation boundary
+
+The navigation exchange API does not calculate routes, fetch tiles, connect to GNSS, parse NMEA/RTCM, connect to NTRIP, pair survey instruments or communicate with vehicles. No external data API, correction caster, vendor SDK, app store or vehicle was accessed. No licence was accepted, no secret changed and no paid resource was enabled.

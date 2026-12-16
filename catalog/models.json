@@ -1,0 +1,194 @@
+{
+  "catalog_version": "1.0.0",
+  "last_reviewed": "2026-12-16",
+  "policy": "Research candidates only. GGE has not downloaded, loaded, fine-tuned or benchmarked these weights. Pin immutable revisions, verify checksums and review all code, weights, training-data and third-party terms before use.",
+  "models": [
+    {
+      "id": "microsoft_aurora_1_5",
+      "name": "Aurora 1.5",
+      "publisher": "Microsoft",
+      "model_family": "Aurora",
+      "model_revision": "1.5",
+      "code_repository_release": "v2.0.1",
+      "weights_repository_revision": "a96afd7",
+      "tasks": [
+        "weather_forecasting",
+        "air_pollution_forecasting",
+        "ocean_wave_forecasting",
+        "earth_system_forecasting"
+      ],
+      "architecture": "Earth-system foundation model; deterministic and stochastic ensemble variants",
+      "input_contract": {
+        "spatial_resolution": "0.25 degrees",
+        "required_data": "IFS HRES T0 initial conditions plus surface, static and atmospheric variables",
+        "surface_variables": 26,
+        "static_variables": 36,
+        "temporal_support": "Variable lead-time embeddings; hourly sub-steps; ensemble variant"
+      },
+      "output_contract": "Surface and atmospheric forecast fields; exact variable set depends on checkpoint family.",
+      "weights": {
+        "uri": "https://huggingface.co/microsoft/aurora",
+        "licence": "MIT (Hugging Face repository metadata)",
+        "artifact_sizes": {
+          "deterministic_checkpoint": "5.03 GB",
+          "ensemble_checkpoint": "5.04 GB",
+          "static_fields": "150 MB"
+        },
+        "checksum_status": "Some upstream SHA-256 metadata is available; GGE has not downloaded or verified artifacts."
+      },
+      "code_licence": "MIT",
+      "training_data_licence": "Multiple upstream datasets (including ERA5, CMIP6, HRES, GFS and CAMS); review each product's terms.",
+      "commercial_use": "Upstream README asks commercial applicants to contact Microsoft. Do not treat the MIT repository metadata as confirmation that a GGE commercial deployment is cleared.",
+      "hardware_assessment": "Not benchmarked by GGE; checkpoint and static-field artefacts are multi-gigabyte.",
+      "geographic_limitations": "0.25-degree global grid; Botswana/SADC forecast skill, extremes and input availability require local verification.",
+      "evaluation": {
+        "gge_status": "not_evaluated",
+        "required_gates": [
+          "spatial and temporal holdouts",
+          "NWP baseline comparison",
+          "ensemble calibration and spread-skill",
+          "extreme-event verification",
+          "drift monitoring",
+          "human approval"
+        ]
+      },
+      "status": "research_watchlist",
+      "production_eligible": false,
+      "evidence": {
+        "release": "https://github.com/microsoft/aurora/releases/tag/v2.0.1",
+        "models": "https://github.com/microsoft/aurora/blob/main/docs/models.md",
+        "weights": "https://huggingface.co/microsoft/aurora",
+        "licence": "https://github.com/microsoft/aurora/blob/main/LICENSE.txt"
+      }
+    },
+    {
+      "id": "ibm_nasa_prithvi_eo_2_0_600m_tl",
+      "name": "Prithvi-EO-2.0-600M-TL",
+      "publisher": "IBM / NASA / Jülich Supercomputing Centre",
+      "model_family": "Prithvi-EO-2.0",
+      "model_revision": "600M-TL",
+      "code_repository_release": "repository main; pin immutable commit before use",
+      "weights_repository_revision": "repository main; pin immutable commit before use",
+      "tasks": [
+        "earth_observation_representation",
+        "land_cover",
+        "crop_segmentation",
+        "landslide_mapping",
+        "carbon_flux_research",
+        "multitemporal_image_reconstruction"
+      ],
+      "architecture": "600-million-parameter 3D Vision Transformer masked autoencoder with temporal and location embeddings",
+      "input_contract": {
+        "spatial_resolution": "HLS V2 training data at 30 metres; inference patch configuration is model-specific",
+        "required_data": "Four-frame multispectral sequence with temporal and geolocation metadata supported",
+        "bands": [
+          "Blue",
+          "Green",
+          "Red",
+          "Narrow NIR",
+          "SWIR 1",
+          "SWIR 2"
+        ],
+        "band_ids": [
+          "B02",
+          "B03",
+          "B04",
+          "B05",
+          "B06",
+          "B07"
+        ]
+      },
+      "output_contract": "Learned spatiotemporal EO representations; downstream task heads require task-specific fine-tuning.",
+      "weights": {
+        "uri": "https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL",
+        "licence": "Apache-2.0 (model repository metadata)",
+        "artifact_sizes": {
+          "weights": "approximately 2.64 GB"
+        },
+        "checksum_status": "GGE has not downloaded or independently verified the weight file."
+      },
+      "code_licence": "Apache-2.0 (verify exact repository files and bundled dependencies)",
+      "training_data_licence": "NASA Harmonized Landsat and Sentinel-2 HLS V2; verify product-specific data terms and provenance.",
+      "commercial_use": "Weights are declared Apache-2.0; separately review HLS data terms, fine-tuning datasets and all third-party dependencies.",
+      "hardware_assessment": "Not benchmarked by GGE; 600M model and approximately 2.64 GB weight artefact.",
+      "geographic_limitations": "Training uses 4.2 million HLS samples; distribution and task performance must be measured for Botswana/SADC rather than assumed from global model branding.",
+      "evaluation": {
+        "gge_status": "not_evaluated",
+        "required_gates": [
+          "sensor and band harmonisation",
+          "spatially blocked Botswana/SADC holdouts",
+          "temporal holdouts",
+          "task-specific baselines",
+          "class calibration and uncertainty",
+          "cloud and missing-band robustness",
+          "human approval"
+        ]
+      },
+      "status": "research_watchlist",
+      "production_eligible": false,
+      "evidence": {
+        "weights": "https://huggingface.co/ibm-nasa-geospatial/Prithvi-EO-2.0-600M-TL",
+        "family": "https://github.com/NASA-IMPACT/Prithvi-EO-2.0",
+        "paper": "https://arxiv.org/abs/2412.02732"
+      }
+    },
+    {
+      "id": "kaist_geocore_9b",
+      "name": "GeoCore-9B",
+      "publisher": "KAIST Vision and Image Computing Lab",
+      "model_family": "GeoCore",
+      "model_revision": "9.24B; corrected 300K-step release",
+      "code_repository_release": "repository main; pin immutable commit before use",
+      "weights_repository_revision": "repository main; pin immutable commit before use",
+      "tasks": [
+        "earth_observation_image_generation",
+        "geospatially_conditioned_generation",
+        "research_data_augmentation"
+      ],
+      "architecture": "9.24-billion-parameter flow-matching diffusion transformer with text and geospatial metadata conditioning",
+      "input_contract": {
+        "spatial_resolution": "256 x 256 RGB optical imagery",
+        "required_data": "Text prompt, optical image context for supported fine-tuning paths, nominal GSD, latitude and longitude",
+        "modalities": [
+          "RGB optical",
+          "text",
+          "geospatial metadata"
+        ]
+      },
+      "output_contract": "Synthetic optical Earth-observation imagery; generated imagery must never be represented as an observed satellite acquisition.",
+      "weights": {
+        "uri": "https://huggingface.co/JeonghyeokDo/GeoCore-9B",
+        "licence": "Apache-2.0 (released model weights and bundled VAE)",
+        "artifact_sizes": {
+          "sharded_bf16_weights": "approximately 18.5 GB"
+        },
+        "checksum_status": "Upstream SHA256SUMS is available; GGE has not downloaded or independently verified artifacts."
+      },
+      "code_licence": "Apache-2.0",
+      "training_data_licence": "Git-10M is CC BY-NC-ND 4.0; DINOv3-Sat teacher weights have separate terms and are used for GSA training.",
+      "third_party_licences": "Bundled Flux.2 VAE is the Apache-2.0 copy; do not substitute the separate FLUX.2-dev VAE governed by a non-commercial licence.",
+      "commercial_use": "Legal review required. Although the released model weights and code are Apache-2.0, Git-10M's CC BY-NC-ND 4.0 terms restrict retraining to non-commercial use; review the complete training and derivative-use chain.",
+      "hardware_assessment": "Upstream reference inference loads the 9.24B model, T5, CLIP and VAE on one device and reports more than approximately 41 GB of parameter memory before activation memory. GGE has not benchmarked inference.",
+      "geographic_limitations": "Git-10M coverage is uneven globally; model card warns generation quality varies by region. Geospatial conditioning captures training correlations and is not evidence of real-world conditions.",
+      "evaluation": {
+        "gge_status": "not_evaluated",
+        "required_gates": [
+          "regional holdouts and bias analysis",
+          "geolocation perturbation tests",
+          "image provenance labelling",
+          "artifact and safety screening",
+          "comparison with observed imagery",
+          "human review before any use in analytical workflows"
+        ]
+      },
+      "status": "research_watchlist",
+      "production_eligible": false,
+      "evidence": {
+        "code": "https://github.com/KAIST-VICLab/GeoCore-9B",
+        "weights": "https://huggingface.co/JeonghyeokDo/GeoCore-9B",
+        "model_card": "https://github.com/KAIST-VICLab/GeoCore-9B/blob/main/huggingface/README.md",
+        "dataset": "https://huggingface.co/datasets/lcybuaa/Git-10M"
+      }
+    }
+  ]
+}

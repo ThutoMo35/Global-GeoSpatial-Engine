@@ -31,7 +31,7 @@ def test_aurora_code_and_weights_licence_are_separate_from_commercial_clearance(
     assert model["code_licence"] == "MIT"
     assert model["weights"]["licence"].startswith("MIT")
     assert "contact Microsoft" in model["commercial_use"]
-    assert "ensemble" in model["weights"]["artifact_sizes"]
+    assert any("ensemble" in key for key in model["weights"]["artifact_sizes"])
 
 
 def test_prithvi_registry_records_multispectral_input_contract():

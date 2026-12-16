@@ -47,3 +47,14 @@ References:
 - [GBIF API rate limits](https://techdocs.gbif.org/en/openapi/)
 - [GBIF occurrence download API](https://techdocs.gbif.org/en/data-use/api-downloads)
 - [GBIF Data User Agreement](https://www.gbif.org/terms/data-user)
+
+
+## New observation interoperability standard — OGC SensorThings API 2.0
+
+OGC published SensorThings API Version 2.0 on 30 November 2026. The standard is freely available to implement, aligns the API definition with OData 4.01 and updates the observation model around OGC Observations, Measurements and Samples (OMS), aligned with ISO 19156:2023. OGC describes use for real-time sensors, legacy observations, laboratory measurements and field surveys.
+
+This is a high-priority adapter candidate for GGE soil, water-composition, air-quality and field-survey observations. A future adapter should map source observations without losing the originating Thing/Location, Datastream, Sensor, ObservedProperty, FeatureOfInterest, phenomenon/result time, unit, result-quality and provenance metadata. The exact mapping must be validated against the v2.0 schema and the target server.
+
+The standard being freely available does not make an endpoint's data open. Authentication, rate limits, retention, terms, licences, paging, supported entities and update semantics remain endpoint-operator specific. No live SensorThings server or sample endpoint was queried; the provider is catalogued only.
+
+Reference: [OGC SensorThings API Version 2.0 announcement](https://www.ogc.org/announcement/sensorthings-api-version-2-0-standard/) and [OGC SensorThings API standards page](https://www.ogc.org/standard/sensorthings/).

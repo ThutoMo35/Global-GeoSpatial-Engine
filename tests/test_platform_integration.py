@@ -1,5 +1,6 @@
 """Cross-module smoke tests for application wiring and static catalogues."""
 import json
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from fastapi.testclient import TestClient
 from app.main import app
@@ -14,7 +15,7 @@ def test_all_core_routers_are_mounted():
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
   "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
   "/api/v1/science/processes","/api/v1/devices/discover",
-  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search"}
+  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search","/api/v1/navigation/offline/packages/validate"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():
@@ -85,3 +86,45 @@ def test_scientific_knowledge_api_search():
  response=client.get("/api/v1/knowledge/search",params={"q":"Darcy aquifer","domain":"hydrogeology"})
  assert response.status_code==200, response.text
  assert response.json()["items"][0]["name"]=="Darcy's law"
+
+
+def _offline_manifest_for_api():
+ now=datetime.now(timezone.utc)
+ stamp=lambda value:value.isoformat().replace("+00:00","Z")
+ return {
+  "schema_version":"1.0.0","package_id":"bw-gaborone-road-v1",
+  "created_at":stamp(now-timedelta(days=1)),
+  "expires_at":stamp(now+timedelta(days=14)),
+  "max_offline_age_days":30,
+  "region":{"name":"Gaborone test region","bbox":[25.7,-24.8,26.1,-24.5]},
+  "routing_engine":{"id":"valhalla","version":"3.9.3","profile":"car",
+   "graph_built_at":stamp(now-timedelta(days=1)),"graph_sha256":"a"*64},
+  "sources":[{"provider_id":"osm","dataset_id":"botswana-extract",
+   "dataset_version":"2026-12-15","source_updated_at":stamp(now-timedelta(days=2)),
+   "retrieved_at":stamp(now-timedelta(days=1)),"licence_id":"ODbL-1.0",
+   "attribution":"© OpenStreetMap contributors","offline_use_allowed":True,
+   "redistribution_allowed":False}],
+  "assets":[{"path":"tiles/gaborone.pmtiles","media_type":"application/vnd.pmtiles",
+   "size_bytes":1024,"sha256":"b"*64},
+   {"path":"routing/graph.bin","media_type":"application/octet-stream",
+   "size_bytes":2048,"sha256":"c"*64}]
+ }
+
+
+def test_offline_package_manifest_api_is_metadata_only():
+ response=client.post("/api/v1/navigation/offline/packages/validate",
+                      json={"manifest":_offline_manifest_for_api()})
+ assert response.status_code==200, response.text
+ result=response.json()
+ assert result["freshness"]["status"]=="fresh"
+ assert result["rights"]["status"]=="declared_offline_use_permitted_unverified"
+ assert result["integrity"]["status"]=="not_verified"
+ assert result["offline_route_ready"] is False
+
+
+def test_offline_package_manifest_api_rejects_unsafe_asset_paths():
+ manifest=_offline_manifest_for_api()
+ manifest["assets"][0]["path"]="../outside.pmtiles"
+ response=client.post("/api/v1/navigation/offline/packages/validate",
+                      json={"manifest":manifest})
+ assert response.status_code==422

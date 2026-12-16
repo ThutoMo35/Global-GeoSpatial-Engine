@@ -76,11 +76,13 @@ def export_exchange(payload: NavigationExportRequest):
 
 @router.post("/offline/packages/validate")
 async def validate_offline_package(request: Request):
-    raw_body = await request.body()
-    if len(raw_body) > MAX_MANIFEST_BYTES:
-        raise HTTPException(status_code=413, detail="manifest exceeds the 512 KB metadata limit")
+    raw_body = bytearray()
+    async for chunk in request.stream():
+        if len(raw_body) + len(chunk) > MAX_MANIFEST_BYTES:
+            raise HTTPException(status_code=413, detail="manifest exceeds the 512 KB metadata limit")
+        raw_body.extend(chunk)
     try:
-        payload = OfflinePackageManifestRequest.model_validate_json(raw_body)
+        payload = OfflinePackageManifestRequest.model_validate_json(bytes(raw_body))
     except ValidationError as exc:
         raise HTTPException(status_code=422, detail="Invalid offline package manifest request") from exc
     try:

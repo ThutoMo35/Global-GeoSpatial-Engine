@@ -202,7 +202,11 @@ def read_research_file(path, max_records=100000):
                 entries = _validated_shapefile_members(archive)
                 with tempfile.TemporaryDirectory(prefix="gge-research-") as folder:
                     _extract_zip_safely(archive, entries, folder)
-                    shapefiles = list(Path(folder).rglob("*.shp"))
+                    shapefiles = [
+                        candidate
+                        for candidate in Path(folder).rglob("*")
+                        if candidate.is_file() and candidate.suffix.lower() == ".shp"
+                    ]
                     if len(shapefiles) != 1:
                         raise ValueError("ZIP archive must contain exactly one shapefile")
                     try:

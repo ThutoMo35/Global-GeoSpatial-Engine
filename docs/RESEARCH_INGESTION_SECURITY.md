@@ -38,3 +38,10 @@ This is defensive intake, not a malware scanner or a substitute for sandboxing u
 - OGC GeoPackage 1.4.0: https://www.ogc.org/standards/geopackage/
 
 No provider endpoint was contacted by this change. No licence was accepted, and no provider account, secret or paid service was created.
+
+
+## API quota snapshot
+
+Open-Meteo's published free API terms currently specify up to 10,000 calls/day, 5,000/hour and 600/minute, and restrict the free hosted API to non-commercial use. Its data are CC BY 4.0, which requires attribution and disclosure of modifications. The commercial customer endpoint is a separate service and requires an appropriate plan/authorization; GGE has not configured it. The API's source code is AGPL-3.0, a separate licence from the data.
+
+OpenAQ's free general-use limit is 60 requests/minute and 2,000/hour per API key. GBIF occurrence search is load-dependent rather than a guaranteed fixed-rate service; each page is limited to 300 records and searches are capped at 100,000 records before the asynchronous download API is recommended. These are documentation snapshots, not reserved capacity; inspect response headers and provider documentation before production scheduling.

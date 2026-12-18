@@ -20,7 +20,7 @@ Annualised ratios require an explicit `periods_per_year` assumption (default 252
 | ID | Metric | Calculation convention |
 |---|---|---|
 | GGE-RISK-001 | Sharpe ratio | Arithmetic mean of period excess returns divided by sample standard deviation, multiplied by √(periods per year). |
-| GGE-RISK-002 | Sortino ratio | Arithmetic mean of period returns above the target divided by downside deviation, multiplied by √(periods per year). Downside deviation is the root mean square of negative target shortfalls across all observations. |
+| GGE-RISK-002 | Sortino ratio | Arithmetic mean of all period excess returns (return minus target) divided by downside deviation, multiplied by √(periods per year). Downside deviation is the root mean square of negative target shortfalls across all observations. |
 | GGE-RISK-003 | Maximum drawdown | Largest peak-to-trough percentage decline in a cumulative wealth index starting at 1.0; the initial wealth is a valid peak. |
 | GGE-RISK-004 | Historical VaR | Linear empirical quantile at the requested confidence of negative simple returns. Positive values denote losses; negative values denote a gain threshold. |
 | GGE-RISK-005 | Historical expected shortfall | Fractional-weighted average of the worst (1-confidence) fraction of empirical losses. Fractional tail weights avoid rounding a small sample to a whole number of observations. |

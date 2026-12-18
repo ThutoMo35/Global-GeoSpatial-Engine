@@ -34,7 +34,7 @@ def ingest_records(dataset: str, source: str, records: list[dict[str,Any]], obse
     default_time=_timestamp(observed_at); inserted=duplicates=0; now=datetime.now(timezone.utc).isoformat()
     con=_connect()
     try:
-        for index,record in enumerate(records):
+        for record in records:
             stamp=_timestamp(record.get("observed_at") or record.get("timestamp") or default_time)
             payload=json.dumps(record,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
             digest=hashlib.sha256(payload.encode()).hexdigest()

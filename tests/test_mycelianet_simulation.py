@@ -13,7 +13,9 @@ def test_robust_gate_fits_known_data_and_flags_distribution_shift():
     train = [[float(i % 7), float((i * 3) % 11)] for i in range(100)]
     gate = RobustOODGate().fit(train)
     assert len(gate.predict_unknown(train)) == len(train)
-    shifted = [[1000.0, -1000.0], [1200.0, 1300.0]]
+    # Prediction validates a minimum batch size of eight rows; exercise that
+    # public contract while keeping every shifted sample far outside training.
+    shifted = [[1000.0 + i * 100, -1000.0 - i * 100] for i in range(8)]
     assert all(gate.predict_unknown(shifted))
 
 

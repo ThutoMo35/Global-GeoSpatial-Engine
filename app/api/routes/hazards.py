@@ -17,6 +17,7 @@ from app.services.seismic_intelligence import (
     fetch_usgs_events,
     forecast_verification,
     seismic_analysis,
+    validate_seismic_event_record,
 )
 from app.services.seismic_waveforms import analyse_waveform_bytes
 
@@ -86,7 +87,8 @@ def get_seismic_concepts():
 @router.post("/seismic/ingest")
 def ingest_seismic(payload: SeismicBatch):
     try:
-        result = ingest_records(payload.dataset, payload.source, payload.records)
+        records = [validate_seismic_event_record(record) for record in payload.records]
+        result = ingest_records(payload.dataset, payload.source, records)
         return {**result, "domain": "seismic", "analysis_ready": True}
     except (ValueError, TypeError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc

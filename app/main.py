@@ -40,6 +40,7 @@ from app.api.routes.governance import router as governance_router, bind_applicat
 from app.api.routes.hardware import router as hardware_router
 from app.core.config import settings
 from app.core.stabilizer import runtime_diagnostics
+from app.services.hardware_compatibility import hardware_profile
 from app.core.errors import (
     http_exception_handler,
     unhandled_exception_handler,
@@ -60,6 +61,9 @@ app = FastAPI(
     redoc_url="/redoc" if settings.environment != "production" else None,
 )
 bind_governance_application(app)
+# Detect the server/container once; downstream workloads can share this bounded budget.
+app.state.hardware_profile = hardware_profile()
+app.state.resource_budget = app.state.hardware_profile["resource_budget"]
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)

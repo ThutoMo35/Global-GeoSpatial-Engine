@@ -36,9 +36,9 @@ def ingest_records(dataset: str, source: str, records: list[dict[str,Any]], obse
     try:
         for index,record in enumerate(records):
             stamp=_timestamp(record.get("observed_at") or record.get("timestamp") or default_time)
-            key=str(record.get("id") or record.get("record_id") or record.get("station_id") or index)
             payload=json.dumps(record,sort_keys=True,separators=(",",":"),ensure_ascii=False,allow_nan=False)
             digest=hashlib.sha256(payload.encode()).hexdigest()
+            key=str(record.get("id") or record.get("record_id") or record.get("station_id") or digest)
             cur=con.execute("""INSERT OR IGNORE INTO observations
               (dataset,source,record_key,observed_at,ingested_at,payload,content_hash)
               VALUES(?,?,?,?,?,?,?)""",(dataset,source,key,stamp,now,payload,digest))

@@ -131,6 +131,8 @@ def _validate_request(request: dict[str, Any]) -> tuple[int, int, bool]:
         raise ValueError("unsupported output format")
     if background not in {"opaque", "transparent", "auto"}:
         raise ValueError("background must be opaque, transparent or auto")
+    if background == "transparent" and output_format == "jpeg":
+        raise ValueError("transparent backgrounds require PNG or WebP output")
     prompt = request.get("prompt")
     if not isinstance(prompt, str) or not 5 <= len(prompt.strip()) <= 12_000:
         raise ValueError("prompt must contain 5 to 12000 characters")
@@ -151,7 +153,7 @@ async def _provider_image(
         "quality": request["quality"],
         "complexity": request["complexity"],
         "output_format": request["output_format"],
-        "background": request["background"] if "x" not in size or not request.get("_tiled") else "opaque",
+        "background": request["background"] if not request.get("_tiled") else "opaque",
         "n": 1,
     }
     try:

@@ -4,6 +4,9 @@
 - [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)
 - [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)
 
+## Research discovery and ecological theory
+- [Research Discovery, Scrutiny and Ecological Theory](RESEARCH_DISCOVERY_AND_ECOLOGICAL_THEORY.md)
+
 ## Environmental intelligence and geospatial data
 - [Environmental Intelligence and Data Hub](ENVIRONMENTAL_INTELLIGENCE_AND_DATA_HUB.md)
 

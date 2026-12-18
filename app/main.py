@@ -34,6 +34,7 @@ from app.api.routes.images import router as images_router
 from app.api.routes.environmental_indicators import router as environmental_indicators_router
 from app.api.routes.system_operations import router as system_operations_router
 from app.api.routes.data_workspace import router as data_workspace_router
+from app.api.routes.governance import router as governance_router, bind_application as bind_governance_application
 from app.core.config import settings
 from app.core.stabilizer import runtime_diagnostics
 from app.core.errors import (
@@ -55,6 +56,7 @@ app = FastAPI(
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,
 )
+bind_governance_application(app)
 
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
@@ -89,6 +91,7 @@ app.include_router(images_router, prefix=settings.api_prefix)
 app.include_router(environmental_indicators_router, prefix=settings.api_prefix)
 app.include_router(system_operations_router, prefix=settings.api_prefix)
 app.include_router(data_workspace_router, prefix=settings.api_prefix)
+app.include_router(governance_router, prefix=settings.api_prefix)
 
 
 @app.get("/health/live", tags=["platform"])

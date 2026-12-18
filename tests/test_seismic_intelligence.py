@@ -125,3 +125,27 @@ def test_canonical_event_validation_requires_time_and_magnitude_scale():
     record["magnitude_type"] = "Mw"
     clean = validate_seismic_event_record(record)
     assert clean["longitude"] == 25.3
+
+
+def test_usgs_provider_adapter_normalises_mock_geojson_without_network(monkeypatch):
+    import app.services.seismic_intelligence as module
+
+    class FakeResponse:
+        url = "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson"
+        def raise_for_status(self):
+            return None
+        def json(self):
+            return {
+                "type":"FeatureCollection","metadata":{"count":1},
+                "features":[{
+                    "id":"usgs-test-1",
+                    "properties":{"time":1766000000000,"mag":4.4,"magType":"mb","place":"test"},
+                    "geometry":{"type":"Point","coordinates":[25.0,-25.0,9.0]},
+                }],
+            }
+
+    monkeypatch.setattr(module.httpx, "get", lambda *args, **kwargs: FakeResponse())
+    result = module.fetch_usgs_events({"starttime":"2026-01-01","endtime":"2026-01-02"})
+    assert result["count"] == 1
+    assert result["events"][0]["id"] == "usgs-test-1"
+    assert result["query"]["eventtype"] == "earthquake"

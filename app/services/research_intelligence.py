@@ -119,3 +119,44 @@ def critique_research(item: dict[str,Any]) -> dict:
       "potential_overreach":["Do not infer causation from correlation or co-location.","Do not generalise beyond the sampled place, season, taxa or population.","Do not treat satellite-derived proxies as direct field measurements.","Do not treat model fit or statistical significance as ecological importance."],
       "next_actions":["resolve and verify references","inspect source data and licences","reproduce key calculations","test alternative models and sensitivity","validate against independent observations","rewrite conclusions to match evidence strength"]}
 
+
+
+def probe_research(item: dict[str,Any]) -> dict:
+    """Probe a supplied research record/text package and return traceability gaps."""
+    if not isinstance(item,dict): raise ValueError("research item must be an object")
+    review=scrutinise_research(item)
+    full_text=_text(item.get("full_text"))
+    sections=item.get("sections",{})
+    if not isinstance(sections,dict): raise ValueError("sections must be an object")
+    section_names={str(k).lower() for k,v in sections.items() if _text(v)}
+    for name in ("abstract","introduction","methods","results","discussion","conclusion","references"):
+        if _text(item.get(name)): section_names.add(name)
+    sources=item.get("sources",[])
+    source_ids={_text(s.get("id")) for s in sources if isinstance(s,dict) and _text(s.get("id"))}
+    links=item.get("claim_evidence",[])
+    if not isinstance(links,list) or len(links)>500: raise ValueError("claim_evidence must be a list of at most 500")
+    link_results=[]; linked_claims=set()
+    for index,link in enumerate(links):
+        if not isinstance(link,dict):
+            link_results.append({"index":index,"status":"rejected","reason":"not_an_object"}); continue
+        claim_id=_text(link.get("claim_id")); source_id=_text(link.get("source_id")); passage=_text(link.get("passage"))
+        missing=[]
+        if not claim_id: missing.append("claim_id_missing")
+        if not source_id: missing.append("source_id_missing")
+        elif source_ids and source_id not in source_ids: missing.append("source_not_in_reference_list")
+        if not passage: missing.append("supporting_passage_missing")
+        status="traceable_candidate" if not missing else "evidence_gap"
+        if status=="traceable_candidate": linked_claims.add(claim_id)
+        link_results.append({"index":index,"claim_id":claim_id or None,"source_id":source_id or None,"status":status,"issues":missing})
+    claims=item.get("claims",[])
+    claim_count=len(claims) if isinstance(claims,list) else 0
+    return {"title":_text(item.get("title")),"content_probe":{
+      "full_text_supplied":bool(full_text),"full_text_characters":len(full_text),
+      "sections_present":sorted(section_names),
+      "sections_missing":[x for x in ("abstract","methods","results","discussion","conclusion","references") if x not in section_names],
+      "has_extractable_content":bool(full_text or section_names)},
+      "claim_traceability":{"claim_count":claim_count,"link_count":len(links),"claims_with_candidate_passage":len(linked_claims),
+        "unlinked_claim_count":max(0,claim_count-len(linked_claims)),"links":link_results,
+        "notice":"A supplied passage/reference link is a traceability candidate, not proof that the passage supports the claim."},
+      "scrutiny":review,"critique":critique_research(item),
+      "probe_limitations":["This endpoint probes supplied research metadata and text only; it does not download URLs, resolve DOIs, bypass access controls or extract full text from remote publishers.","A passage is not semantically verified as supporting a claim. Human or separately validated language-model review is required.","No scientific finding is accepted as true solely because it passes this probe."]}

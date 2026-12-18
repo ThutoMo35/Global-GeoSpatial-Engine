@@ -15,7 +15,9 @@ def test_all_core_routers_are_mounted():
   "/api/v1/environmental-health/providers","/api/v1/fluid-dynamics/formulae","/api/v1/geoscience/formulae",
   "/api/v1/geoscience/hypotheses","/api/v1/reengineering/cycle",
   "/api/v1/science/processes","/api/v1/devices/discover",
-  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search","/api/v1/navigation/offline/packages/validate"}
+  "/api/v1/maps/layers/{layer}/features","/api/v1/ecology/processes","/api/v1/ecology/diversity","/api/v1/ecology/feasibility","/api/v1/data/transform","/api/v1/science/soil-tests/catalogue","/api/v1/science/water-composition/catalogue","/api/v1/knowledge/catalogue","/api/v1/knowledge/search","/api/v1/navigation/offline/packages/validate",
+  "/api/v1/images/capabilities", "/api/v1/images/generate",
+  "/api/v1/images/{asset_id}/metadata", "/api/v1/images/{asset_id}/download"}
  assert expected <= paths
 
 def test_platform_health_and_openapi_are_available():

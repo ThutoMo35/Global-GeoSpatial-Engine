@@ -21,6 +21,14 @@ The default dashboard must stay operational, not academic. It should expose only
 
 Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
+## Environmental intelligence and data hub
+- Cross-domain measurement registry: `catalog/environmental_indicators.json`.
+- Global and Botswana environmental raster/vector/digital map source catalogue: `catalog/environmental_datasets.json`.
+- API: `GET /api/v1/environmental-indicators/catalogue` and `POST /api/v1/environmental-indicators/calculate`.
+- First deterministic calculations include NDVI, EVI, NDMI, NBR, NDWI/MNDWI, SAVI, rainfall anomaly/percent-normal, aridity ratio, temperature anomaly, soil texture balance, major-ion charge-balance error and Shannon diversity.
+- The broader registry is a roadmap. Not all indicators are implemented; raster/NetCDF pixel-value analysis and bulk data lake ingestion remain separate engineering gates.
+- See [Environmental Intelligence and Data Hub](docs/ENVIRONMENTAL_INTELLIGENCE_AND_DATA_HUB.md).
+
 ## Interactive analytics and data quality
 - Deterministic table profiler for missingness, distinct values, entropy, numeric distributions, quartiles, standard deviation, MAD outlier flags and exact duplicate rows.
 - REST endpoint `POST /api/v1/analytics/profile` and MCP tool `gge_profile_table`.

@@ -121,6 +121,20 @@ def fetch_usgs_events(params: dict[str, Any], timeout: float = 25.0) -> dict[str
     if "limit" not in query:
         query["limit"] = 2000
     query["limit"] = min(2000, max(1, int(query["limit"])))
+    try:
+        start = datetime.fromisoformat(str(query["starttime"]).replace("Z", "+00:00"))
+        end = datetime.fromisoformat(str(query["endtime"]).replace("Z", "+00:00"))
+        if start.tzinfo is None:
+            start = start.replace(tzinfo=timezone.utc)
+        if end.tzinfo is None:
+            end = end.replace(tzinfo=timezone.utc)
+        if start >= end:
+            raise ValueError("starttime must be earlier than endtime")
+    except (TypeError, ValueError) as exc:
+        raise ValueError("starttime and endtime must be valid ISO-8601 values in chronological order") from exc
+    if query.get("minmagnitude") is not None and query.get("maxmagnitude") is not None:
+        if float(query["minmagnitude"]) > float(query["maxmagnitude"]):
+            raise ValueError("minmagnitude must not exceed maxmagnitude")
     query["format"] = "geojson"
     if ("latitude" in query or "longitude" in query or "maxradiuskm" in query) and not all(
         key in query for key in ("latitude","longitude","maxradiuskm")

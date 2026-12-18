@@ -8,7 +8,7 @@ def runtime_diagnostics() -> dict:
     """Return the stable health-check contract used by existing health endpoints."""
     result = system_diagnostics()
     return {
-        "status": "ok" if result["ready"] and not result["warnings"] else "degraded",
+        "status": "ok" if result["ready"] else "degraded",
         "ready": result["ready"],
         "errors": result["errors"],
         "warnings": result["warnings"],

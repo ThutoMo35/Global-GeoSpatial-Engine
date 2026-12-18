@@ -58,6 +58,8 @@ def sharpe_ratio(
     if volatility == 0.0:
         raise ValueError("Sharpe ratio is undefined when excess-return volatility is zero")
     ratio = mean(excess) / volatility * math.sqrt(periods)
+    if not math.isfinite(ratio):
+        raise ValueError("Sharpe calculation exceeded finite numeric range")
     return {
         "sharpe_ratio": ratio,
         "mean_excess_return_per_period": mean(excess),
@@ -84,6 +86,8 @@ def sortino_ratio(
     if downside_deviation == 0.0:
         raise ValueError("Sortino ratio is undefined when downside deviation is zero")
     ratio = mean(excess) / downside_deviation * math.sqrt(periods)
+    if not math.isfinite(ratio):
+        raise ValueError("Sortino calculation exceeded finite numeric range")
     return {
         "sortino_ratio": ratio,
         "mean_excess_return_per_period": mean(excess),
@@ -100,13 +104,15 @@ def maximum_drawdown(returns: Sequence[float]) -> dict:
     data = _returns("returns", returns, minimum=1)
     wealth = 1.0
     peak_wealth = 1.0
-    peak_index: int | None = None
+    peak_index = -1  # Initial wealth is the peak before observation 0.
     max_drawdown = 0.0
     max_peak_index: int | None = None
     trough_index: int | None = None
 
     for index, period_return in enumerate(data):
         wealth *= 1.0 + period_return
+        if not math.isfinite(wealth):
+            raise ValueError("Cumulative wealth index exceeded finite numeric range")
         if wealth > peak_wealth:
             peak_wealth = wealth
             peak_index = index
@@ -135,8 +141,10 @@ def _historical_losses(returns: Sequence[float], confidence: float) -> tuple[lis
     upper = math.ceil(position)
     fraction = position - lower
     quantile = losses[lower] if lower == upper else (
-        losses[lower] + fraction * (losses[upper] - losses[lower])
+        losses[lower] * (1.0 - fraction) + losses[upper] * fraction
     )
+    if not math.isfinite(quantile):
+        raise ValueError("Historical quantile exceeded finite numeric range")
     return losses, quantile
 
 
@@ -158,17 +166,21 @@ def expected_shortfall(returns: Sequence[float], confidence: float = 0.95) -> di
     level = _confidence(confidence)
     tail_mass = (1.0 - level) * len(losses)
     remaining = tail_mass
-    weighted_loss = 0.0
+    weighted_terms = []
     for loss in reversed(losses):
         weight = min(1.0, remaining)
-        weighted_loss += loss * weight
+        weighted_terms.append(loss * weight)
         remaining -= weight
         if remaining <= 1e-12:
             break
     if tail_mass <= 0.0 or remaining > 1e-9:
         raise ValueError("Unable to construct the empirical tail")
+    weighted_loss = math.fsum(weighted_terms)
+    result = weighted_loss / tail_mass
+    if not math.isfinite(result):
+        raise ValueError("Expected-shortfall calculation exceeded finite numeric range")
     return {
-        "expected_shortfall_loss": weighted_loss / tail_mass,
+        "expected_shortfall_loss": result,
         "confidence": level,
         "tail_observations_equivalent": tail_mass,
         "observations": len(losses),
@@ -203,6 +215,10 @@ def beta(
         if asset_ss > 0.0
         else None
     )
+    if not math.isfinite(beta_value):
+        raise ValueError("Beta calculation exceeded finite numeric range")
+    if correlation is not None:
+        correlation = max(-1.0, min(1.0, correlation))
     return {
         "beta": beta_value,
         "correlation": correlation,

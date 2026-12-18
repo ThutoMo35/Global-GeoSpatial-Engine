@@ -6,11 +6,14 @@ def test_change_lifecycle_and_audit_chain(tmp_path,monkeypatch):
     change=gov.create_change("Upgrade raster reader","Add validated reader","dependency","medium","operator","Restore pinned dependency lock.")
     assert change["status"]=="proposed"
     with pytest.raises(ValueError):gov.transition_change(change["change_id"],"implemented","operator")
+    with pytest.raises(ValueError):gov.transition_change(change["change_id"],"approved","operator","operator")
     approved=gov.transition_change(change["change_id"],"approved","reviewer","independent-approver")
     assert approved["approved_by"]=="independent-approver"
     gov.transition_change(change["change_id"],"in_progress","operator")
     gov.transition_change(change["change_id"],"implemented","operator")
-    assert gov.verify_audit_chain()["valid"] is True
+    verification=gov.verify_audit_chain()
+    assert verification["valid"] is True
+    assert verification["complete"] is True
     assert gov.list_events()["events"]
 
 def test_audit_chain_detects_tampering(tmp_path,monkeypatch):

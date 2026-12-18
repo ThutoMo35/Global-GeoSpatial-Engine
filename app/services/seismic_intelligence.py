@@ -328,3 +328,40 @@ def forecast_verification(probabilities: list[float], observations: list[int],
                        "Use time-ordered out-of-sample evaluation and account for class imbalance, spatial dependence and event rarity.",
                        "A Brier skill score is undefined when the climatological reference score is zero."],
     }
+
+
+def validate_seismic_event_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Validate a canonical event before it enters the shared observation ledger."""
+    if not isinstance(record, dict):
+        raise ValueError("Each seismic event must be an object")
+    required = ("id","observed_at","longitude","latitude","depth_km")
+    missing = [key for key in required if record.get(key) is None]
+    if missing:
+        raise ValueError("Seismic event missing required fields: " + ", ".join(missing))
+    try:
+        stamp = datetime.fromisoformat(str(record["observed_at"]).replace("Z","+00:00"))
+        if stamp.tzinfo is None:
+            raise ValueError
+        lon, lat, depth = float(record["longitude"]), float(record["latitude"]), float(record["depth_km"])
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Event time must be timezone-aware ISO-8601 and coordinates/depth numeric") from exc
+    if not (-180 <= lon <= 180 and -90 <= lat <= 90 and depth >= 0):
+        raise ValueError("Event longitude, latitude or depth is outside valid ranges")
+    magnitude = record.get("magnitude")
+    if magnitude is not None:
+        try:
+            magnitude = float(magnitude)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Event magnitude must be numeric") from exc
+        if not -2 <= magnitude <= 10:
+            raise ValueError("Event magnitude is outside the supported validation range")
+        if not record.get("magnitude_type"):
+            raise ValueError("Magnitude scale/type is required when magnitude is supplied")
+    clean = dict(record)
+    clean.update({
+        "id":str(record["id"]),
+        "observed_at":stamp.astimezone(timezone.utc).isoformat(),
+        "longitude":lon,"latitude":lat,"depth_km":depth,
+        "magnitude":magnitude,
+    })
+    return clean

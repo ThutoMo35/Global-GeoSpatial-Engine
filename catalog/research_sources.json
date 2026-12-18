@@ -1,0 +1,339 @@
+{
+  "version": "1.0.0",
+  "purpose": "Registry of scholarly literature, research-output and research-data discovery services. Provider entries are integration candidates, not live-connected services.",
+  "providers": [
+    {
+      "id": "crossref",
+      "name": "Crossref REST API",
+      "kind": "bibliographic_metadata",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://api.crossref.org/",
+      "auth": "No key for polite public access; mailto parameter recommended",
+      "returns": [
+        "DOI",
+        "title",
+        "authors",
+        "journal",
+        "published",
+        "references",
+        "license links when deposited"
+      ],
+      "limits": "Rate and polite-pool policies; metadata completeness varies",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "openalex",
+      "name": "OpenAlex API",
+      "kind": "scholarly_graph",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API and snapshot",
+      "url": "https://docs.openalex.org/",
+      "auth": "API key for current service policy/limits",
+      "returns": [
+        "works",
+        "authors",
+        "institutions",
+        "topics",
+        "citations",
+        "open access locations"
+      ],
+      "limits": "Coverage and citation links are incomplete; citation counts are not quality scores",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "semantic_scholar",
+      "name": "Semantic Scholar Academic Graph API",
+      "kind": "scholarly_graph",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://api.semanticscholar.org/api-docs/",
+      "auth": "API key may be required for higher limits",
+      "returns": [
+        "papers",
+        "authors",
+        "abstracts where available",
+        "citations",
+        "references",
+        "fields of study"
+      ],
+      "limits": "Rate limits, coverage and abstract availability vary",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "pubmed",
+      "name": "PubMed / NCBI E-utilities",
+      "kind": "bibliographic_metadata",
+      "domains": [
+        "biomedical",
+        "public_health",
+        "ecology",
+        "environmental_health"
+      ],
+      "access": "E-utilities API",
+      "url": "https://www.ncbi.nlm.nih.gov/books/NBK25501/",
+      "auth": "API key recommended for higher request rates",
+      "returns": [
+        "citations",
+        "abstracts",
+        "MeSH",
+        "publication types",
+        "links"
+      ],
+      "limits": "Biomedical emphasis; indexed literature is not comprehensive for all environmental sciences",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "europe_pmc",
+      "name": "Europe PMC REST API",
+      "kind": "literature_fulltext",
+      "domains": [
+        "biomedical",
+        "environmental_health",
+        "microbiology"
+      ],
+      "access": "REST API",
+      "url": "https://europepmc.org/RestfulWebService",
+      "auth": "Public API; check endpoint policies",
+      "returns": [
+        "bibliographic records",
+        "abstracts",
+        "open access full text links",
+        "grants",
+        "citations"
+      ],
+      "limits": "Full text only where rights and open-access status allow",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "doaj",
+      "name": "Directory of Open Access Journals",
+      "kind": "journal_discovery",
+      "domains": [
+        "all"
+      ],
+      "access": "API and metadata",
+      "url": "https://doaj.org/api/",
+      "auth": "Public API subject to service terms",
+      "returns": [
+        "journals",
+        "articles",
+        "open-access metadata"
+      ],
+      "limits": "Inclusion is not a guarantee of article validity or quality",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "openaire",
+      "name": "OpenAIRE Graph",
+      "kind": "research_graph",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://graph.openaire.eu/",
+      "auth": "API access; review current docs",
+      "returns": [
+        "publications",
+        "datasets",
+        "software",
+        "projects",
+        "organisations"
+      ],
+      "limits": "Coverage and links depend on repository participation",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "datacite",
+      "name": "DataCite REST API",
+      "kind": "research_data_metadata",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://support.datacite.org/docs/api",
+      "auth": "Public metadata API; credentials for some actions",
+      "returns": [
+        "dataset DOI metadata",
+        "creators",
+        "dates",
+        "subjects",
+        "related identifiers",
+        "licences"
+      ],
+      "limits": "Only registered DataCite records; metadata quality varies",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "zenodo",
+      "name": "Zenodo API",
+      "kind": "research_outputs_repository",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://developers.zenodo.org/",
+      "auth": "Public search; token for deposit/write",
+      "returns": [
+        "papers",
+        "datasets",
+        "software",
+        "supplementary files",
+        "DOIs"
+      ],
+      "limits": "Record-level licences and community review vary",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "osf",
+      "name": "Open Science Framework API",
+      "kind": "research_outputs_repository",
+      "domains": [
+        "all"
+      ],
+      "access": "REST API",
+      "url": "https://developer.osf.io/",
+      "auth": "Public read access for public projects; token for private/write",
+      "returns": [
+        "projects",
+        "registrations",
+        "files",
+        "preprints",
+        "metadata"
+      ],
+      "limits": "Access control applies; do not bypass private project permissions",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "arxiv",
+      "name": "arXiv API",
+      "kind": "preprint_discovery",
+      "domains": [
+        "all",
+        "ecology",
+        "earth_science",
+        "environment"
+      ],
+      "access": "Atom API and export API",
+      "url": "https://info.arxiv.org/help/api/index.html",
+      "auth": "Public access subject to rate limits",
+      "returns": [
+        "preprints",
+        "authors",
+        "abstracts",
+        "categories",
+        "versions"
+      ],
+      "limits": "Preprints are not necessarily peer reviewed",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "biorxiv_medrxiv",
+      "name": "bioRxiv / medRxiv API",
+      "kind": "preprint_discovery",
+      "domains": [
+        "life_sciences",
+        "ecology",
+        "environmental_health"
+      ],
+      "access": "REST API",
+      "url": "https://api.biorxiv.org/",
+      "auth": "Public API subject to usage policies",
+      "returns": [
+        "preprint metadata",
+        "abstracts",
+        "versions",
+        "DOIs"
+      ],
+      "limits": "Preprints are not peer reviewed; medRxiv/bioRxiv scope differs",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "gbif_literature",
+      "name": "GBIF literature and data-paper discovery",
+      "kind": "domain_literature",
+      "domains": [
+        "biodiversity",
+        "ecology",
+        "conservation"
+      ],
+      "access": "GBIF API and literature index",
+      "url": "https://www.gbif.org/developer/summary",
+      "auth": "Public API; data downloads have separate requirements",
+      "returns": [
+        "biodiversity literature",
+        "dataset citations",
+        "occurrence download references"
+      ],
+      "limits": "Not a comprehensive ecology literature index",
+      "status": "catalogue_only"
+    },
+    {
+      "id": "scopus",
+      "name": "Scopus",
+      "kind": "subscription_bibliographic_index",
+      "domains": [
+        "all"
+      ],
+      "access": "Elsevier APIs and institutional platform",
+      "url": "https://dev.elsevier.com/",
+      "auth": "Institutional subscription/API key",
+      "returns": [
+        "abstracts",
+        "citation metadata",
+        "author and affiliation records"
+      ],
+      "limits": "Subscription, API entitlements and contractual restrictions apply",
+      "status": "requires_entitlement"
+    },
+    {
+      "id": "web_of_science",
+      "name": "Web of Science",
+      "kind": "subscription_bibliographic_index",
+      "domains": [
+        "all"
+      ],
+      "access": "Clarivate APIs and institutional platform",
+      "url": "https://developer.clarivate.com/",
+      "auth": "Subscription and API key",
+      "returns": [
+        "bibliographic records",
+        "citation indexes",
+        "researcher/institution metadata"
+      ],
+      "limits": "Entitlement and contract restrictions apply",
+      "status": "requires_entitlement"
+    }
+  ],
+  "research_probe_contract": {
+    "input": "user-supplied DOI, URL, PDF, article text, dataset record or metadata",
+    "allowed_actions": [
+      "resolve DOI through registered DOI provider",
+      "retrieve only provider-permitted metadata or open-access full text",
+      "extract title/abstract/methods/results/references with page/section provenance",
+      "link claims to exact passages and tables",
+      "probe methods and statistics against supplied data when available"
+    ],
+    "prohibited_or_gated": [
+      "No bypassing paywalls, logins, robots restrictions or private workspace access",
+      "No unrestricted URL fetching; use provider allowlists, SSRF protections, bounded redirects, timeouts and byte limits",
+      "No republishing copyrighted full text; retain citations and limited extracts only",
+      "No claim verification from abstract-only evidence",
+      "No treating citation count, journal metrics or model scores as scientific truth"
+    ],
+    "states": [
+      "catalogued",
+      "metadata_retrieved",
+      "full_text_accessible",
+      "content_extracted",
+      "independently_reproduced",
+      "expert_reviewed"
+    ]
+  }
+}

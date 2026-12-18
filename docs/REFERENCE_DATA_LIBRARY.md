@@ -23,7 +23,7 @@ python scripts/validate_reference_datasets.py
 pytest -q tests/test_reference_dataset_catalog.py
 ```
 
-The catalogue currently records 15 data sources, their coverage, formats, intended test roles, access methods and licence status. A catalogue entry is not proof that a dataset has been downloaded, that a live endpoint works, or that GGE has permission to redistribute the data.
+The catalogue currently records 17 data and discovery sources, their coverage, formats, intended test roles, access methods and licence status. A catalogue entry is not proof that a dataset has been downloaded, that a live endpoint works, or that GGE has permission to redistribute the data.
 
 ## Source register and planned use
 
@@ -32,7 +32,7 @@ The catalogue currently records 15 data sources, their coverage, formats, intend
 | University of Botswana RAMP Lab station observations | Real station observations; temporal and multivariate tests | Export bounded Botswana/SADC station/time windows; confirm source-level reuse terms |
 | RAMP Lab CHIRPS/CHIRTS-ERA5/MERRA extracts | Botswana-first climate rasters and time series | Request bounded AOI and period; preserve product-specific metadata, units and citations |
 | CHIRPS v3 | Rainfall, drought, spatial/temporal anomalies | Download bounded Botswana/SADC tiles and periods; distinguish preliminary/final and RNL/SAT |
-| NOAA GHCNh | Independent hourly station observations | Bounded station/year; preserve quality flags and review source-specific terms |
+| NOAA GHCNh | Independent hourly station observations | Bounded station/year; NCEI metadata declares CC0 1.0; preserve quality flags, station/source IDs and citation |
 | NOAA GHCN-Daily | Daily temperature and rainfall | Bounded station/years; WMO Resolution 40 and source restrictions must be reviewed |
 | Copernicus Sentinel-2 | Multispectral real-world imagery and change detection | STAC search; bounded AOI/date/cloud cover; retain processing baseline and product metadata |
 | ESA WorldCover | Land-cover classification and spatial consistency | Select Botswana tiles and 2020/2021 versions; CC BY 4.0 attribution |
@@ -143,7 +143,8 @@ A detector may flag a sample for review. Only independently supported evidence m
 - RAMP Lab gridded data: https://www.ubramplab.org/data/gridded/
 - CHIRPS v3: https://chc.ucsb.edu/data/chirps3
 - CHIRPS v3 data repository: https://data.chc.ucsb.edu/products/CHIRPS/v3.0/
-- NOAA GHCNh: https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly
+- NOAA GHCNh metadata and CC0 licence: https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ncdc%3AC01688
+- NOAA GHCNh product page: https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly
 - NOAA GHCN-Daily: https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily
 - Copernicus Sentinel-2: https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2
 - ESA WorldCover: https://esa-worldcover.org/en/data-access

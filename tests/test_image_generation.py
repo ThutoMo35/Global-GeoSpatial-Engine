@@ -34,7 +34,7 @@ def test_8k_tile_plans_cover_canvas_with_bounded_native_tiles(size, expected_til
     tiles = image_generation.plan_8k_tiles(width, height)
     assert len(tiles) == expected_tiles
     assert all(tile["width"] * tile["height"] <= 8_294_400 for tile in tiles)
-    assert max(tile["width"], tile["height"]) <= 3840
+    assert all(max(tile["width"], tile["height"]) <= 3840 for tile in tiles)
     assert max(tile["x"] + tile["width"] for tile in tiles) == width
     assert max(tile["y"] + tile["height"] for tile in tiles) == height
 
@@ -127,3 +127,16 @@ def test_8k_generation_composes_six_native_tiles(monkeypatch, tmp_path):
     assert result["tile_count"] == 6
     with Image.open(image_generation.image_asset_path(result["asset_id"])) as image:
         assert image.size == (7680, 4320)
+
+
+def test_image_asset_metadata_cannot_select_untrusted_file_extension(monkeypatch, tmp_path):
+    import uuid
+
+    asset_id = str(uuid.uuid4())
+    monkeypatch.setenv("GGE_IMAGE_OUTPUT_DIR", str(tmp_path))
+    (tmp_path / f"{asset_id}.metadata.json").write_text(
+        json.dumps({"asset_id": asset_id, "output_format": "../../README.md"}),
+        encoding="utf-8",
+    )
+    with pytest.raises(FileNotFoundError):
+        image_generation.image_asset_path(asset_id)

@@ -38,6 +38,9 @@ The catalogue currently records 15 data sources, their coverage, formats, intend
 | ESA WorldCover | Land-cover classification and spatial consistency | Select Botswana tiles and 2020/2021 versions; CC BY 4.0 attribution |
 | Copernicus DEM | Elevation, slope, terrain and hydrology | Bounded AOI tiles; review selected product terms |
 | USGS Landsat Collection 2 | Historical imagery and temporal change | Bounded scenes; preserve QA_PIXEL, QA_RADSAT and scene metadata |
+| Digital Earth Africa STAC | African satellite and derived products | STAC search; verify every asset's provider and licence |
+| USGS FEWS NET EWX | NDVI, actual ET, soil moisture and WRSI | Select product and AOI; preserve product-specific terms and lineage |
+| OpenGeoData catalogue index | Data discovery and STAC/provider catalogue interoperability | Discovery only; each linked dataset needs separate licence and availability review |
 | GeoTIFF/test-data | Raster parser and CRS fixtures | Pin Git revision; select only documented-rights fixtures |
 | OSGeo/GDAL test data | Vector/raster format edge cases | Pin GDAL revision; individual test-data rights may differ from GDAL code licence |
 | Natural Earth | Global vector topology and spatial joins | Use public-domain generalized layers; never treat them as legal boundaries |
@@ -146,6 +149,9 @@ A detector may flag a sample for review. Only independently supported evidence m
 - ESA WorldCover: https://esa-worldcover.org/en/data-access
 - Copernicus DEM: https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM
 - USGS Landsat: https://www.usgs.gov/landsat-missions/landsat-data-access
+- Digital Earth Africa STAC: https://explorer.digitalearth.africa/stac/
+- USGS FEWS NET EWX: https://earlywarning.usgs.gov/fews/ewx/index.html
+- OpenGeoData catalogue index: https://github.com/opengeos/geospatial-data-catalogs
 - GeoTIFF fixtures: https://github.com/GeoTIFF/test-data
 - GDAL project: https://github.com/OSGeo/gdal
 - Natural Earth: https://www.naturalearthdata.com/

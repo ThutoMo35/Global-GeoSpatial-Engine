@@ -71,3 +71,24 @@ def test_waveform_endpoint_rejects_unsupported_format_without_optional_parser():
         files={"file": ("notes.txt", b"not a waveform", "text/plain")},
     )
     assert response.status_code == 422
+
+
+def test_usgs_poll_route_ingests_mocked_catalogue(monkeypatch, tmp_path):
+    import app.api.routes.hazards as hazard_routes
+
+    monkeypatch.setenv("GGE_DATA_LEDGER_DB", str(tmp_path / "usgs.sqlite3"))
+    event = {
+        "id":"usgs-api-test", "observed_at":"2026-12-18T10:00:00+00:00",
+        "longitude":25.0,"latitude":-25.0,"depth_km":10.0,
+        "magnitude":4.0,"magnitude_type":"mb","source":"USGS ComCat FDSN Event API",
+    }
+    monkeypatch.setattr(hazard_routes, "fetch_usgs_events", lambda params: {
+        "provider":"USGS ComCat","provider_url":"https://example.invalid/usgs",
+        "retrieved_at":"2026-12-18T10:01:00+00:00","query":params,"events":[event],
+    })
+    response = client.post("/api/v1/hazards/seismic/poll/usgs", json={
+        "starttime":"2026-12-17T00:00:00Z","endtime":"2026-12-18T23:59:59Z",
+        "minmagnitude":3.0,"dataset":"usgs_test",
+    })
+    assert response.status_code == 200
+    assert response.json()["ingestion"]["inserted"] == 1

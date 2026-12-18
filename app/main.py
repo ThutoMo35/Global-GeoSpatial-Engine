@@ -37,6 +37,7 @@ from app.api.routes.environmental_indicators import router as environmental_indi
 from app.api.routes.system_operations import router as system_operations_router
 from app.api.routes.data_workspace import router as data_workspace_router
 from app.api.routes.governance import router as governance_router, bind_application as bind_governance_application
+from app.api.routes.hardware import router as hardware_router
 from app.core.config import settings
 from app.core.stabilizer import runtime_diagnostics
 from app.core.errors import (
@@ -113,6 +114,7 @@ app.include_router(environmental_indicators_router, prefix=settings.api_prefix)
 app.include_router(system_operations_router, prefix=settings.api_prefix)
 app.include_router(data_workspace_router, prefix=settings.api_prefix)
 app.include_router(governance_router, prefix=settings.api_prefix)
+app.include_router(hardware_router, prefix=settings.api_prefix)
 
 
 @app.get("/health/live", tags=["platform"])

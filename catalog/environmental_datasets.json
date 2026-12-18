@@ -167,7 +167,7 @@
         "NetCDF"
       ],
       "resolution": "0.05 degree ~5 km",
-      "coverage": "50S-50N land",
+      "coverage": "60S-60N, all longitudes; land",
       "temporal": "1981-present",
       "access": "public download/RAMP",
       "url": "https://www.chc.ucsb.edu/data/chirps3",
@@ -758,15 +758,13 @@
     "default_exchange_crs": "EPSG:4326",
     "botswana_utm_zones": [
       "EPSG:32734",
-      "EPSG:32735",
-      "EPSG:32736"
+      "EPSG:32735"
     ],
     "default_kanye_reference_crs": "EPSG:32735",
-    "crs_warning": "Botswana spans UTM zones 34S, 35S and 36S. Never force all national data into zone 35S. Use per-AOI UTM for local metric work; use an appropriate equal-area CRS for country-wide area statistics and geodesic methods for global work.",
+    "crs_warning": "Botswana lies within WGS 84 / UTM zones 34S and 35S (18°E-30°E). Never force all national data into zone 35S. Use per-AOI UTM for local metric work; use an appropriate equal-area CRS for country-wide area statistics and geodesic methods for global work.",
     "legacy_crs": [
       "Arc 1950 / UTM 34S EPSG:20934",
       "Arc 1950 / UTM 35S EPSG:20935",
-      "Arc 1950 / UTM 36S EPSG:20936",
       "BNGRS02 LO27 ESRI:112231"
     ],
     "minimum_manifest": [

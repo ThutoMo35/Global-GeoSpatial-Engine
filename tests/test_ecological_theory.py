@@ -16,7 +16,7 @@ def test_exponential_growth_derivative():
 
 def test_lotka_volterra_derivatives():
     result=apply_ecological_model("LOTKA_VOLTERRA",{"prey":10,"predator":2,"prey_growth_rate":1,"predation_rate":0.1,"predator_conversion_efficiency":0.5,"predator_mortality_rate":0.2})
-    assert result["prey_rate"] == pytest.approx(-10)
+    assert result["prey_rate"] == pytest.approx(8)
     assert result["predator_rate"] == pytest.approx(0.6)
 
 def test_logistic_rejects_invalid_capacity():

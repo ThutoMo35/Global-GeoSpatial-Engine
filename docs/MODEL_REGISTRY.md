@@ -41,3 +41,14 @@ Generated imagery is synthetic, never an observed acquisition. Forecasts and cla
 - GeoCore-9B [code and technical details](https://github.com/KAIST-VICLab/GeoCore-9B), [weights and model card](https://huggingface.co/JeonghyeokDo/GeoCore-9B), [Git-10M dataset](https://huggingface.co/datasets/lcybuaa/Git-10M).
 
 The machine-readable catalogue is catalog/models.json. Tests validate its structure and licensing separation; they do not validate model accuracy, legal clearance or operational suitability.
+
+
+### MyceliaNet (source-only research prototype; not approved for deployment)
+
+MyceliaNet was supplied as a compact PyTorch concept on 18 December 2026. No upstream repository, immutable source revision, code licence, pretrained checkpoint, training dataset or dataset licence accompanied it. The prototype is therefore recorded in `catalog/models.json` as `research_prototype_source_only`, with no weights URI and no commercial clearance.
+
+The reference configuration actually defines **1,936 trainable parameters**, not fewer than 1,500: 1,056 values in ternary-quantised layers and 880 parameters that remain FP32. The code retains FP32 master parameters and calls floating-point `F.linear`; no 1.58-bit packing or low-bit inference kernel is present. The adaptive recurrent update can use an explicit-Euler factor as high as 5, which can be unstable for the stated first-order leak equation. The FFT score is a domain-specific signal diagnostic, not a proof of synthetic/real authenticity. Mid-term memory is currently written unconditionally, and Python sorted-list LTM insertion/search are O(N), not B-tree operations.
+
+GGE has registered the candidate for research only. It is not connected to the scalar AI Orchestra `ModelSignal` contract, because its output is multi-class probabilities, uncertainty, abstention and recurrent state. Do not use it to approve data provenance, persist observations, control navigation or replace deterministic evidence checks.
+
+See [MyceliaNet research review and staged integration plan](MYCELIANET_RESEARCH_REVIEW.md) for the component-by-component audit, research references, corrected footprint, training/evaluation gates and blockers.

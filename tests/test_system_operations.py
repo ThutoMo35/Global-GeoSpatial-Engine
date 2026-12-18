@@ -11,6 +11,8 @@ def test_diagnostics_returns_operational_status_and_scope():
     assert "runtime" in result
     assert "storage" in result
     assert "optional_modules" in result
+    assert "hardware" in result
+    assert result["hardware"]["profile"] in {"compact", "balanced", "performance"}
     assert "external provider" in result["scope"]
 
 

@@ -82,7 +82,7 @@ body.dark .link{color:#fff}
 </header>
 <aside class="app-sidebar" aria-label="Workspace navigation">
   <div class="nav-caption">Workspace</div>
-  <a href="#healthCard"><span class="nav-dot"></span>Overview & system health</a>
+  <a href="#healthCard" class="active"><span class="nav-dot"></span>Overview & system health</a>
   <a href="#navigationCard"><span class="nav-dot"></span>Navigation & map exchange</a>
   <a href="#workflowCard"><span class="nav-dot"></span>Projects & workflows</a>
   <a href="#devicesCard"><span class="nav-dot"></span>Devices & connections</a>
@@ -197,7 +197,7 @@ const $=id=>document.getElementById(id);
 async function api(path,options){const response=await fetch(path,options);const body=await response.json().catch(()=>({detail:'Non-JSON response'}));if(!response.ok)throw new Error(body.detail||body.message||('HTTP '+response.status));return body;}
 function show(id,data){$(id).textContent=JSON.stringify(data,null,2);}
 async function action(buttonId,resultId,fn){const b=$(buttonId);b.disabled=true;$(resultId).textContent='Working…';try{show(resultId,await fn());}catch(e){$(resultId).textContent='Request failed: '+e.message;}finally{b.disabled=false;}}
-async function refresh(){try{const d=await api('/health');$('health').textContent=d.status==='ok'?'Online':'Needs attention';$('version').textContent=d.service||'GGE backend';}catch(e){$('health').textContent='Unavailable';$('version').textContent=e.message;}}
+async function refresh(){try{const d=await api('/health');const online=d.status==='ok';$('health').textContent=online?'Online':'Needs attention';$('version').textContent=d.service||'GGE backend';$('overallStatus').textContent=online?'● System online':'● System needs attention';$('overallStatus').classList.toggle('offline',!online);}catch(e){$('health').textContent='Unavailable';$('version').textContent=e.message;$('overallStatus').textContent='● System unavailable';$('overallStatus').classList.add('offline');}}
 $('refresh').onclick=refresh;
 $('info').onclick=()=>action('info','systemResult',()=>api('/api/v1/info'));
 $('java').onclick=()=>action('java','systemResult',()=>api('/api/v1/sdk/java'));

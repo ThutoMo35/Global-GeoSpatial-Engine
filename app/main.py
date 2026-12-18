@@ -32,6 +32,7 @@ from app.api.routes.scientific_core import router as scientific_core_router
 from app.api.routes.navigation import router as navigation_router
 from app.api.routes.images import router as images_router
 from app.api.routes.environmental_indicators import router as environmental_indicators_router
+from app.api.routes.system_operations import router as system_operations_router
 from app.core.config import settings
 from app.core.stabilizer import runtime_diagnostics
 from app.core.errors import (
@@ -85,6 +86,12 @@ app.include_router(scientific_core_router, prefix=settings.api_prefix)
 app.include_router(navigation_router, prefix=settings.api_prefix)
 app.include_router(images_router, prefix=settings.api_prefix)
 app.include_router(environmental_indicators_router, prefix=settings.api_prefix)
+app.include_router(system_operations_router, prefix=settings.api_prefix)
+
+
+@app.get("/health/live", tags=["platform"])
+def liveness():
+    return {"status": "alive", "service": settings.service_name}
 
 
 @app.get("/health", tags=["platform"])
@@ -98,8 +105,8 @@ def readiness():
     diagnostics = runtime_diagnostics()
     if not diagnostics["ready"]:
         from fastapi import HTTPException
-        raise HTTPException(status_code=503, detail=diagnostics)
-    return diagnostics
+        raise HTTPException(status_code=503, detail="Required local application resources are unavailable.")
+    return {"status": "ready", "service": settings.service_name}
 
 
 _FRONTEND = Path(__file__).resolve().parents[1] / "frontend"

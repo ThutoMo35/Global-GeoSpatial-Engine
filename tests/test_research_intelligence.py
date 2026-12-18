@@ -1,5 +1,5 @@
 import pytest
-from app.services.research_intelligence import discover, scrutinise_research, critique_research
+from app.services.research_intelligence import discover, scrutinise_research, critique_research, probe_research
 
 def test_discovery_finds_raster_catalogue():
     result=discover(query="CHIRPS",source_type="raster")
@@ -22,3 +22,26 @@ def test_scrutiny_does_not_claim_doi_resolved():
 def test_critique_adds_causal_questions():
     result=critique_research({"claims":["X causes Y"],"methods":["correlational survey"]})
     assert any("causality" in x.lower() for x in result["critical_questions"])
+
+
+def test_discovery_includes_scholarly_providers():
+    result=discover(query="Scopus",source_type="research_provider")
+    assert any(x["id"]=="scopus" for x in result["results"])
+
+def test_probe_checks_sections_and_claim_traceability():
+    result=probe_research({
+      "title":"Example study",
+      "abstract":"An abstract.",
+      "methods":["sampling and validation"],
+      "sources":[{"id":"S1","doi":"10.1234/example","title":"Paper"}],
+      "claims":["A testable claim"],
+      "sections":{"results":"Result text","discussion":"Discussion text"},
+      "claim_evidence":[{"claim_id":"C1","source_id":"S1","passage":"A quoted supporting passage"}]
+    })
+    assert result["content_probe"]["full_text_supplied"] is False
+    assert result["claim_traceability"]["claims_with_candidate_passage"] == 1
+    assert result["claim_traceability"]["links"][0]["status"] == "traceable_candidate"
+
+def test_probe_rejects_invalid_sections():
+    with pytest.raises(ValueError):
+        probe_research({"sections":"not an object"})

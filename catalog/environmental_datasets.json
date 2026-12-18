@@ -1,39 +1,795 @@
 {
- "version":"1.0.0",
- "reviewed":"2026-12-18",
- "status_legend":{"discovery_only":"source identified; no asset ingested","catalogue_verified":"catalogue or endpoint checked; no asset ingested","asset_downloaded":"bytes acquired and checksummed","ingested":"stored with metadata and indexed","validated":"content, CRS, units, QA and independent checks passed"},
- "datasets":[
-  {"id":"copernicus_sentinel2_l2a","provider":"Copernicus Data Space","theme":["optical","vegetation","land_cover","water"],"format":["COG","SAFE","JP2"],"resolution":"10/20/60 m","coverage":"global","temporal":"2015-present","access":"STAC/OData/Sentinel Hub","url":"https://stac.dataspace.copernicus.eu/v1/collections","status":"catalogue_verified","checks":"cloud/shadow mask, processing baseline, reflectance scale, SCL/QA, acquisition date"},
-  {"id":"copernicus_sentinel1_grd","provider":"Copernicus","theme":["SAR","flood","soil_moisture","surface_change"],"format":["SAFE","COG"],"resolution":"product/mode dependent; down to 5 m","coverage":"global","temporal":"2014-present","access":"STAC/OData","url":"https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-1","status":"discovery_only","checks":"orbit, polarisation, incidence angle, terrain correction, speckle and layover"},
-  {"id":"landsat_collection2_l2","provider":"USGS","theme":["surface_reflectance","surface_temperature","spectral_indices"],"format":["COG","GeoTIFF"],"resolution":"30 m","coverage":"global","temporal":"1982-present by mission","access":"STAC/EarthExplorer/AWS","url":"https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-reflectance","status":"discovery_only","checks":"QA_PIXEL, QA_RADSAT, scale/offset, cloud/shadow, thermal emissivity"},
-  {"id":"esa_worldcover","provider":"ESA","theme":["land_cover","ecosystems"],"format":["GeoTIFF","WMS","WMTS"],"resolution":"10 m","coverage":"global","temporal":"2020,2021; annual composites","access":"download/WMS/WMTS","url":"https://esa-worldcover.org/en/data-access","status":"discovery_only","checks":"class legend, algorithm-version difference; do not infer change directly across v100/v200"},
-  {"id":"copernicus_dem_glo30","provider":"Copernicus/ESA","theme":["elevation","terrain","hydrology"],"format":["GeoTIFF","DTED"],"resolution":"30 m","coverage":"global","temporal":"TanDEM-X 2011-2015 base","access":"Copernicus Data Space","url":"https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM","status":"discovery_only","checks":"DSM not bare-earth DTM; vertical datum EGM2008; edit/fill masks"},
-  {"id":"chirps_v3","provider":"UCSB Climate Hazards Center","theme":["rainfall","drought","agriculture"],"format":["GeoTIFF","NetCDF"],"resolution":"0.05 degree ~5 km","coverage":"50S-50N land","temporal":"1981-present","access":"public download/RAMP","url":"https://www.chc.ucsb.edu/data/chirps3","status":"discovery_only","checks":"preliminary/final flag, mm/pentad or monthly totals, gauge bias"},
-  {"id":"chirts_era5","provider":"UCSB Climate Hazards Center/RAMP Lab","theme":["temperature","heat","climate"],"format":["GeoTIFF","NetCDF"],"resolution":"0.05 degree ~5 km","coverage":"Africa","temporal":"1981-latest","access":"RAMP download","url":"https://www.ubramplab.org/data/gridded/","status":"discovery_only","checks":"max/min temperature, daily/dekadal/monthly aggregation, units"},
-  {"id":"noaa_merra_reference_et","provider":"NOAA/RAMP Lab","theme":["evapotranspiration","drought","water_balance"],"format":["GeoTIFF","NetCDF"],"resolution":"0.1 degree ~11 km","coverage":"Africa","temporal":"1981-latest product coverage","access":"RAMP download","url":"https://www.ubramplab.org/data/gridded/","status":"discovery_only","checks":"dekadal totals and aggregation; distinguish reference ET from actual ET"},
-  {"id":"era5_land","provider":"ECMWF/Copernicus C3S","theme":["climate","soil_moisture","hydrology","heat"],"format":["GRIB","NetCDF","ARCO"],"resolution":"~9 km native; 0.1 degree grid","coverage":"global","temporal":"1950-present hourly","access":"Climate Data Store/API","url":"https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land","status":"discovery_only","checks":"model/reanalysis uncertainty, variable accumulations, UTC, soil layer depth"},
-  {"id":"modis_mod13q1_v061","provider":"NASA LP DAAC","theme":["NDVI","EVI","vegetation_phenology"],"format":["HDF","Cloud API"],"resolution":"250 m","coverage":"global","temporal":"2000-present, 16-day","access":"Earthdata/Earth Engine","url":"https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1","status":"discovery_only","checks":"scale factor, QA bits, sinusoidal grid"},
-  {"id":"soilgrids_2","provider":"ISRIC","theme":["soil","carbon","fertility","salinity"],"format":["GeoTIFF","WMS"],"resolution":"250 m","coverage":"global","temporal":"static model release","access":"download/WMS","url":"https://isric.org/explore/soilgrids/","status":"discovery_only","checks":"6 depth intervals, uncertainty layers, units/scales, CC BY 4.0"},
-  {"id":"eocis_soil_moisture_africa","provider":"CEDA/EOCIS","theme":["soil_moisture","drought","water_balance"],"format":["NetCDF"],"resolution":"0.25 degree","coverage":"Africa","temporal":"1983-present, daily","access":"CEDA catalogue/download","url":"https://catalogue.ceda.ac.uk/uuid/083f0a37e058495eaef542263198019f/","status":"discovery_only","checks":"modelled product, latency, units and SMAP tuning"},
-  {"id":"fao_wapor","provider":"FAO","theme":["actual_ET","reference_ET","biomass","water_productivity","cropland"],"format":["GeoTIFF","API"],"resolution":"250m L1, 100m L2, 30m selected L3","coverage":"Africa/Near East","temporal":"2009-present; daily/dekadal","access":"FAO WaPOR API","url":"https://www.fao.org/in-action/remote-sensing-for-water-productivity/wapor-data/en","status":"discovery_only","checks":"level, product version, ET units, dekad and aggregation"},
-  {"id":"hydrosheds_hydrobasins_hydrorivers","provider":"WWF/HydroSHEDS","theme":["catchments","rivers","flow","hydrology"],"format":["GeoTIFF","Shapefile","GeoPackage"],"resolution":"15 arc-second and vector products","coverage":"global","temporal":"static/versioned","access":"download","url":"https://www.hydrosheds.org/","status":"discovery_only","checks":"hydro-conditioning, basin level, river topology, scale"},
-  {"id":"jrc_global_surface_water","provider":"EC JRC","theme":["surface_water","wetlands","water_change"],"format":["GeoTIFF","Earth Engine"],"resolution":"30 m","coverage":"global","temporal":"1984-2024 transitions; v1.4 through 2021","access":"download/Earth Engine","url":"https://global-surface-water.appspot.com/download","status":"discovery_only","checks":"product version, valid observation count, transition epoch"},
-  {"id":"gbif_occurrences","provider":"GBIF","theme":["biodiversity","species_occurrence"],"format":["Darwin Core Archive","CSV","API"],"resolution":"point/record-based","coverage":"global","temporal":"record dates vary","access":"API/bulk download DOI","url":"https://www.gbif.org/occurrence/download","status":"discovery_only","checks":"record-level licence, coordinate uncertainty, taxonomy, basisOfRecord"},
-  {"id":"protected_planet_wdpa_oecm","provider":"UNEP-WCMC","theme":["protected_areas","OECM","conservation"],"format":["vector","API"],"resolution":"polygon","coverage":"global","temporal":"versioned snapshots","access":"authorised API/download","url":"https://www.protectedplanet.net/","status":"discovery_only","checks":"commercial/API terms, sensitivity, designation status"},
-  {"id":"global_forest_watch","provider":"WRI/GFW","theme":["tree_cover","forest_loss","carbon","fire"],"format":["raster","API","vector"],"resolution":"product dependent","coverage":"global","temporal":"product dependent","access":"GFW data API/download","url":"https://www.globalforestwatch.org/","status":"discovery_only","checks":"tree-cover threshold, baseline year, alert vs confirmed loss"},
-  {"id":"nasa_firms","provider":"NASA","theme":["active_fire","fire_radiative_power"],"format":["API","CSV","shapefile"],"resolution":"sensor dependent","coverage":"global","temporal":"near-real-time/archive","access":"FIRMS API","url":"https://firms.modaps.eosdis.nasa.gov/","status":"discovery_only","checks":"confidence, sensor, pixel footprint, detection time"},
-  {"id":"worldpop","provider":"WorldPop","theme":["population","exposure","settlement"],"format":["GeoTIFF","API"],"resolution":"~100 m product dependent","coverage":"global","temporal":"annual/modelled estimates","access":"download/API","url":"https://www.worldpop.org/","status":"discovery_only","checks":"modelled population, year, age/sex, uncertainty and licence"},
-  {"id":"ghsl","provider":"European Commission JRC","theme":["built_up","population","settlement"],"format":["GeoTIFF","vector"],"resolution":"10m/100m/product dependent","coverage":"global","temporal":"multi-epoch","access":"download/WEkEO","url":"https://human-settlement.emergency.copernicus.eu/","status":"discovery_only","checks":"epoch, built-up definition, population model"},
-  {"id":"openstreetmap_botswana","provider":"OpenStreetMap contributors/Geofabrik","theme":["roads","buildings","waterways","landuse","facilities"],"format":["PBF","GeoPackage","Shapefile"],"resolution":"vector","coverage":"Botswana","temporal":"daily extracts","access":"Geofabrik","url":"https://download.geofabrik.de/africa/botswana/","status":"discovery_only","checks":"ODbL attribution/share-alike, extract timestamp, completeness; not cadastre"},
-  {"id":"natural_earth","provider":"Natural Earth","theme":["admin_boundaries","coastlines","rivers","places","base_map"],"format":["Shapefile","GeoPackage"],"resolution":"1:10m, 1:50m, 1:110m","coverage":"global","temporal":"versioned","access":"download","url":"https://www.naturalearthdata.com/","status":"discovery_only","checks":"generalised cartography only; not legal boundaries"},
-  {"id":"openbuildingmap","provider":"GFZ and contributors","theme":["building_footprints","height","occupancy"],"format":["tiled vector"],"resolution":"building-level","coverage":"global","temporal":"OSM 2024 plus source versions","access":"GFZ Data Services","url":"https://www.openbuildingmap.org/","status":"discovery_only","checks":"ODbL and source-specific terms; deduplication and source provenance"},
-  {"id":"gebco_grid","provider":"GEBCO","theme":["bathymetry","marine_terrain"],"format":["NetCDF","GeoTIFF"],"resolution":"15 arc-second","coverage":"global ocean","temporal":"annual grid","access":"download","url":"https://www.gebco.net/","status":"discovery_only","checks":"source Type Identifier and non-navigation caveat"},
-  {"id":"openaq","provider":"OpenAQ","theme":["air_quality","pollution"],"format":["API","JSON"],"resolution":"station point","coverage":"global; uneven","temporal":"station dependent","access":"API key","url":"https://docs.openaq.org/","status":"discovery_only","checks":"sensor calibration, averaging period, units, station representativeness"},
-  {"id":"who_ambient_air_quality","provider":"WHO","theme":["air_quality","health_exposure"],"format":["CSV","database"],"resolution":"station/city/country","coverage":"global","temporal":"periodic releases","access":"download","url":"https://www.who.int/data/gho/data/themes/air-pollution","status":"discovery_only","checks":"monitoring vs modelled estimates, averaging time, WHO guideline edition"},
-  {"id":"cams_global_atmosphere","provider":"Copernicus Atmosphere Monitoring Service","theme":["air_quality","aerosols","greenhouse_gases"],"format":["NetCDF","GRIB","API"],"resolution":"product dependent","coverage":"global","temporal":"forecast/reanalysis","access":"ADS API","url":"https://atmosphere.copernicus.eu/","status":"discovery_only","checks":"model version, assimilation, species and units"},
-  {"id":"digital_earth_africa","provider":"Digital Earth Africa","theme":["satellite","land","water","coast","agriculture"],"format":["STAC","COG","Open Data Cube"],"resolution":"product dependent","coverage":"Africa","temporal":"product dependent","access":"STAC/DEA platform","url":"https://www.digitalearthafrica.org/","status":"discovery_only","checks":"product lineage, continental coverage and processing"},
-  {"id":"ramp_lab_gridded_africa","provider":"University of Botswana RAMP Lab","theme":["rainfall","temperature","reference_ET"],"format":["GeoTIFF","NetCDF"],"resolution":"~5 km CHIRPS/CHIRTS; ~11 km MERRA Ref ET","coverage":"Africa","temporal":"1981-latest product","access":"interactive area/period downloader","url":"https://www.ubramplab.org/data/gridded/","status":"catalogue_verified","checks":"source-specific period, unit, time aggregation and nodata"},
-  {"id":"botswana_official_geospatial_sources","provider":"Botswana government and statutory agencies","theme":["geology","soils","water","boreholes","administrative_boundaries","cadastral","protected_areas","vegetation","topographic_maps"],"format":["WMS/WFS","GeoPackage","Shapefile","GeoTIFF","PDF map"],"resolution":"varies","coverage":"Botswana","temporal":"agency/version dependent","access":"request/portal dependent; source-by-source rights review","url":"https://www.gov.bw/","status":"discovery_only","checks":"identify agency custodian, authoritative scale, datum, survey epoch, licence and release permission"}
- ],
- "ingestion_policy":{"never_commit_large_rasters_to_git":true,"store_originals_in_object_storage_or_local_data_lake":true,"catalogue_and_checksums_in_git":true,"retain_native_crs_and_create_analysis_derivatives":true,"default_exchange_crs":"EPSG:4326","botswana_utm_zones":["EPSG:32734","EPSG:32735","EPSG:32736"],"default_kanye_reference_crs":"EPSG:32735","crs_warning":"Botswana spans UTM zones 34S, 35S and 36S. Never force all national data into zone 35S. Use per-AOI UTM for local metric work; use an appropriate equal-area CRS for country-wide area statistics and geodesic methods for global work.","legacy_crs":["Arc 1950 / UTM 34S EPSG:20934","Arc 1950 / UTM 35S EPSG:20935","Arc 1950 / UTM 36S EPSG:20936","BNGRS02 LO27 ESRI:112231"],"minimum_manifest":["provider","product_id","version","asset_uri","retrieved_at","sha256","licence","attribution","native_crs","transform","bounds","resolution","band_names","units","scale_offset","nodata","temporal_extent","qa_method","parent_asset_ids","ingestion_status"]}
+  "version": "1.0.0",
+  "reviewed": "2026-12-18",
+  "status_legend": {
+    "discovery_only": "source identified; no asset ingested",
+    "catalogue_verified": "catalogue or endpoint checked; no asset ingested",
+    "asset_downloaded": "bytes acquired and checksummed",
+    "ingested": "stored with metadata and indexed",
+    "validated": "content, CRS, units, QA and independent checks passed"
+  },
+  "datasets": [
+    {
+      "id": "botswana_bgi_borehive",
+      "provider": "Botswana Geoscience Institute / contributing agencies",
+      "theme": [
+        "boreholes",
+        "groundwater",
+        "water_levels",
+        "drilling_logs"
+      ],
+      "format": [
+        "web GIS",
+        "records/reports"
+      ],
+      "resolution": "point and borehole records",
+      "coverage": "Botswana",
+      "temporal": "record dependent",
+      "access": "public web portal; data quality caveats",
+      "url": "https://bh.bgi.org.bw/",
+      "status": "catalogue_verified",
+      "checks": "BGI warns records come from independent sources and may be inaccurate; verify borehole ID, owner, date, depth, logs, water levels and coordinates with custodian"
+    },
+    {
+      "id": "botswana_bgi_geoscience_portal",
+      "provider": "Botswana Geoscience Institute",
+      "theme": [
+        "geology",
+        "geophysics",
+        "geochemistry",
+        "boreholes",
+        "seismicity",
+        "mineral_resources"
+      ],
+      "format": [
+        "GIS downloads",
+        "GeoTIFF",
+        "zipped data packages",
+        "web map"
+      ],
+      "resolution": "scale and layer dependent; geological map scales include 1:125000 to 1:1000000",
+      "coverage": "Botswana",
+      "temporal": "source/report dependent",
+      "access": "interactive GIS search; terms acceptance and product-specific access",
+      "url": "https://geos.bgi.org.bw/GDP/Search",
+      "status": "catalogue_verified",
+      "checks": "capture portal terms, source date, scale, survey method, coordinate reference system and positional accuracy; geology/geophysics not automatically field verified"
+    },
+    {
+      "id": "botswana_official_geospatial_sources",
+      "provider": "Botswana government and statutory agencies",
+      "theme": [
+        "geology",
+        "soils",
+        "water",
+        "boreholes",
+        "administrative_boundaries",
+        "cadastral",
+        "protected_areas",
+        "vegetation",
+        "topographic_maps"
+      ],
+      "format": [
+        "WMS/WFS",
+        "GeoPackage",
+        "Shapefile",
+        "GeoTIFF",
+        "PDF map"
+      ],
+      "resolution": "varies",
+      "coverage": "Botswana",
+      "temporal": "agency/version dependent",
+      "access": "request/portal dependent; source-by-source rights review",
+      "url": "https://www.gov.bw/",
+      "status": "discovery_only",
+      "checks": "identify agency custodian, authoritative scale, datum, survey epoch, licence and release permission"
+    },
+    {
+      "id": "botswana_surveys_mapping",
+      "provider": "Government of Botswana Department of Surveys and Mapping",
+      "theme": [
+        "topographic_maps",
+        "orthophotos",
+        "aerial_photography",
+        "administrative_maps",
+        "DEM",
+        "geospatial_base_layers"
+      ],
+      "format": [
+        "digital map extracts",
+        "orthophoto",
+        "GIS layers",
+        "hard-copy maps"
+      ],
+      "resolution": "map scale and product dependent",
+      "coverage": "Botswana",
+      "temporal": "survey epoch and product dependent",
+      "access": "request to Department of Surveys and Mapping; digital formats offered",
+      "url": "https://www.gov.bw/land-management/maps-and-geospatial-data",
+      "status": "catalogue_verified",
+      "checks": "obtain custodian metadata, survey epoch, scale, datum, vertical datum, licence, fees and redistribution permission"
+    },
+    {
+      "id": "botswana_water_utilities_gis_feature_service",
+      "provider": "Water Utilities Corporation Botswana",
+      "theme": [
+        "water_supply",
+        "boreholes",
+        "wellfields",
+        "pump_stations",
+        "valves",
+        "bulk_meters",
+        "water_infrastructure"
+      ],
+      "format": [
+        "ArcGIS REST FeatureServer",
+        "JSON"
+      ],
+      "resolution": "feature-level GIS",
+      "coverage": "selected WUC scheme/management areas",
+      "temporal": "service/version dependent",
+      "access": "public ArcGIS REST service; verify access and usage terms",
+      "url": "https://gabbkags.wuc.bw/server/rest/services/basemap/FeatureServer",
+      "status": "catalogue_verified",
+      "checks": "service exposes infrastructure layers; verify current service availability, layer fields, spatial reference, record limits, sensitive infrastructure policy and permission before harvesting"
+    },
+    {
+      "id": "cams_global_atmosphere",
+      "provider": "Copernicus Atmosphere Monitoring Service",
+      "theme": [
+        "air_quality",
+        "aerosols",
+        "greenhouse_gases"
+      ],
+      "format": [
+        "NetCDF",
+        "GRIB",
+        "API"
+      ],
+      "resolution": "product dependent",
+      "coverage": "global",
+      "temporal": "forecast/reanalysis",
+      "access": "ADS API",
+      "url": "https://atmosphere.copernicus.eu/",
+      "status": "discovery_only",
+      "checks": "model version, assimilation, species and units"
+    },
+    {
+      "id": "chirps_v3",
+      "provider": "UCSB Climate Hazards Center",
+      "theme": [
+        "rainfall",
+        "drought",
+        "agriculture"
+      ],
+      "format": [
+        "GeoTIFF",
+        "NetCDF"
+      ],
+      "resolution": "0.05 degree ~5 km",
+      "coverage": "50S-50N land",
+      "temporal": "1981-present",
+      "access": "public download/RAMP",
+      "url": "https://www.chc.ucsb.edu/data/chirps3",
+      "status": "discovery_only",
+      "checks": "preliminary/final flag, mm/pentad or monthly totals, gauge bias"
+    },
+    {
+      "id": "chirts_era5",
+      "provider": "UCSB Climate Hazards Center/RAMP Lab",
+      "theme": [
+        "temperature",
+        "heat",
+        "climate"
+      ],
+      "format": [
+        "GeoTIFF",
+        "NetCDF"
+      ],
+      "resolution": "0.05 degree ~5 km",
+      "coverage": "Africa",
+      "temporal": "1981-latest",
+      "access": "RAMP download",
+      "url": "https://www.ubramplab.org/data/gridded/",
+      "status": "discovery_only",
+      "checks": "max/min temperature, daily/dekadal/monthly aggregation, units"
+    },
+    {
+      "id": "copernicus_dem_glo30",
+      "provider": "Copernicus/ESA",
+      "theme": [
+        "elevation",
+        "terrain",
+        "hydrology"
+      ],
+      "format": [
+        "GeoTIFF",
+        "DTED"
+      ],
+      "resolution": "30 m",
+      "coverage": "global",
+      "temporal": "TanDEM-X 2011-2015 base",
+      "access": "Copernicus Data Space",
+      "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+      "status": "discovery_only",
+      "checks": "DSM not bare-earth DTM; vertical datum EGM2008; edit/fill masks"
+    },
+    {
+      "id": "copernicus_sentinel1_grd",
+      "provider": "Copernicus",
+      "theme": [
+        "SAR",
+        "flood",
+        "soil_moisture",
+        "surface_change"
+      ],
+      "format": [
+        "SAFE",
+        "COG"
+      ],
+      "resolution": "product/mode dependent; down to 5 m",
+      "coverage": "global",
+      "temporal": "2014-present",
+      "access": "STAC/OData",
+      "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-1",
+      "status": "discovery_only",
+      "checks": "orbit, polarisation, incidence angle, terrain correction, speckle and layover"
+    },
+    {
+      "id": "copernicus_sentinel2_l2a",
+      "provider": "Copernicus Data Space",
+      "theme": [
+        "optical",
+        "vegetation",
+        "land_cover",
+        "water"
+      ],
+      "format": [
+        "COG",
+        "SAFE",
+        "JP2"
+      ],
+      "resolution": "10/20/60 m",
+      "coverage": "global",
+      "temporal": "2015-present",
+      "access": "STAC/OData/Sentinel Hub",
+      "url": "https://stac.dataspace.copernicus.eu/v1/collections",
+      "status": "catalogue_verified",
+      "checks": "cloud/shadow mask, processing baseline, reflectance scale, SCL/QA, acquisition date"
+    },
+    {
+      "id": "digital_earth_africa",
+      "provider": "Digital Earth Africa",
+      "theme": [
+        "satellite",
+        "land",
+        "water",
+        "coast",
+        "agriculture"
+      ],
+      "format": [
+        "STAC",
+        "COG",
+        "Open Data Cube"
+      ],
+      "resolution": "product dependent",
+      "coverage": "Africa",
+      "temporal": "product dependent",
+      "access": "STAC/DEA platform",
+      "url": "https://www.digitalearthafrica.org/",
+      "status": "discovery_only",
+      "checks": "product lineage, continental coverage and processing"
+    },
+    {
+      "id": "eocis_soil_moisture_africa",
+      "provider": "CEDA/EOCIS",
+      "theme": [
+        "soil_moisture",
+        "drought",
+        "water_balance"
+      ],
+      "format": [
+        "NetCDF"
+      ],
+      "resolution": "0.25 degree",
+      "coverage": "Africa",
+      "temporal": "1983-present, daily",
+      "access": "CEDA catalogue/download",
+      "url": "https://catalogue.ceda.ac.uk/uuid/083f0a37e058495eaef542263198019f/",
+      "status": "discovery_only",
+      "checks": "modelled product, latency, units and SMAP tuning"
+    },
+    {
+      "id": "era5_land",
+      "provider": "ECMWF/Copernicus C3S",
+      "theme": [
+        "climate",
+        "soil_moisture",
+        "hydrology",
+        "heat"
+      ],
+      "format": [
+        "GRIB",
+        "NetCDF",
+        "ARCO"
+      ],
+      "resolution": "~9 km native; 0.1 degree grid",
+      "coverage": "global",
+      "temporal": "1950-present hourly",
+      "access": "Climate Data Store/API",
+      "url": "https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land",
+      "status": "discovery_only",
+      "checks": "model/reanalysis uncertainty, variable accumulations, UTC, soil layer depth"
+    },
+    {
+      "id": "esa_worldcover",
+      "provider": "ESA",
+      "theme": [
+        "land_cover",
+        "ecosystems"
+      ],
+      "format": [
+        "GeoTIFF",
+        "WMS",
+        "WMTS"
+      ],
+      "resolution": "10 m",
+      "coverage": "global",
+      "temporal": "2020,2021; annual composites",
+      "access": "download/WMS/WMTS",
+      "url": "https://esa-worldcover.org/en/data-access",
+      "status": "discovery_only",
+      "checks": "class legend, algorithm-version difference; do not infer change directly across v100/v200"
+    },
+    {
+      "id": "fao_wapor",
+      "provider": "FAO",
+      "theme": [
+        "actual_ET",
+        "reference_ET",
+        "biomass",
+        "water_productivity",
+        "cropland"
+      ],
+      "format": [
+        "GeoTIFF",
+        "API"
+      ],
+      "resolution": "250m L1, 100m L2, 30m selected L3",
+      "coverage": "Africa/Near East",
+      "temporal": "2009-present; daily/dekadal",
+      "access": "FAO WaPOR API",
+      "url": "https://www.fao.org/in-action/remote-sensing-for-water-productivity/wapor-data/en",
+      "status": "discovery_only",
+      "checks": "level, product version, ET units, dekad and aggregation"
+    },
+    {
+      "id": "gbif_occurrences",
+      "provider": "GBIF",
+      "theme": [
+        "biodiversity",
+        "species_occurrence"
+      ],
+      "format": [
+        "Darwin Core Archive",
+        "CSV",
+        "API"
+      ],
+      "resolution": "point/record-based",
+      "coverage": "global",
+      "temporal": "record dates vary",
+      "access": "API/bulk download DOI",
+      "url": "https://www.gbif.org/occurrence/download",
+      "status": "discovery_only",
+      "checks": "record-level licence, coordinate uncertainty, taxonomy, basisOfRecord"
+    },
+    {
+      "id": "gebco_grid",
+      "provider": "GEBCO",
+      "theme": [
+        "bathymetry",
+        "marine_terrain"
+      ],
+      "format": [
+        "NetCDF",
+        "GeoTIFF"
+      ],
+      "resolution": "15 arc-second",
+      "coverage": "global ocean",
+      "temporal": "annual grid",
+      "access": "download",
+      "url": "https://www.gebco.net/",
+      "status": "discovery_only",
+      "checks": "source Type Identifier and non-navigation caveat"
+    },
+    {
+      "id": "ghsl",
+      "provider": "European Commission JRC",
+      "theme": [
+        "built_up",
+        "population",
+        "settlement"
+      ],
+      "format": [
+        "GeoTIFF",
+        "vector"
+      ],
+      "resolution": "10m/100m/product dependent",
+      "coverage": "global",
+      "temporal": "multi-epoch",
+      "access": "download/WEkEO",
+      "url": "https://human-settlement.emergency.copernicus.eu/",
+      "status": "discovery_only",
+      "checks": "epoch, built-up definition, population model"
+    },
+    {
+      "id": "global_forest_watch",
+      "provider": "WRI/GFW",
+      "theme": [
+        "tree_cover",
+        "forest_loss",
+        "carbon",
+        "fire"
+      ],
+      "format": [
+        "raster",
+        "API",
+        "vector"
+      ],
+      "resolution": "product dependent",
+      "coverage": "global",
+      "temporal": "product dependent",
+      "access": "GFW data API/download",
+      "url": "https://www.globalforestwatch.org/",
+      "status": "discovery_only",
+      "checks": "tree-cover threshold, baseline year, alert vs confirmed loss"
+    },
+    {
+      "id": "hydrosheds_hydrobasins_hydrorivers",
+      "provider": "WWF/HydroSHEDS",
+      "theme": [
+        "catchments",
+        "rivers",
+        "flow",
+        "hydrology"
+      ],
+      "format": [
+        "GeoTIFF",
+        "Shapefile",
+        "GeoPackage"
+      ],
+      "resolution": "15 arc-second and vector products",
+      "coverage": "global",
+      "temporal": "static/versioned",
+      "access": "download",
+      "url": "https://www.hydrosheds.org/",
+      "status": "discovery_only",
+      "checks": "hydro-conditioning, basin level, river topology, scale"
+    },
+    {
+      "id": "jrc_global_surface_water",
+      "provider": "EC JRC",
+      "theme": [
+        "surface_water",
+        "wetlands",
+        "water_change"
+      ],
+      "format": [
+        "GeoTIFF",
+        "Earth Engine"
+      ],
+      "resolution": "30 m",
+      "coverage": "global",
+      "temporal": "1984-2024 transitions; v1.4 through 2021",
+      "access": "download/Earth Engine",
+      "url": "https://global-surface-water.appspot.com/download",
+      "status": "discovery_only",
+      "checks": "product version, valid observation count, transition epoch"
+    },
+    {
+      "id": "landsat_collection2_l2",
+      "provider": "USGS",
+      "theme": [
+        "surface_reflectance",
+        "surface_temperature",
+        "spectral_indices"
+      ],
+      "format": [
+        "COG",
+        "GeoTIFF"
+      ],
+      "resolution": "30 m",
+      "coverage": "global",
+      "temporal": "1982-present by mission",
+      "access": "STAC/EarthExplorer/AWS",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-reflectance",
+      "status": "discovery_only",
+      "checks": "QA_PIXEL, QA_RADSAT, scale/offset, cloud/shadow, thermal emissivity"
+    },
+    {
+      "id": "modis_mod13q1_v061",
+      "provider": "NASA LP DAAC",
+      "theme": [
+        "NDVI",
+        "EVI",
+        "vegetation_phenology"
+      ],
+      "format": [
+        "HDF",
+        "Cloud API"
+      ],
+      "resolution": "250 m",
+      "coverage": "global",
+      "temporal": "2000-present, 16-day",
+      "access": "Earthdata/Earth Engine",
+      "url": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1",
+      "status": "discovery_only",
+      "checks": "scale factor, QA bits, sinusoidal grid"
+    },
+    {
+      "id": "nasa_firms",
+      "provider": "NASA",
+      "theme": [
+        "active_fire",
+        "fire_radiative_power"
+      ],
+      "format": [
+        "API",
+        "CSV",
+        "shapefile"
+      ],
+      "resolution": "sensor dependent",
+      "coverage": "global",
+      "temporal": "near-real-time/archive",
+      "access": "FIRMS API",
+      "url": "https://firms.modaps.eosdis.nasa.gov/",
+      "status": "discovery_only",
+      "checks": "confidence, sensor, pixel footprint, detection time"
+    },
+    {
+      "id": "natural_earth",
+      "provider": "Natural Earth",
+      "theme": [
+        "admin_boundaries",
+        "coastlines",
+        "rivers",
+        "places",
+        "base_map"
+      ],
+      "format": [
+        "Shapefile",
+        "GeoPackage"
+      ],
+      "resolution": "1:10m, 1:50m, 1:110m",
+      "coverage": "global",
+      "temporal": "versioned",
+      "access": "download",
+      "url": "https://www.naturalearthdata.com/",
+      "status": "discovery_only",
+      "checks": "generalised cartography only; not legal boundaries"
+    },
+    {
+      "id": "noaa_merra_reference_et",
+      "provider": "NOAA/RAMP Lab",
+      "theme": [
+        "evapotranspiration",
+        "drought",
+        "water_balance"
+      ],
+      "format": [
+        "GeoTIFF",
+        "NetCDF"
+      ],
+      "resolution": "0.1 degree ~11 km",
+      "coverage": "Africa",
+      "temporal": "1981-latest product coverage",
+      "access": "RAMP download",
+      "url": "https://www.ubramplab.org/data/gridded/",
+      "status": "discovery_only",
+      "checks": "dekadal totals and aggregation; distinguish reference ET from actual ET"
+    },
+    {
+      "id": "openaq",
+      "provider": "OpenAQ",
+      "theme": [
+        "air_quality",
+        "pollution"
+      ],
+      "format": [
+        "API",
+        "JSON"
+      ],
+      "resolution": "station point",
+      "coverage": "global; uneven",
+      "temporal": "station dependent",
+      "access": "API key",
+      "url": "https://docs.openaq.org/",
+      "status": "discovery_only",
+      "checks": "sensor calibration, averaging period, units, station representativeness"
+    },
+    {
+      "id": "openbuildingmap",
+      "provider": "GFZ and contributors",
+      "theme": [
+        "building_footprints",
+        "height",
+        "occupancy"
+      ],
+      "format": [
+        "tiled vector"
+      ],
+      "resolution": "building-level",
+      "coverage": "global",
+      "temporal": "OSM 2024 plus source versions",
+      "access": "GFZ Data Services",
+      "url": "https://www.openbuildingmap.org/",
+      "status": "discovery_only",
+      "checks": "ODbL and source-specific terms; deduplication and source provenance"
+    },
+    {
+      "id": "openstreetmap_botswana",
+      "provider": "OpenStreetMap contributors/Geofabrik",
+      "theme": [
+        "roads",
+        "buildings",
+        "waterways",
+        "landuse",
+        "facilities"
+      ],
+      "format": [
+        "PBF",
+        "GeoPackage",
+        "Shapefile"
+      ],
+      "resolution": "vector",
+      "coverage": "Botswana",
+      "temporal": "daily extracts",
+      "access": "Geofabrik",
+      "url": "https://download.geofabrik.de/africa/botswana/",
+      "status": "discovery_only",
+      "checks": "ODbL attribution/share-alike, extract timestamp, completeness; not cadastre"
+    },
+    {
+      "id": "protected_planet_wdpa_oecm",
+      "provider": "UNEP-WCMC",
+      "theme": [
+        "protected_areas",
+        "OECM",
+        "conservation"
+      ],
+      "format": [
+        "vector",
+        "API"
+      ],
+      "resolution": "polygon",
+      "coverage": "global",
+      "temporal": "versioned snapshots",
+      "access": "authorised API/download",
+      "url": "https://www.protectedplanet.net/",
+      "status": "discovery_only",
+      "checks": "commercial/API terms, sensitivity, designation status"
+    },
+    {
+      "id": "ramp_lab_gridded_africa",
+      "provider": "University of Botswana RAMP Lab",
+      "theme": [
+        "rainfall",
+        "temperature",
+        "reference_ET"
+      ],
+      "format": [
+        "GeoTIFF",
+        "NetCDF"
+      ],
+      "resolution": "~5 km CHIRPS/CHIRTS; ~11 km MERRA Ref ET",
+      "coverage": "Africa",
+      "temporal": "1981-latest product",
+      "access": "interactive area/period downloader",
+      "url": "https://www.ubramplab.org/data/gridded/",
+      "status": "catalogue_verified",
+      "checks": "source-specific period, unit, time aggregation and nodata"
+    },
+    {
+      "id": "soilgrids_2",
+      "provider": "ISRIC",
+      "theme": [
+        "soil",
+        "carbon",
+        "fertility",
+        "salinity"
+      ],
+      "format": [
+        "GeoTIFF",
+        "WMS"
+      ],
+      "resolution": "250 m",
+      "coverage": "global",
+      "temporal": "static model release",
+      "access": "download/WMS",
+      "url": "https://isric.org/explore/soilgrids/",
+      "status": "discovery_only",
+      "checks": "6 depth intervals, uncertainty layers, units/scales, CC BY 4.0"
+    },
+    {
+      "id": "who_ambient_air_quality",
+      "provider": "WHO",
+      "theme": [
+        "air_quality",
+        "health_exposure"
+      ],
+      "format": [
+        "CSV",
+        "database"
+      ],
+      "resolution": "station/city/country",
+      "coverage": "global",
+      "temporal": "periodic releases",
+      "access": "download",
+      "url": "https://www.who.int/data/gho/data/themes/air-pollution",
+      "status": "discovery_only",
+      "checks": "monitoring vs modelled estimates, averaging time, WHO guideline edition"
+    },
+    {
+      "id": "worldpop",
+      "provider": "WorldPop",
+      "theme": [
+        "population",
+        "exposure",
+        "settlement"
+      ],
+      "format": [
+        "GeoTIFF",
+        "API"
+      ],
+      "resolution": "~100 m product dependent",
+      "coverage": "global",
+      "temporal": "annual/modelled estimates",
+      "access": "download/API",
+      "url": "https://www.worldpop.org/",
+      "status": "discovery_only",
+      "checks": "modelled population, year, age/sex, uncertainty and licence"
+    }
+  ],
+  "ingestion_policy": {
+    "never_commit_large_rasters_to_git": true,
+    "store_originals_in_object_storage_or_local_data_lake": true,
+    "catalogue_and_checksums_in_git": true,
+    "retain_native_crs_and_create_analysis_derivatives": true,
+    "default_exchange_crs": "EPSG:4326",
+    "botswana_utm_zones": [
+      "EPSG:32734",
+      "EPSG:32735",
+      "EPSG:32736"
+    ],
+    "default_kanye_reference_crs": "EPSG:32735",
+    "crs_warning": "Botswana spans UTM zones 34S, 35S and 36S. Never force all national data into zone 35S. Use per-AOI UTM for local metric work; use an appropriate equal-area CRS for country-wide area statistics and geodesic methods for global work.",
+    "legacy_crs": [
+      "Arc 1950 / UTM 34S EPSG:20934",
+      "Arc 1950 / UTM 35S EPSG:20935",
+      "Arc 1950 / UTM 36S EPSG:20936",
+      "BNGRS02 LO27 ESRI:112231"
+    ],
+    "minimum_manifest": [
+      "provider",
+      "product_id",
+      "version",
+      "asset_uri",
+      "retrieved_at",
+      "sha256",
+      "licence",
+      "attribution",
+      "native_crs",
+      "transform",
+      "bounds",
+      "resolution",
+      "band_names",
+      "units",
+      "scale_offset",
+      "nodata",
+      "temporal_extent",
+      "qa_method",
+      "parent_asset_ids",
+      "ingestion_status"
+    ]
+  }
 }

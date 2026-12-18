@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.services.data_workspace import ingest_records, list_records
 from app.services.planetary_health_intelligence import (
-    catalogue, fetch_noaa_kp, validate_observation, trend_analysis,
+    catalogue, fetch_noaa_kp, fetch_intermagnet_field, validate_observation, trend_analysis,
     combinatorial_signal_review, assess_relative_safety, guardrail_assessment,
 )
 router=APIRouter(prefix="/planetary-health",tags=["planetary-environmental-biohazard"])
@@ -47,6 +47,27 @@ def poll_geomagnetic_kp():
         return result
     except Exception as exc:
         raise HTTPException(status_code=502,detail=f"NOAA geomagnetic retrieval failed: {type(exc).__name__}") from exc
+
+
+class IntermagnetPoll(BaseModel):
+    observatory:str=Field(min_length=3,max_length=3)
+    start:str=Field(min_length=20,max_length=40)
+    stop:str=Field(min_length=20,max_length=40)
+    cadence:str=Field(default="PT1M")
+    quality:str=Field(default="definitive")
+
+@router.post("/geomagnetic/intermagnet")
+def poll_intermagnet(payload:IntermagnetPoll):
+    try:
+        result=fetch_intermagnet_field(payload.observatory,payload.start,payload.stop,
+                                       payload.cadence,payload.quality)
+        result["ingestion"]=ingest_records("planetary_health_observations",
+                                             "INTERMAGNET BGS HAPI",result["observations"])
+        return result
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+    except Exception as exc:
+        raise HTTPException(status_code=502,detail=f"INTERMAGNET retrieval failed: {type(exc).__name__}") from exc
 
 @router.post("/observations/ingest")
 def ingest_observations(payload:ObservationBatch):

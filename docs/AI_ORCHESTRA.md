@@ -34,3 +34,8 @@ The repository contains a pluggable coordinator and adapter contracts. It does n
 ### Registry requirements
 
 The documentation watchlist is not yet a runtime model registry. Before a model can be admitted, record separate code/weight/training-data licences, source URL, immutable revision, checksum, model card, dataset lineage, modality/resolution/CRS assumptions, geographic and temporal coverage, hardware requirements, benchmark owner, spatial/temporal blocked validation, calibration, uncertainty, subgroup/regional performance, drift thresholds, human approval and rollback target. Unknown or incompatible licence fields must fail closed. A model adapter being loadable does not make its outputs operationally trusted.
+
+
+## Experimental candidate: MyceliaNet (not runtime integrated)
+
+MyceliaNet is listed in the static model catalogue as a source-only, unvalidated research prototype. It is not an installed adapter and has no trained weights or licensed training set. Its outputs (class probabilities, Dirichlet evidence/uncertainty, abstention and state) do not match this orchestra's scalar `ModelSignal` contract. Do not coerce it into a scalar signal without a validated task-specific mapping, calibration and preserved structured provenance. FFT-derived features are diagnostics only and cannot authorize source authenticity or verified-memory writes. Full technical review: [MYCELIANET_RESEARCH_REVIEW.md](MYCELIANET_RESEARCH_REVIEW.md).

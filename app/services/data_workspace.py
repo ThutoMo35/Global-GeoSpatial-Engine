@@ -50,6 +50,37 @@ def ingest_records(dataset: str, source: str, records: list[dict[str,Any]], obse
       "duplicates":duplicates,"storage":"append_only_sqlite","deduplication":"exact payload hash within dataset/source/key/time",
       "notice":"Records from different sources and conflicting revisions are retained, not silently merged."}
 
+def _numeric_values(value: Any):
+    if isinstance(value, bool):
+        return []
+    if isinstance(value, (int, float)):
+        return [float(value)]
+    if isinstance(value, dict):
+        values=[]
+        for nested in value.values():
+            values.extend(_numeric_values(nested))
+        return values
+    if isinstance(value, list):
+        values=[]
+        for nested in value:
+            values.extend(_numeric_values(nested))
+        return values
+    return []
+
+def _flatten_numeric(record: dict[str, Any], prefix: str=""):
+    output={}
+    for key,value in record.items():
+        name=f"{prefix}.{key}" if prefix else str(key)
+        if isinstance(value, dict):
+            output.update(_flatten_numeric(value,name))
+        elif isinstance(value,list):
+            numbers=_numeric_values(value)
+            if numbers:
+                output[name]=numbers
+        elif isinstance(value,(int,float)) and not isinstance(value,bool):
+            output[name]=[float(value)]
+    return output
+
 def compare_periods(dataset: str, current_start: str, current_end: str, historical_start: str, historical_end: str, limit: int=10000):
     if not 1<=limit<=10000: raise ValueError("limit must be 1..10000")
     periods=[(_timestamp(x),_timestamp(y)) for x,y in ((current_start,current_end),(historical_start,historical_end))]
@@ -61,9 +92,10 @@ def compare_periods(dataset: str, current_start: str, current_end: str, historic
             rows=con.execute("SELECT payload FROM observations WHERE dataset=? AND observed_at>=? AND observed_at<=? ORDER BY observed_at LIMIT ?",(dataset,start,end,limit)).fetchall()
             records=[json.loads(row["payload"]) for row in rows]
             numeric={}
-            columns=sorted({k for row in records for k,v in row.items() if isinstance(v,(int,float)) and not isinstance(v,bool)})
+            flattened=[_flatten_numeric(row) for row in records]
+            columns=sorted({key for row in flattened for key in row})
             for column in columns:
-                values=[float(row[column]) for row in records if isinstance(row.get(column),(int,float)) and not isinstance(row.get(column),bool)]
+                values=[value for row in flattened for value in row.get(column,[])]
                 if values:
                     numeric[column]={"count":len(values),"mean":sum(values)/len(values),"min":min(values),"max":max(values)}
             results.append({"start":start,"end":end,"records":len(records),"numeric":numeric})

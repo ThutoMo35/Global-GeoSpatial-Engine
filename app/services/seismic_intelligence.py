@@ -299,9 +299,9 @@ def forecast_verification(probabilities: list[float], observations: list[int],
     log_score = -sum(y[i]*math.log(max(eps,p[i]))+(1-y[i])*math.log(max(eps,1-p[i])) for i in range(n))/n
     predicted = [int(x >= decision_threshold) for x in p]
     tp = sum(a == 1 and b == 1 for a,b in zip(predicted,y,strict=True))
-    tn = sum(a == 0 and b == 0 for a,b in zip(predicted,y))
-    fp = sum(a == 1 and b == 0 for a,b in zip(predicted,y))
-    fn = sum(a == 0 and b == 1 for a,b in zip(predicted,y))
+    tn = sum(a == 0 and b == 0 for a,b in zip(predicted,y,strict=True))
+    fp = sum(a == 1 and b == 0 for a,b in zip(predicted,y,strict=True))
+    fn = sum(a == 0 and b == 1 for a,b in zip(predicted,y,strict=True))
     precision = tp/(tp+fp) if tp+fp else None
     recall = tp/(tp+fn) if tp+fn else None
     far = fp/(tp+fp) if tp+fp else None

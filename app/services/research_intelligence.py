@@ -39,12 +39,20 @@ def discover(query: str="", domain: str|None=None, source_type: str|None=None) -
                 continue
             hay=" ".join(str(item.get(k,"")) for k in ("id","provider","name","theme","themes","domain","domains","kind","format","coverage","access","url")).lower()
             if q and q not in hay: continue
-            themes = item.get("theme", item.get("domain", ""))
+            themes = item.get(
+                "theme",
+                item.get("themes", item.get("domains", item.get("domain", ""))),
+            )
             if isinstance(themes, (list, tuple, set)):
-                themes = " ".join(str(value) for value in themes)
-            elif not isinstance(themes, str):
-                themes = str(themes or "")
-            if domain and "all" not in [value.lower() for value in themes.split()] and domain.lower() not in (themes + " " + str(item.get("domain", ""))).lower(): continue
+                theme_values = [str(value).lower() for value in themes]
+            else:
+                theme_values = str(themes or "").lower().split()
+            domain_text = " ".join(
+                [str(value) for value in theme_values]
+                + [str(item.get("domain", "")), str(item.get("domains", ""))]
+            ).lower()
+            if domain and "all" not in theme_values and domain.lower() not in domain_text:
+                continue
             raw_format = item.get("format", "")
             fmt = " ".join(str(value) for value in raw_format) if isinstance(raw_format, list) else str(raw_format or "")
             if filename=="research_sources.json":

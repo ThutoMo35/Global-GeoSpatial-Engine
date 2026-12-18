@@ -1,7 +1,7 @@
 {
-  "catalog_version": "1.0.0",
-  "last_reviewed": "2026-12-16",
-  "policy": "Research candidates only. GGE has not downloaded, loaded, fine-tuned or benchmarked these weights. Pin immutable revisions, verify checksums and review all code, weights, training-data and third-party terms before use.",
+  "catalog_version": "1.1.0",
+  "last_reviewed": "2026-12-18",
+  "policy": "Research candidates only. GGE has not downloaded, loaded, fine-tuned or benchmarked these weights. Pin immutable revisions, verify checksums and review all code, weights, training-data and third-party terms before use. MyceliaNet is recorded as a source-only research prototype: no pretrained weights, code licence, training dataset or executable GGE adapter have been supplied or cleared.",
   "models": [
     {
       "id": "microsoft_aurora_1_5",
@@ -188,6 +188,94 @@
         "weights": "https://huggingface.co/JeonghyeokDo/GeoCore-9B",
         "model_card": "https://github.com/KAIST-VICLab/GeoCore-9B/blob/main/huggingface/README.md",
         "dataset": "https://huggingface.co/datasets/lcybuaa/Git-10M"
+      }
+    },
+    {
+      "id": "mycelianet_neuro_symbolic_fiber_graph",
+      "name": "MyceliaNet (Neuro-Symbolic Fiber-Graph Network)",
+      "publisher": "User-supplied prototype; upstream provenance not independently verified",
+      "model_family": "experimental_hybrid_stream_classifier",
+      "model_revision": "conversation-supplied prototype; reviewed 2026-12-18",
+      "model_kind": "research_prototype_source_only",
+      "code_repository_release": "No upstream repository, tag or immutable commit supplied",
+      "weights_repository_revision": "No pretrained weights supplied",
+      "source_provenance": {
+        "source_type": "user_supplied_conversation",
+        "received_date": "2026-12-18",
+        "immutable_source_uri": null,
+        "provenance_status": "not_independently_verified"
+      },
+      "tasks": [
+        "experimental_stream_classification",
+        "sensor_feature_representation",
+        "research_only_abstaining_classification"
+      ],
+      "architecture": "Proposed combination of ternary-weight linear layers, LTC-inspired recurrent state update, soft oblivious decision trees, Dirichlet evidential output, FFT-derived signal diagnostics, bounded associative recall and a Beta-Bernoulli arm router. These components have not been independently validated as one model.",
+      "input_contract": {
+        "tensor_layout": "Prototype expects a finite floating-point tensor shaped [batch, features]; streaming time step and elapsed dt are not represented explicitly in the supplied forward signature.",
+        "supported_modalities": "One-dimensional feature vectors or scalar sensor windows only; no native raster, multispectral, vector geometry, CRS or geospatial metadata contract.",
+        "required_metadata": [
+          "source_id",
+          "source_revision",
+          "observed_at",
+          "unit_schema",
+          "sensor_or_provider_identity",
+          "synthetic_status",
+          "provenance_status"
+        ],
+        "missing_data_policy": "Not specified; must be explicit before training or inference.",
+        "temporal_support": "Caller-managed recurrent state; a validated timestamp/dt contract is required for irregularly sampled observations."
+      },
+      "output_contract": {
+        "predictions": "Class index or abstention sentinel",
+        "probabilities": "Dirichlet mean class probabilities",
+        "uncertainty": "Dirichlet vacuity proxy; not calibrated predictive confidence by itself",
+        "state": "Next recurrent state",
+        "diagnostics": "FFT-derived signal statistics; not proof of authenticity or real-world provenance"
+      },
+      "weights": {
+        "uri": null,
+        "licence": "No pretrained weights supplied; no artifact licence can be assessed",
+        "artifact_sizes": {},
+        "checksum_status": "No weight file or checkpoint supplied to GGE"
+      },
+      "code_licence": "Not declared. The supplied snippet has no source repository or licence metadata; do not redistribute, vendor or deploy source code until provenance and rights are confirmed.",
+      "training_data_licence": "Not supplied. No labelled real/synthetic dataset, annotation provenance or dataset licence was provided.",
+      "third_party_licences": "The snippet imports PyTorch and NumPy but supplies no locked versions or complete software bill of materials. PyTorch core and NumPy have permissive upstream licences, but exact wheel contents and transitive/vendored components require version-specific review.",
+      "commercial_use": "Not cleared. Source-code provenance/licence, weights, training data and commercial-use rights are unresolved.",
+      "runtime_dependency": "PyTorch is required by the proposed implementation but has not been added to GGE dependencies. No model module or executable adapter is installed.",
+      "hardware_assessment": "Not benchmarked. For input_dim=32, fiber_dim=16, num_trees=3, tree_depth=3 and num_classes=4 the supplied layer dimensions imply 1,936 trainable scalar parameters. The code stores FP32 parameters and calls floating-point F.linear; claimed 1.58-bit storage/compute is not implemented. See docs/MYCELIANET_RESEARCH_REVIEW.md.",
+      "geographic_limitations": "The supplied model accepts feature vectors, not geospatial rasters or coordinates. It has no CRS, spatial neighbourhood, sensor-band or observation-time contract. Botswana/SADC transfer, spatial leakage, seasonality and sensor shift are untested.",
+      "evaluation": {
+        "gge_status": "not_evaluated",
+        "required_gates": [
+          "restore and review complete executable source with immutable provenance and licence",
+          "define a labelled, licensed sensor-stream task and explicit observed/synthetic/unknown provenance",
+          "implement stable elapsed-time-aware recurrent dynamics and compare with GRU, LTC and CfC baselines",
+          "validate ternary training, activation quantisation, packed storage and integer/ternary kernels before claiming 1.58-bit deployment",
+          "test shapes, finite values, gradients, batch independence, state reset, empty memory and adversarial inputs",
+          "spatially blocked and temporally forward-held-out Botswana/SADC evaluation where locations and time are meaningful",
+          "calibrate Dirichlet outputs and measure NLL, Brier score, ECE, selective risk and risk-coverage",
+          "evaluate OOD detection separately from known synthetic provenance and signal anomaly detection",
+          "run component ablations and compare against simple statistical and tree baselines",
+          "measure peak RAM, latency, energy and thermal behaviour on target x86 and ARM devices",
+          "complete model card, dataset card, provenance, rights review, human approval and rollback record"
+        ]
+      },
+      "status": "research_watchlist",
+      "production_eligible": false,
+      "evidence": {
+        "implementation_source": "User-supplied conversation dated 2026-12-18; formatting and entry-point issues prevent treating the pasted text as a verified runnable artifact",
+        "bitnet_paper": "https://arxiv.org/abs/2402.17764",
+        "bitnet_reference_implementation": "https://github.com/microsoft/BitNet",
+        "pytorch_quantization": "https://docs.pytorch.org/ao/stable/index.html",
+        "ltc_paper": "https://arxiv.org/abs/2006.04439",
+        "cfc_paper": "https://www.nature.com/articles/s42256-022-00556-7",
+        "evidential_learning_paper": "https://proceedings.neurips.cc/paper/2018/hash/a981f2b708044d6fb4a71a1463242520-Abstract.html",
+        "soft_decision_tree_paper": "https://arxiv.org/abs/1711.09784",
+        "modern_hopfield_paper": "https://mlanthology.org/iclr/2021/ramsauer2021iclr-hopfield/",
+        "contextual_thompson_sampling": "https://proceedings.mlr.press/v28/agrawal13.pdf",
+        "synthetic_detection_review": "https://link.springer.com/article/10.1007/s44163-026-02820-w"
       }
     }
   ]

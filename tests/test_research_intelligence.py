@@ -45,3 +45,8 @@ def test_probe_checks_sections_and_claim_traceability():
 def test_probe_rejects_invalid_sections():
     with pytest.raises(ValueError):
         probe_research({"sections":"not an object"})
+
+
+def test_universal_scholarly_indexes_appear_in_ecology_search():
+    result=discover(query="Crossref",domain="ecology",source_type="research_provider")
+    assert any(x["id"]=="crossref" for x in result["results"])

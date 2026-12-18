@@ -78,3 +78,25 @@ def test_seismic_analysis_always_discloses_prediction_limitations():
 def test_usgs_poll_requires_explicit_time_window():
     with pytest.raises(ValueError):
         fetch_usgs_events({"minmagnitude": 3})
+
+
+def test_forecast_verification_reports_proper_scores_and_contingency_metrics():
+    from app.services.seismic_intelligence import forecast_verification
+    result = forecast_verification([0.9, 0.8, 0.2, 0.1], [1, 1, 0, 0])
+    assert result["brier_score"] < 0.1
+    assert result["confusion_matrix"]["true_positive"] == 2
+    assert result["critical_success_index"] == 1
+    assert result["probability_of_detection_recall"] == 1
+
+
+def test_forecast_verification_rejects_invalid_probabilities_and_lengths():
+    from app.services.seismic_intelligence import forecast_verification
+    with pytest.raises(ValueError):
+        forecast_verification([0.1], [0, 1])
+    with pytest.raises(ValueError):
+        forecast_verification([1.2], [1])
+
+
+def test_usgs_query_rejects_reversed_time_window():
+    with pytest.raises(ValueError):
+        fetch_usgs_events({"starttime":"2026-12-18","endtime":"2026-01-01"})

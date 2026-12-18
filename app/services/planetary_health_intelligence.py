@@ -87,7 +87,7 @@ def fetch_noaa_kp(timeout: float = 15.0) -> dict[str, Any]:
             continue
         if not isfinite(kp) or not 0 <= kp <= 9:
             continue
-        rows.append({"observed_at":str(row.get("time_tag") or row.get("time") or ""),
+        rows.append({"observed_at":(str(row.get("time_tag") or row.get("time") or "") + ("+00:00" if str(row.get("time_tag") or row.get("time") or "") and not str(row.get("time_tag") or row.get("time") or "").endswith(("Z","+00:00")) else "")),
                      "kp":kp,"source":"NOAA SWPC planetary K-index"})
     return {"source":"NOAA SWPC","source_url":NOAA_KP_URL,"retrieved_at":utc_now(),
             "measurement_scope":"planetary_index_not_local_field_vector",

@@ -41,6 +41,7 @@
 - [Repository Vulnerability Policy](../SECURITY.md)
 
 ## Operations
+- [System Health, Protection and Maintenance](SYSTEM_OPERATIONS_AND_STABILITY.md)
 - [Error and Exception Handling](operations/ERROR_HANDLING.md)
 - [Release, Backup and Recovery](operations/RELEASE_AND_BACKUP.md)
 - [Data Governance](DATA_GOVERNANCE.md)

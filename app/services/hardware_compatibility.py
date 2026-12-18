@@ -6,6 +6,7 @@ addresses, hostnames, or device identifiers are collected.
 from __future__ import annotations
 
 import importlib.util
+from functools import lru_cache
 import os
 import platform
 import shutil
@@ -85,6 +86,7 @@ def _gpu_capabilities() -> dict[str, Any]:
     }
 
 
+@lru_cache(maxsize=1)
 def hardware_profile() -> dict[str, Any]:
     """Return a privacy-conscious hardware profile and conservative resource budget."""
     logical = max(1, os.cpu_count() or 1)
@@ -126,7 +128,7 @@ def hardware_profile() -> dict[str, Any]:
             "recommended_worker_limit": worker_limit,
             "memory_budget_bytes": memory_budget,
             "parallel_processing": effective > 1,
-            "large_raster_default": tier == "performance",
+            "large_raster_default": tier == "performance" and memory_gib is not None and memory_gib >= 8,
             "batch_processing": tier != "compact",
         },
         "optional_capabilities": optional,

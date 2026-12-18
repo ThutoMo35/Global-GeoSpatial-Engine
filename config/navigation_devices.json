@@ -1,0 +1,163 @@
+{
+  "version": "1.0.0",
+  "policy": "Capability-driven adapters; all hardware integrations disabled until model, protocol, licensing, safety and field validation are complete.",
+  "formats": [
+    "GPX",
+    "GeoJSON",
+    "KML",
+    "CSV"
+  ],
+  "positioning": {
+    "global_exchange_crs": "EPSG:4326",
+    "local_metric_crs": "select_by_area_of_use",
+    "botswana_candidate_crs": "EPSG:32735",
+    "fix_classes": [
+      "standalone",
+      "sbas",
+      "dgnss",
+      "rtk_float",
+      "rtk_fixed",
+      "ppk"
+    ],
+    "preserve_raw_observations": true,
+    "require_accuracy_metadata": true
+  },
+  "adapters": [
+    {
+      "id": "android_gnss",
+      "class": "mobile_location",
+      "protocols": [
+        "Android Location APIs",
+        "Fused Location Provider"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "android_auto",
+      "class": "vehicle_projection",
+      "protocols": [
+        "Android for Cars App Library"
+      ],
+      "enabled": false,
+      "requirements": [
+        "eligible_app_category",
+        "host_compatibility",
+        "policy_review"
+      ]
+    },
+    {
+      "id": "android_automotive",
+      "class": "vehicle_native",
+      "protocols": [
+        "Android Automotive OS"
+      ],
+      "enabled": false,
+      "requirements": [
+        "compatible_certified_head_unit",
+        "distribution_approval"
+      ]
+    },
+    {
+      "id": "carplay",
+      "class": "vehicle_projection",
+      "protocols": [
+        "CarPlay framework"
+      ],
+      "enabled": false,
+      "requirements": [
+        "iOS_app",
+        "entitlement",
+        "category_policy_review"
+      ]
+    },
+    {
+      "id": "nmea0183",
+      "class": "external_gnss",
+      "protocols": [
+        "NMEA 0183 over Bluetooth/USB/serial/Wi-Fi"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "rtcm_ntrip",
+      "class": "gnss_corrections",
+      "protocols": [
+        "RTCM",
+        "NTRIP"
+      ],
+      "enabled": false,
+      "requirements": [
+        "receiver_compatibility",
+        "correction_service_terms",
+        "credentials_if_required"
+      ]
+    },
+    {
+      "id": "survey_vendor_sdk",
+      "class": "survey_instrument",
+      "protocols": [
+        "vendor SDK",
+        "documented USB/Bluetooth/Wi-Fi"
+      ],
+      "enabled": false
+    },
+    {
+      "id": "vehicle_obd_readonly",
+      "class": "vehicle_telemetry",
+      "protocols": [
+        "OBD-II read-only"
+      ],
+      "enabled": false,
+      "write_commands_allowed": false
+    }
+  ],
+  "vehicle_compatibility": {
+    "principle": "Vehicle make/model alone does not establish app installability.",
+    "required_fields": [
+      "make",
+      "model",
+      "model_year",
+      "head_unit_model",
+      "head_unit_os",
+      "firmware",
+      "region",
+      "android_auto_support",
+      "carplay_support",
+      "usb_data_support",
+      "external_gnss_support"
+    ],
+    "initial_test_targets": [
+      "Honda Fit",
+      "other makes and models by verified head-unit profile"
+    ],
+    "compatibility_evaluator": {
+      "endpoint": "POST /api/v1/devices/compatibility/evaluate",
+      "required_identity_fields": [
+        "make",
+        "model",
+        "model_year",
+        "region",
+        "head_unit_manufacturer",
+        "head_unit_model",
+        "head_unit_part_number",
+        "head_unit_os",
+        "firmware"
+      ],
+      "capability_values": [
+        "supported",
+        "unsupported",
+        "unknown"
+      ],
+      "evidence_policy": "Operator-supplied evidence references remain unverified until checked against authoritative manufacturer/platform records and a controlled field test.",
+      "installability_confirmed_by_api": false,
+      "phone_first_fallback": "always_recommended_until_vehicle_specific_verification"
+    }
+  },
+  "safety": {
+    "autonomous_vehicle_control": false,
+    "can_bus_write": false,
+    "obd_write": false,
+    "driver_distraction_review_required": true,
+    "offline_and_gnss_loss_fallback_required": true
+  }
+}

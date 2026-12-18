@@ -14,7 +14,7 @@ def cronbach_alpha(responses: list[list[float | None]]) -> dict:
     if len(complete) < 2: raise ValueError("At least two complete respondent records required.")
     if any(not math.isfinite(v) for row in complete for v in row):
         raise ValueError("Responses must be finite.")
-    columns = list(zip(*complete))
+    columns = list(zip(*complete, strict=True))
     total_scores = [sum(row) for row in complete]
     total_var = variance(total_scores)
     if total_var == 0: raise ValueError("Total-score variance is zero; alpha undefined.")

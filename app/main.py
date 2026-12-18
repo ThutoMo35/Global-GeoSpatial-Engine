@@ -9,6 +9,27 @@ from fastapi.staticfiles import StaticFiles
 from app.api.routes.documents import router as documents_router
 from app.api.routes.meta import router as meta_router
 from app.api.routes.spatial import router as spatial_router
+from app.api.routes.sdk import router as sdk_router
+from app.api.routes.archaeology import router as archaeology_router
+from app.api.routes.analytics import router as analytics_router
+from app.api.routes.environmental_health import router as environmental_health_router
+from app.api.routes.earth_intelligence import router as earth_intelligence_router
+from app.api.routes.connectivity import router as connectivity_router
+from app.api.routes.cbnrm import router as cbnrm_router
+from app.api.routes.fluid_dynamics import router as fluid_dynamics_router
+from app.api.routes.geoscience import router as geoscience_router
+from app.api.routes.reengineering import router as reengineering_router
+from app.api.routes.science import router as science_router
+from app.api.routes.devices import router as devices_router
+from app.api.routes.temporal_maps import router as temporal_maps_router
+from app.api.routes.ecology import router as ecology_router
+from app.api.routes.data_transform import router as data_transform_router
+from app.api.routes.workflow import router as workflow_router
+from app.api.routes.knowledge import router as knowledge_router
+from app.api.routes.research import router as research_router
+from app.api.routes.research_uploads import router as research_uploads_router
+from app.api.routes.scientific_core import router as scientific_core_router
+from app.api.routes.navigation import router as navigation_router
 from app.core.config import settings
 from app.core.errors import (
     http_exception_handler,
@@ -24,7 +45,7 @@ logging.basicConfig(
 
 app = FastAPI(
     title=settings.service_name,
-    version="0.3.1",
+    version="0.7.0",
     description="Global geospatial intelligence foundation API.",
     docs_url="/docs" if settings.environment != "production" else None,
     redoc_url="/redoc" if settings.environment != "production" else None,
@@ -38,6 +59,27 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 app.include_router(meta_router, prefix=settings.api_prefix)
 app.include_router(spatial_router, prefix=settings.api_prefix)
 app.include_router(documents_router, prefix=settings.api_prefix)
+app.include_router(sdk_router, prefix=settings.api_prefix)
+app.include_router(archaeology_router, prefix=settings.api_prefix)
+app.include_router(analytics_router, prefix=settings.api_prefix)
+app.include_router(environmental_health_router, prefix=settings.api_prefix)
+app.include_router(earth_intelligence_router, prefix=settings.api_prefix)
+app.include_router(connectivity_router, prefix=settings.api_prefix)
+app.include_router(cbnrm_router, prefix=settings.api_prefix)
+app.include_router(fluid_dynamics_router, prefix=settings.api_prefix)
+app.include_router(geoscience_router, prefix=settings.api_prefix)
+app.include_router(reengineering_router, prefix=settings.api_prefix)
+app.include_router(science_router, prefix=settings.api_prefix)
+app.include_router(devices_router, prefix=settings.api_prefix)
+app.include_router(temporal_maps_router, prefix=settings.api_prefix)
+app.include_router(ecology_router, prefix=settings.api_prefix)
+app.include_router(data_transform_router, prefix=settings.api_prefix)
+app.include_router(workflow_router, prefix=settings.api_prefix)
+app.include_router(knowledge_router, prefix=settings.api_prefix)
+app.include_router(research_router, prefix=settings.api_prefix)
+app.include_router(research_uploads_router, prefix=settings.api_prefix)
+app.include_router(scientific_core_router, prefix=settings.api_prefix)
+app.include_router(navigation_router, prefix=settings.api_prefix)
 
 
 @app.get("/health", tags=["platform"])

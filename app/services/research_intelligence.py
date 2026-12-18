@@ -36,7 +36,7 @@ def discover(query: str="", domain: str|None=None, source_type: str|None=None) -
             if q and q not in hay: continue
             themes=item.get("theme",item.get("domain",""))
             if isinstance(themes,list): themes=" ".join(themes)
-            if domain and domain.lower() not in (str(themes)+" "+str(item.get("domain",""))).lower(): continue
+            if domain and "all" not in [str(x).lower() for x in themes.split()] and domain.lower() not in (str(themes)+" "+str(item.get("domain",""))).lower(): continue
             fmt=" ".join(item.get("format",[])) if isinstance(item.get("format"),list) else str(item.get("format",""))\n            if filename=="research_sources.json":\n                if source_type and source_type not in {"all","research_provider","api"}: continue\n                records.append({"record_type":"research_source","source_type":"research_provider",**item})\n                continue
             inferred="raster" if any(x in fmt.lower() for x in ("geotiff","cog","netcdf","hdf","grib","zarr")) else "vector" if any(x in fmt.lower() for x in ("shapefile","geopackage","geojson","pbf","vector")) else "api" if "api" in fmt.lower() or "api" in str(item.get("access","")).lower() else "map" if "map" in hay or "wms" in fmt.lower() or "wmts" in fmt.lower() else "all"
             if source_type and source_type not in {"all",inferred}: continue

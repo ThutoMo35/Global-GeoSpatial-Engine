@@ -59,3 +59,15 @@ Next gates:
 
 ## Data acquisition status
 At this commit, dataset records are discovery-only unless explicitly marked catalogue-verified. No raster or vector bulk data are claimed downloaded or ingested by this change. This branch adds indicator calculations, source catalogues and ingestion contracts; a separate acquisition execution is required to materialise files in GGE's data lake and validate their contents.
+
+
+## Verified Botswana digital-map custodians and portals
+A deeper source check identified several important national map sources that must be treated as first-class GGE connectors, not merely generic future possibilities:
+
+- **Botswana Geoscience Portal (BGI):** interactive GIS search with map overlays and downloadable data packages/GeoTIFFs. Its themes include geology, geophysics, geochemistry, drill holes, seismic data and publications. The BGI portal requires acceptance of its terms; each downloaded product must retain those terms and product metadata.
+- **BGI BoreHive:** borehole catalogue with point locations, reports, drilling and water records. BGI explicitly cautions that records are collected from independent sources and captured as submitted; positional and attribute accuracy must be independently checked before hydrological modelling.
+- **BGI Geological Map products:** national updated geological map at 1:1,000,000 and quarter-degree sheet maps at larger scales. GIS MXD and PDF products may be sold or separately licensed; do not assume a public web view grants redistribution rights.
+- **Government Department of Surveys and Mapping:** official topographic line maps, thematic maps, orthophotos, aerial photographs, DEMs and geographic data layers are available in hard-copy and digital formats through request. Request authoritative metadata and reuse permissions from the custodian.
+- **Water Utilities Corporation ArcGIS FeatureServer:** a public-facing service lists selected boreholes, wellfields, pump stations, valves and water-scheme assets. This is infrastructure context, not a national water-resource inventory; check service access, sensitivity, schema, spatial reference and terms before ingestion.
+
+The corresponding entries are now in catalog/environmental_datasets.json. These portals are discovery/catalogue verified; no claim is made that their entire map inventories have been downloaded. In particular, borehole records should not be treated as verified water levels or aquifer yields without checking original logs and dates.

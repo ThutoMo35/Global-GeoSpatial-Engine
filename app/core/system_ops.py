@@ -102,7 +102,7 @@ def system_diagnostics() -> dict[str, Any]:
         },
         "storage": {"project_root": str(PROJECT_ROOT), "disk": disk, "catalogues": catalog_status},
         "optional_modules": optional_modules,
-        "scope": "Local process and catalogue checks only; no external provider, database, licence or data-freshness validation.",
+        "scope": "Local process and catalogue checks only; no external providers, databases, licence compliance or data-freshness validation.",
     }
 
 

@@ -19,6 +19,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Global geospatial intelligence · research · analysis · discovery</div></header>
 <main>
 <section class="grid">
+<article class="card"><h2>Device compatibility & adaptive mode</h2><p class="muted">GGE adapts presentation to this browser while the server independently sizes processing to its own available resources. Browser details stay in this device.</p><p class="status" id="clientProfile">Detecting this device…</p><pre id="clientHardware">Client capability summary will appear here.</pre><button id="serverCapabilities">View supported platforms</button><pre id="capabilityResult">Compatibility manifest not loaded.</pre></article>
 <article class="card"><h2>System health</h2><p class="status" id="health">Checking services…</p><p class="muted" id="version">Connecting to backend</p><button id="refresh">Refresh status</button></article>
 <article class="card"><h2>Platform capabilities</h2><p class="muted">Discover API capabilities, country profiles and runtime status.</p><button id="info">Load platform info</button> <button class="secondary" id="java">Check Java</button><pre id="systemResult">No request yet.</pre></article>
 <article class="card"><h2>Data catalogue</h2><p class="muted">Inspect available archaeological and cultural heritage data providers.</p><button id="providers">Load providers</button><pre id="providerResult">No request yet.</pre></article>
@@ -109,6 +110,19 @@ $('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/en
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
 refresh();
+function detectClientProfile(){
+ const memory=Number(navigator.deviceMemory)||null;
+ const cores=Number(navigator.hardwareConcurrency)||null;
+ const width=window.innerWidth||0;
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ const profile=(cores!==null&&cores<=2)||(memory!==null&&memory<=2)?'compact':(cores!==null&&cores<=4)||(memory!==null&&memory<=4)?'balanced':'adaptive';
+ const info={profile,logicalCpuHint:cores,deviceMemoryGiBHint:memory,viewport:{width:window.innerWidth,height:window.innerHeight},touchInput:('ontouchstart'in window)||navigator.maxTouchPoints>0,online:navigator.onLine,connectionType:connection?.effectiveType||'not exposed',reducedMotion:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,displayMode:width<600?'mobile':width<980?'tablet':'desktop'};
+ $('clientProfile').textContent='Client display mode: '+info.displayMode+' · '+info.profile+' profile';
+ show('clientHardware',info); document.documentElement.dataset.deviceClass=info.displayMode;
+}
+$('serverCapabilities').onclick=()=>action('serverCapabilities','capabilityResult',()=>api('/api/v1/system/capabilities'));
+window.addEventListener('resize',()=>{clearTimeout(window.__ggeResize);window.__ggeResize=setTimeout(detectClientProfile,150);});
+window.addEventListener('online',detectClientProfile); window.addEventListener('offline',detectClientProfile); detectClientProfile();
 
 const wsEditor=$('wsRecords');let wsZoom=12;
 function wsSelected(){return wsEditor.value.slice(wsEditor.selectionStart,wsEditor.selectionEnd);}

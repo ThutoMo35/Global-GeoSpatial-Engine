@@ -125,3 +125,37 @@ def test_research_api_executes_registered_sharpe_metric():
 def test_risk_metrics_reject_undefined_or_invalid_inputs(call):
     with pytest.raises(ValueError):
         call()
+
+
+def test_scientific_core_registry_links_risk_methods_to_code_and_tests():
+    from app.services.scientific_core import method_registry
+
+    methods = {
+        item["id"]: item
+        for item in method_registry()["methods"]
+        if item["id"].startswith("GGE-RISK-")
+    }
+    assert len(methods) == 6
+    for identifier, item in methods.items():
+        assert item["algorithm_id"] == identifier
+        assert item["implementation"].startswith("app.services.quantitative_risk.")
+        assert item["test"].startswith("tests/test_quantitative_risk.py::")
+
+
+@pytest.mark.parametrize(
+    "algorithm_id,parameters,result_key",
+    [
+        ("GGE-RISK-001", {"returns": [0.01, 0.02, -0.01], "periods_per_year": 1}, "sharpe_ratio"),
+        ("GGE-RISK-002", {"returns": [-0.01, 0.02, -0.01], "periods_per_year": 1}, "sortino_ratio"),
+        ("GGE-RISK-003", {"returns": [0.10, -0.20]}, "maximum_drawdown"),
+        ("GGE-RISK-004", {"returns": [-0.01, 0.02, -0.03], "confidence": 0.8}, "value_at_risk_loss"),
+        ("GGE-RISK-005", {"returns": [-0.01, 0.02, -0.03], "confidence": 0.8}, "expected_shortfall_loss"),
+        ("GGE-RISK-006", {"asset_returns": [0.02, 0.04, 0.06], "benchmark_returns": [0.01, 0.02, 0.03]}, "beta"),
+    ],
+)
+def test_all_risk_registry_entries_dispatch_to_their_implementations(
+    algorithm_id, parameters, result_key
+):
+    result = execute_algorithm(algorithm_id, parameters)
+    assert result["execution"] == "completed"
+    assert result_key in result["result"]

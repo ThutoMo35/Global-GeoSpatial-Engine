@@ -4,11 +4,12 @@ on:
   push:
     branches:
       - main
+      - "feature/**"
+      - "fix/**"
   pull_request:
     branches:
       - main
-      - "feature/**"
-      - "fix/**"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,26 +19,40 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    name: Static analysis
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7.0.1
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+      - name: Install linter
+        run: python -m pip install "ruff>=0.4,<1.0"
+      - name: Run lint
+        run: python -m ruff check app tests
+
   test:
-    name: Tests and lint
+    name: Tests and import checks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check out the PR merge result or pushed commit
+      - name: Check out source
         uses: actions/checkout@v7.0.1
-
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: pyproject.toml
-
       - name: Install project and development dependencies
         run: python -m pip install -e ".[dev]"
-
+      - name: Compile all application and test modules
+        run: python -m compileall -q app tests
+      - name: Validate JSON catalogues
+        run: python -c "import json,pathlib; files=list(pathlib.Path('catalog').glob('*.json')); [json.loads(p.read_text(encoding='utf-8')) for p in files]; print(f'Validated {len(files)} JSON catalogues')"
       - name: Run test suite
         run: python -m pytest -q
-
-      - name: Run lint
-        run: python -m ruff check app tests

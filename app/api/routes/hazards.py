@@ -11,7 +11,6 @@ from app.services.seismic_intelligence import (
     analyse_aftershock_decay,
     concept_catalogue,
     fetch_usgs_events,
-    normalize_usgs_feature,
     seismic_analysis,
 )
 

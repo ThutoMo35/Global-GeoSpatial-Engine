@@ -2,7 +2,11 @@
 
 All notable project changes are documented here. Code-level details remain traceable to Git commits and pull requests; this file is a human-readable release summary.
 
-## Unreleased — system governance and usability
+## Unreleased
+
+### Added
+- Portable hardware capability detection with container-aware CPU/memory budgets, optional accelerator hints, adaptive browser presentation and a documented cross-device compatibility boundary.
+ — system governance and usability
 
 - Added a generated architecture endpoint with a live FastAPI route inventory and maintained layered blueprint.
 - Added a protected change register with explicit proposal, approval, execution, failure, rejection, cancellation and rollback states.

@@ -5,6 +5,11 @@ All notable project changes are documented here. Code-level details remain trace
 ## Unreleased
 
 ### Added
+- Seismic event ingestion from USGS ComCat FDSN, canonical ledger retrieval, magnitude-frequency and recurrence summaries, exploratory aftershock analysis, optional ObsPy waveform QC, multi-hazard theory/model registry, source catalogue and binary forecast-verification metrics.
+- Explicit scientific guardrails separating earthquake prediction, probabilistic hazard assessment, forecasts and early warning; unsupported hazard models are marked as catalogue-only.
+
+
+### Added
 - Portable hardware capability detection with container-aware CPU/memory budgets, optional accelerator hints, adaptive browser presentation and a documented cross-device compatibility boundary.
  — system governance and usability
 

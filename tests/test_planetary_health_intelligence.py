@@ -1,6 +1,6 @@
 from app.services.planetary_health_intelligence import (
     assess_relative_safety, catalogue, combinatorial_signal_review,
-    guardrail_assessment, trend_analysis, validate_observation,
+    guardrail_assessment, trend_analysis, validate_observation, fetch_intermagnet_field,
 )
 
 def observation(value, when):
@@ -48,3 +48,15 @@ def test_combinations_are_explicitly_non_causal():
     result=combinatorial_signal_review([{"domain":"vector_borne","factor":"rainfall","status":"rising"}])
     assert result["co_occurrence_counts"][0]["count"]==1
     assert "does not establish causality" in result["interpretation"]
+
+def test_intermagnet_adapter_rejects_unbounded_or_invalid_requests_before_network():
+    try:
+        fetch_intermagnet_field("TOOLONG","2026-01-01T00:00:00Z","2026-01-02T00:00:00Z")
+        assert False
+    except ValueError:
+        pass
+    try:
+        fetch_intermagnet_field("AAA","2026-01-01T00:00:00Z","2026-03-01T00:00:00Z")
+        assert False
+    except ValueError:
+        pass

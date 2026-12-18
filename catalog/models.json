@@ -276,6 +276,20 @@
         "modern_hopfield_paper": "https://mlanthology.org/iclr/2021/ramsauer2021iclr-hopfield/",
         "contextual_thompson_sampling": "https://proceedings.mlr.press/v28/agrawal13.pdf",
         "synthetic_detection_review": "https://link.springer.com/article/10.1007/s44163-026-02820-w"
+      },
+      "reference_configuration": {
+        "input_dim": 32,
+        "fiber_dim": 16,
+        "num_trees": 3,
+        "tree_depth": 3,
+        "num_classes": 4
+      },
+      "parameter_assessment": {
+        "trainable_parameters": 1936,
+        "ternary_layer_parameters": 1056,
+        "non_ternary_parameters": 880,
+        "fp32_parameter_bytes": 7744,
+        "arithmetic_note": "FP32 storage is the actual supplied implementation. The ternary count describes values quantised during forward only; no packed ternary storage or low-bit inference kernel is implemented."
       }
     }
   ]

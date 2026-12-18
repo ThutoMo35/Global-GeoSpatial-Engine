@@ -362,7 +362,10 @@ def read_asset_metadata(asset_id: str) -> dict[str, Any]:
 
 def image_asset_path(asset_id: str) -> Path:
     metadata = read_asset_metadata(asset_id)
-    extension = "jpg" if metadata["output_format"] == "jpeg" else metadata["output_format"]
+    output_format = metadata.get("output_format")
+    if output_format not in FORMATS:
+        raise FileNotFoundError("image asset not found")
+    extension = "jpg" if output_format == "jpeg" else output_format
     path = Path(os.getenv("GGE_IMAGE_OUTPUT_DIR", "var/generated/images")) / f"{asset_id}.{extension}"
     if not path.is_file():
         raise FileNotFoundError("image asset not found")

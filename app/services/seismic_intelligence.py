@@ -198,10 +198,13 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
     if observation_years is not None:
         if observation_years <= 0:
             raise ValueError("observation_years must be positive")
-        rate = len(complete)/observation_years
-        result["annual_rate_above_completeness"] = rate
-        result["poisson_probability_next_year"] = 1 - math.exp(-rate)
-        result["poisson_model_warning"] = "Stationary catalogue-rate baseline only; not a fault-based PSHA or short-term earthquake prediction."
+        if typed_magnitude_count == len(mags) and len(magnitude_types) == 1:
+            rate = len(complete)/observation_years
+            result["annual_rate_above_completeness"] = rate
+            result["poisson_probability_next_year"] = 1 - math.exp(-rate)
+            result["poisson_model_warning"] = "Stationary catalogue-rate baseline only; not a fault-based PSHA or short-term earthquake prediction."
+        else:
+            result["poisson_model_warning"] = "Rate estimate withheld because magnitude-scale metadata are missing or mixed."
     mw_values = [float(e["magnitude"]) for e in events
                  if e.get("magnitude") is not None
                  and str(e.get("magnitude_type") or "").lower() in {"mw","mww","mwc","mwr","mwb","mwp"}]

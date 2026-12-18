@@ -2,8 +2,10 @@
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel, Field
 
 from app.services.data_workspace import ingest_records, list_records
@@ -13,6 +15,7 @@ from app.services.seismic_intelligence import (
     fetch_usgs_events,
     seismic_analysis,
 )
+from app.services.seismic_waveforms import analyse_waveform_bytes
 
 router = APIRouter(prefix="/hazards", tags=["natural-hazards"])
 
@@ -124,3 +127,25 @@ def aftershock_analysis(payload: AftershockRequest):
         return analyse_aftershock_decay(events, payload.mainshock_time)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@router.post("/seismic/waveforms/analyse")
+async def analyse_seismic_waveform(file: UploadFile = File(...), dataset: str = "seismic_waveform_qc"):
+    try:
+        content = await file.read(50 * 1024 * 1024 + 1)
+        result = analyse_waveform_bytes(content, file.filename or "waveform.mseed")
+        digest = hashlib.sha256(content).hexdigest()
+        result["content_sha256"] = digest
+        result["ledger"] = ingest_records(
+            dataset, "uploaded_waveform_qc",
+            [{"id": digest, "observed_at": datetime.now(timezone.utc).isoformat(),
+              "filename": result["filename"], "trace_count": result["trace_count"],
+              "traces": result["traces"], "content_sha256": digest}],
+        )
+        return result
+    except RuntimeError as exc:
+        raise HTTPException(status_code=501, detail=str(exc)) from exc
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        await file.close()

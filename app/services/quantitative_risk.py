@@ -169,14 +169,14 @@ def expected_shortfall(returns: Sequence[float], confidence: float = 0.95) -> di
     weighted_terms = []
     for loss in reversed(losses):
         weight = min(1.0, remaining)
-        weighted_terms.append(loss * weight)
+        weighted_terms.append(loss * (weight / tail_mass))
         remaining -= weight
         if remaining <= 1e-12:
             break
     if tail_mass <= 0.0 or remaining > 1e-9:
         raise ValueError("Unable to construct the empirical tail")
     weighted_loss = math.fsum(weighted_terms)
-    result = weighted_loss / tail_mass
+    result = weighted_loss
     if not math.isfinite(result):
         raise ValueError("Expected-shortfall calculation exceeded finite numeric range")
     return {

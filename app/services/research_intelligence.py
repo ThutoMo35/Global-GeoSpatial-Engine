@@ -119,8 +119,6 @@ def scrutinise_research(item: dict[str,Any]) -> dict:
 def critique_research(item: dict[str,Any]) -> dict:
     result=scrutinise_research(item)
     claims=item.get("claims",[]) if isinstance(item,dict) else []
-    sources=item.get("sources",[]) if isinstance(item,dict) else []
-    methods=item.get("methods",[]) if isinstance(item,dict) else []
     data=item.get("data",{}) if isinstance(item,dict) else {}
     prompts=[
       "What alternative explanations could produce the observed pattern?",

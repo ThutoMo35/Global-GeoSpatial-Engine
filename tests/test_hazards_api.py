@@ -1,0 +1,49 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_hazard_model_registry_is_public_and_classified():
+    response = client.get("/api/v1/hazards/models")
+    assert response.status_code == 200
+    data = response.json()
+    assert any(x["id"] == "earthquake" for x in data["natural_hazard_models"])
+    assert any(x["id"] == "psha" for x in data["seismic_theories_and_models"])
+    assert "not a claim that every model is implemented" in data["guardrail"]
+
+
+def test_seismic_concepts_endpoint():
+    response = client.get("/api/v1/hazards/seismic/concepts")
+    assert response.status_code == 200
+    assert any(x["id"] == "gutenberg_richter" for x in response.json()["concepts"])
+
+
+def test_seismic_ingestion_and_analysis_use_shared_workspace_ledger(monkeypatch, tmp_path):
+    monkeypatch.setenv("GGE_DATA_LEDGER_DB", str(tmp_path / "seismic.sqlite3"))
+    records = []
+    for index in range(25):
+        records.append({
+            "id": f"eq-{index}", "observed_at": f"2020-01-{(index % 28)+1:02d}T00:00:00+00:00",
+            "longitude": 25.0, "latitude": -25.0, "depth_km": 12.0,
+            "magnitude": 3.0 + (index % 5) * 0.2, "magnitude_type": "ml",
+        })
+    ingest = client.post("/api/v1/hazards/seismic/ingest", json={"records": records})
+    assert ingest.status_code == 200
+    assert ingest.json()["inserted"] == 25
+
+    events = client.get("/api/v1/hazards/seismic/events")
+    assert events.status_code == 200
+    assert events.json()["count"] == 25
+
+    analysis = client.post("/api/v1/hazards/seismic/analyse", json={
+        "completeness_magnitude": 2.5, "observation_years": 5,
+    })
+    assert analysis.status_code == 200
+    assert analysis.json()["analysis"]["summary"]["b_value"] is not None
+
+
+def test_seismic_poll_requires_explicit_window():
+    response = client.post("/api/v1/hazards/seismic/poll/usgs", json={"starttime":"2020-01-01"})
+    assert response.status_code == 422

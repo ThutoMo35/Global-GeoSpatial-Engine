@@ -111,3 +111,17 @@ def test_mixed_magnitude_scales_suppress_b_value_and_poisson_rate():
     assert result["b_value"] is None
     assert result["b_value_status"] == "mixed_magnitude_scales_require_homogenisation"
     assert "annual_rate_above_completeness" not in result
+
+
+def test_canonical_event_validation_requires_time_and_magnitude_scale():
+    from app.services.seismic_intelligence import validate_seismic_event_record
+    record = {
+        "id":"manual-1", "observed_at":"2026-12-18T10:00:00Z",
+        "longitude":25.3, "latitude":-24.9, "depth_km":8,
+        "magnitude":4.1,
+    }
+    with pytest.raises(ValueError, match="Magnitude scale/type"):
+        validate_seismic_event_record(record)
+    record["magnitude_type"] = "Mw"
+    clean = validate_seismic_event_record(record)
+    assert clean["longitude"] == 25.3

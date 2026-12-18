@@ -33,6 +33,7 @@ from app.api.routes.navigation import router as navigation_router
 from app.api.routes.images import router as images_router
 from app.api.routes.environmental_indicators import router as environmental_indicators_router
 from app.core.config import settings
+from app.core.stabilizer import runtime_diagnostics
 from app.core.errors import (
     http_exception_handler,
     unhandled_exception_handler,
@@ -88,7 +89,17 @@ app.include_router(environmental_indicators_router, prefix=settings.api_prefix)
 
 @app.get("/health", tags=["platform"])
 def health():
-    return {"status": "ok", "service": settings.service_name}
+    diagnostics = runtime_diagnostics()
+    return {"status": diagnostics["status"], "service": settings.service_name}
+
+
+@app.get("/health/ready", tags=["platform"])
+def readiness():
+    diagnostics = runtime_diagnostics()
+    if not diagnostics["ready"]:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=503, detail=diagnostics)
+    return diagnostics
 
 
 _FRONTEND = Path(__file__).resolve().parents[1] / "frontend"

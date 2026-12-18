@@ -47,3 +47,19 @@ def test_seismic_ingestion_and_analysis_use_shared_workspace_ledger(monkeypatch,
 def test_seismic_poll_requires_explicit_window():
     response = client.post("/api/v1/hazards/seismic/poll/usgs", json={"starttime":"2020-01-01"})
     assert response.status_code == 422
+
+
+def test_hazard_source_catalogue_endpoint():
+    response = client.get("/api/v1/hazards/sources")
+    assert response.status_code == 200
+    assert any(x["id"] == "usgs_comcat" for x in response.json()["sources"])
+
+
+def test_forecast_verification_api_returns_brier_and_detection_metrics():
+    response = client.post("/api/v1/hazards/forecast/verify", json={
+        "probabilities": [0.9, 0.8, 0.2, 0.1],
+        "observations": [1, 1, 0, 0],
+    })
+    assert response.status_code == 200
+    assert response.json()["brier_score"] < 0.1
+    assert response.json()["critical_success_index"] == 1

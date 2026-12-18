@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from app.services.executable_science import list_algorithms, execute_algorithm
 from app.services.data_providers import provider_catalogue
-from app.services.research_intelligence import discover, scrutinise_research, critique_research
+from app.services.research_intelligence import discover, scrutinise_research, critique_research, probe_research
 
 router=APIRouter(prefix="/research",tags=["research-and-scientific-computing"])
 
@@ -56,5 +56,13 @@ def scrutinise(payload: ResearchReview):
 def critique(payload: ResearchReview):
     try:
         return critique_research(payload.item)
+    except ValueError as exc:
+        raise HTTPException(status_code=422,detail=str(exc)) from exc
+
+
+@router.post("/probe")
+def probe(payload: ResearchReview):
+    try:
+        return probe_research(payload.item)
     except ValueError as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc

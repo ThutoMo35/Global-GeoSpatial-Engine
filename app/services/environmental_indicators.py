@@ -4,7 +4,7 @@ Inputs must already be harmonised to compatible units and quality-screened.
 These functions calculate indices; they do not validate source measurements.
 """
 from __future__ import annotations
-from math import isfinite, sqrt
+from math import isfinite, log
 from typing import Any
 
 INDICATORS = [
@@ -80,7 +80,7 @@ def calculate(indicator_id: str, values: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(counts,list) or not counts or len(counts)>10000: raise ValueError("counts must be a non-empty list of at most 10000 values")
         nums=[_number({"v":x},"v") for x in counts]
         if any(x<0 for x in nums) or sum(nums)<=0: raise ValueError("counts must be non-negative with positive total")
-        total=sum(nums); result=-sum((x/total)*__import__("math").log(x/total) for x in nums if x>0)
+        total=sum(nums); result=-sum((x/total)*log(x/total) for x in nums if x>0)
     else: raise ValueError("Unknown or not-yet-implemented indicator")
     if not isfinite(result): raise ValueError("calculation produced a non-finite result")
     return {"indicator_id":indicator_id,"value":result,"status":"calculated","source_values":values,"notice":"Mathematical result only; no source quality, threshold, ecological status or regulatory compliance is inferred."}

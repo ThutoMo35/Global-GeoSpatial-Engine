@@ -63,3 +63,11 @@ def test_forecast_verification_api_returns_brier_and_detection_metrics():
     assert response.status_code == 200
     assert response.json()["brier_score"] < 0.1
     assert response.json()["critical_success_index"] == 1
+
+
+def test_waveform_endpoint_rejects_unsupported_format_without_optional_parser():
+    response = client.post(
+        "/api/v1/hazards/seismic/waveforms/analyse",
+        files={"file": ("notes.txt", b"not a waveform", "text/plain")},
+    )
+    assert response.status_code == 422

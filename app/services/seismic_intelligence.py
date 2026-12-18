@@ -53,12 +53,24 @@ NATURAL_HAZARD_MODELS = [
     {"id":"cold_wave","name":"Cold wave/frost","models":["temperature anomaly","wind chill","frost probability models"],"metrics":["minimum_temperature_c","wind_chill_c","frost_days","duration_days","exposure"]},
     {"id":"coastal_erosion","name":"Coastal erosion/storm surge","models":["shoreline change rates","Bruun-rule screening","wave-runup models","hydrodynamic coastal inundation"],"metrics":["shoreline_change_myr","significant_wave_height_m","runup_m","surge_m","erosion_rate","assets_at_risk"]},
     {"id":"avalanche","name":"Snow avalanche","models":["snowpack stability","snow-cover energy balance","avalanche terrain models"],"metrics":["new_snow_cm","snow_water_equivalent_mm","slope_deg","stability_index","release_probability","runout_zone"]},
+    {"id":"sinkhole","name":"Sinkhole/ground collapse","models":["karst susceptibility","groundwater drawdown and subsidence models","InSAR deformation monitoring"],"metrics":["subsidence_mm_yr","groundwater_level_m","cavity_susceptibility","deformation_rate"]},
+    {"id":"dust_storm","name":"Dust storm / sandstorm","models":["wind erosion threshold","dust emission schemes","aerosol transport and dispersion"],"metrics":["wind_speed_ms","soil_erodibility","vegetation_cover_percent","PM10","dust_optical_depth","visibility_km"]},
+    {"id":"glacial_lake_outburst","name":"Glacial lake outburst flood","models":["lake-volume estimation","dam-breach hydraulics","hydrodynamic flood routing"],"metrics":["lake_volume_m3","dam_freeboard_m","breach_discharge_m3s","arrival_time_min","inundation_depth_m"]},
+    {"id":"compound_cascading","name":"Compound and cascading hazards","models":["multi-hazard event trees","Bayesian networks","system dynamics","copula dependence models","cascading infrastructure failure"],"metrics":["joint_probability","conditional_probability","dependency_strength","cascading_failure_probability","multi_hazard_exposure","compound_return_period"]},
 ]
 
 def concept_catalogue() -> dict[str, Any]:
     return {
         "seismic_theories_and_models": SEISMIC_CONCEPTS,
         "natural_hazard_models": NATURAL_HAZARD_MODELS,
+        "forecast_verification_metrics": [
+            "Brier score", "Brier skill score", "logarithmic score", "CRPS",
+            "reliability/calibration curve", "sharpness", "ROC-AUC", "precision",
+            "recall/probability of detection", "false alarm ratio", "critical success index",
+            "F1 score", "balanced accuracy", "MAE", "RMSE", "mean bias",
+            "NSE", "KGE", "POD", "FAR", "CSI", "lead time", "spatial overlap/IoU",
+            "prediction interval coverage", "ensemble spread-skill ratio",
+        ],
         "cross_cutting_prediction_frameworks": [
             "Bayesian inference", "frequentist estimation", "state-space/Kalman filtering",
             "ARIMA/SARIMA", "generalized additive models", "random forests",
@@ -234,4 +246,56 @@ def seismic_analysis(events: list[dict[str, Any]], completeness_magnitude: float
         "limitations":["No exact earthquake prediction.","No ground-motion map without a validated GMPE, source model, site conditions and required inputs.",
                        "No public early-warning capability; this service consumes catalogued events, which may arrive after shaking.",
                        "No hazard or impact result is certified for engineering or emergency operations."],
+    }
+
+
+def forecast_verification(probabilities: list[float], observations: list[int],
+                          decision_threshold: float = 0.5) -> dict[str, Any]:
+    """Verify binary probabilistic hazard forecasts against observed outcomes."""
+    if not probabilities or len(probabilities) != len(observations):
+        raise ValueError("probabilities and observations must have equal non-zero lengths")
+    if len(probabilities) > 100000:
+        raise ValueError("At most 100000 forecast-observation pairs are supported")
+    if not 0 < decision_threshold < 1:
+        raise ValueError("decision_threshold must be between 0 and 1")
+    if any(not 0 <= float(p) <= 1 for p in probabilities):
+        raise ValueError("All forecast probabilities must be between 0 and 1")
+    if any(int(y) not in (0, 1) or y != int(y) for y in observations):
+        raise ValueError("Observations must be binary 0/1 values")
+    n = len(probabilities)
+    p = [float(x) for x in probabilities]
+    y = [int(x) for x in observations]
+    brier = sum((p[i]-y[i])**2 for i in range(n))/n
+    eps = 1e-15
+    log_score = -sum(y[i]*math.log(max(eps,p[i]))+(1-y[i])*math.log(max(eps,1-p[i])) for i in range(n))/n
+    predicted = [int(x >= decision_threshold) for x in p]
+    tp = sum(a == 1 and b == 1 for a,b in zip(predicted,y))
+    tn = sum(a == 0 and b == 0 for a,b in zip(predicted,y))
+    fp = sum(a == 1 and b == 0 for a,b in zip(predicted,y))
+    fn = sum(a == 0 and b == 1 for a,b in zip(predicted,y))
+    precision = tp/(tp+fp) if tp+fp else None
+    recall = tp/(tp+fn) if tp+fn else None
+    far = fp/(tp+fp) if tp+fp else None
+    csi = tp/(tp+fp+fn) if tp+fp+fn else None
+    f1 = 2*precision*recall/(precision+recall) if precision is not None and recall is not None and precision+recall else None
+    bins = []
+    for lower in [i/10 for i in range(10)]:
+        members = [i for i,x in enumerate(p) if lower <= x < lower+0.1 or (lower == 0.9 and x == 1)]
+        if members:
+            bins.append({"lower":lower,"upper":round(lower+0.1,1),"count":len(members),
+                         "mean_forecast_probability":sum(p[i] for i in members)/len(members),
+                         "observed_frequency":sum(y[i] for i in members)/len(members)})
+    climatology = sum(y)/n
+    reference = sum((climatology-v)**2 for v in y)/n
+    return {
+        "sample_count":n,"event_prevalence":climatology,"brier_score":brier,
+        "brier_skill_score":1-brier/reference if reference > 0 else None,
+        "mean_log_loss":log_score,"decision_threshold":decision_threshold,
+        "confusion_matrix":{"true_positive":tp,"true_negative":tn,"false_positive":fp,"false_negative":fn},
+        "precision":precision,"probability_of_detection_recall":recall,
+        "false_alarm_ratio":far,"critical_success_index":csi,"f1_score":f1,
+        "calibration_bins":bins,
+        "limitations":["Scores evaluate supplied forecasts only; they do not validate the forecast-generation model.",
+                       "Use time-ordered out-of-sample evaluation and account for class imbalance, spatial dependence and event rarity.",
+                       "A Brier skill score is undefined when the climatological reference score is zero."],
     }

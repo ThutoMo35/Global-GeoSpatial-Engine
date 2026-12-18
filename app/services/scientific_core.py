@@ -133,6 +133,12 @@ METHODS=[
  {"id":"NUM-MAT-001","name":"Dense matrix multiplication","status":"executable","test":"test_optimisation_and_matrix"},
  {"id":"VAL-UNC-001","name":"Monte Carlo uncertainty","status":"executable","test":"test_uncertainty_sensitivity_and_manifest"},
  {"id":"VAL-SENS-001","name":"Finite difference sensitivity","status":"executable","test":"test_uncertainty_sensitivity_and_manifest"},
+ {"id":"GGE-RISK-001","name":"Sharpe ratio","status":"executable","algorithm_id":"GGE-RISK-001","implementation":"app.services.quantitative_risk.sharpe_ratio","test":"tests/test_quantitative_risk.py::test_sharpe_uses_period_excess_returns_and_sample_volatility"},
+ {"id":"GGE-RISK-002","name":"Sortino ratio","status":"executable","algorithm_id":"GGE-RISK-002","implementation":"app.services.quantitative_risk.sortino_ratio","test":"tests/test_quantitative_risk.py::test_sortino_downside_deviation_uses_all_observations"},
+ {"id":"GGE-RISK-003","name":"Maximum drawdown","status":"executable","algorithm_id":"GGE-RISK-003","implementation":"app.services.quantitative_risk.maximum_drawdown","test":"tests/test_quantitative_risk.py::test_maximum_drawdown_includes_initial_wealth_peak"},
+ {"id":"GGE-RISK-004","name":"Historical value at risk","status":"executable","algorithm_id":"GGE-RISK-004","implementation":"app.services.quantitative_risk.historical_var","test":"tests/test_quantitative_risk.py::test_historical_var_uses_linear_empirical_quantile"},
+ {"id":"GGE-RISK-005","name":"Historical expected shortfall","status":"executable","algorithm_id":"GGE-RISK-005","implementation":"app.services.quantitative_risk.expected_shortfall","test":"tests/test_quantitative_risk.py::test_expected_shortfall_uses_fractional_tail_weight"},
+ {"id":"GGE-RISK-006","name":"Benchmark beta","status":"executable","algorithm_id":"GGE-RISK-006","implementation":"app.services.quantitative_risk.beta","test":"tests/test_quantitative_risk.py::test_beta_known_linear_relationship"},
  {"id":"THM-DIV-001","name":"Gauss divergence theorem","status":"reference_only"},
  {"id":"THM-STK-001","name":"Stokes theorem","status":"reference_only"},
  {"id":"THM-BUCK-001","name":"Buckingham Pi theorem","status":"reference_only"}]

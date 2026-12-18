@@ -21,6 +21,13 @@ The default dashboard must stay operational, not academic. It should expose only
 
 Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
+## Research discovery and ecological theory
+- Scholarly source catalogue: `catalog/research_sources.json` (Crossref, OpenAlex, Semantic Scholar, PubMed, Europe PMC, DOAJ, OpenAIRE, DataCite, Zenodo, OSF, arXiv, bioRxiv/medRxiv, GBIF literature, Scopus and Web of Science).
+- Research discovery: `GET /api/v1/research/discovery`.
+- Existing research probing, scrutiny and critique: `POST /api/v1/research/probe`, `/scrutinise`, `/critique`.
+- Ecological concepts and model catalogue: `GET /api/v1/ecology/concepts`; limited model calculations: `POST /api/v1/ecology/models/apply`.
+- See [Research Discovery, Scrutiny and Ecological Theory](docs/RESEARCH_DISCOVERY_AND_ECOLOGICAL_THEORY.md).
+
 ## Environmental intelligence and data hub
 - Cross-domain measurement registry: `catalog/environmental_indicators.json`.
 - Global and Botswana environmental raster/vector/digital map source catalogue: `catalog/environmental_datasets.json`.

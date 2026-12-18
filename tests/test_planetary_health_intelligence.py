@@ -1,3 +1,4 @@
+import pytest
 from app.services.planetary_health_intelligence import (
     assess_relative_safety, catalogue, combinatorial_signal_review,
     guardrail_assessment, trend_analysis, validate_observation, fetch_intermagnet_field,
@@ -17,11 +18,8 @@ def test_observation_requires_timezone_and_domain():
     item=validate_observation(observation(12,"2026-01-01T00:00:00+02:00"))
     assert item["domain"]=="environmental"
     bad=observation(12,"2026-01-01T00:00:00")
-    try:
+    with pytest.raises(ValueError):
         validate_observation(bad)
-        assert False
-    except ValueError:
-        pass
 
 def test_trend_and_robust_outlier_screening():
     rows=[observation(v,f"2026-01-0{i+1}T00:00:00Z") for i,v in enumerate([1,2,3,4,5,100])]
@@ -50,13 +48,7 @@ def test_combinations_are_explicitly_non_causal():
     assert "does not establish causality" in result["interpretation"]
 
 def test_intermagnet_adapter_rejects_unbounded_or_invalid_requests_before_network():
-    try:
+    with pytest.raises(ValueError):
         fetch_intermagnet_field("TOOLONG","2026-01-01T00:00:00Z","2026-01-02T00:00:00Z")
-        assert False
-    except ValueError:
-        pass
-    try:
+    with pytest.raises(ValueError):
         fetch_intermagnet_field("AAA","2026-01-01T00:00:00Z","2026-03-01T00:00:00Z")
-        assert False
-    except ValueError:
-        pass

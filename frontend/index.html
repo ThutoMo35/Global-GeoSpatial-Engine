@@ -14,20 +14,113 @@ button:disabled{opacity:.5;cursor:wait}input,textarea,select{font:inherit;width:
 textarea{min-height:130px;resize:vertical}button.secondary{background:#526777}.muted{color:#617382;font-size:13px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;border-radius:8px;max-height:360px;overflow:auto;font-size:12px}
 .status{font-weight:700}#message{margin:16px 0;white-space:pre-wrap}.foot{margin:26px 0;color:#617382;font-size:12px}
+
+/* User-first navigation shell */
+:root{scroll-behavior:smooth;scroll-padding-top:88px}
+body{min-height:100vh}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:12px 18px;box-shadow:0 2px 12px #10243a18}
+.top-brand{min-width:220px}.top h1{font-size:19px;margin:0}.top .sub{font-size:12px}
+.top-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap}
+.top-actions input{width:min(34vw,300px);margin:0;background:#fff;color:#172b3a}
+.top-actions button,.top button{padding:9px 12px}
+.app-sidebar{position:fixed;z-index:25;left:0;top:62px;bottom:0;width:248px;overflow:auto;background:#fff;border-right:1px solid #dce4ea;padding:16px 12px;transition:transform .2s ease}
+.nav-caption{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#718392;font-weight:750;padding:12px 10px 6px}
+.app-sidebar a{display:flex;align-items:center;gap:10px;color:#294356;text-decoration:none;padding:10px;border-radius:9px;font-size:13px;font-weight:600}
+.app-sidebar a:hover,.app-sidebar a.active{background:#eaf2f7;color:#0b557f}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:#79a6bf;flex:none}
+main{max-width:none;margin:0 0 0 248px;padding:24px clamp(16px,3vw,42px)}
+main>.intro{margin:0 0 18px}
+main>.grid{max-width:1400px}
+#message{max-width:1400px}
+.foot{max-width:1400px}
+.card{scroll-margin-top:86px}
+.card h2{display:flex;align-items:center;gap:8px}
+.card .hint{color:#617382;font-size:13px}
+.tool-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tool-row>*{flex:0 0 auto}
+.result-link{display:inline-block;margin:8px 8px 0 0;color:#145b83;font-weight:650}
+.status-pill{display:inline-flex;align-items:center;gap:7px;border-radius:99px;padding:5px 10px;background:#e6f5ec;color:#17613a;font-size:12px;font-weight:750}
+.status-pill.offline{background:#fff0e8;color:#93421d}
+#backTop{position:fixed;right:20px;bottom:20px;z-index:20;border-radius:99px;box-shadow:0 4px 16px #10243a30}
+body.compact main{padding-top:14px}body.compact .card{padding:13px}body.compact .grid{gap:10px}
+body.dark{background:#101c27;color:#e5edf3}body.dark .app-sidebar,body.dark .card{background:#182a39;color:#e5edf3;border-color:#30495b}
+body.dark .app-sidebar a{color:#d6e3ec}body.dark .app-sidebar a:hover,body.dark .app-sidebar a.active{background:#284457;color:#fff}
+body.dark input,body.dark textarea,body.dark select{background:#10202d;color:#e5edf3;border-color:#496173}
+body.dark pre{background:#10202d;color:#d9e6ef}body.dark .muted,body.dark .hint,body.dark .foot{color:#a9bdcb}
+body.dark .card .muted{color:#a9bdcb}body.dark .top{background:#091723}
+body.dark .top-actions input{background:#fff;color:#172b3a}
+body.dark .link{color:#fff}
+#searchEmpty{display:none;padding:18px;color:#617382}
+.skip-link{position:absolute;left:-999px;top:8px;z-index:50;background:#fff;color:#123;padding:10px}
+.skip-link:focus{left:8px}
+@media(max-width:900px){
+ .app-sidebar{transform:translateX(-105%);top:58px;box-shadow:8px 0 24px #10243a18}
+ body.nav-open .app-sidebar{transform:translateX(0)}
+ main{margin-left:0;padding:18px 14px}
+ .top{padding:10px 12px}.top-brand{min-width:0}.top .sub{display:none}
+ .top-actions input{width:min(42vw,220px)}
+}
+@media(max-width:520px){
+ .top{gap:8px}.top h1{font-size:16px}.top-actions{gap:5px}
+ .top-actions input{width:100%;order:3;flex-basis:100%}
+ .top-actions button{padding:8px 9px;font-size:12px}
+ .top{flex-wrap:wrap}.top-brand{flex:1}
+ .app-sidebar{top:96px}
+}
 </style></head>
 <body>
-<header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Global geospatial intelligence · research · analysis · discovery</div></header>
-<main>
+<a class="skip-link" href="#workspace">Skip to workspace</a>
+<header class="top">
+  <button id="menuToggle" class="secondary" aria-label="Toggle navigation" aria-expanded="false" title="Open navigation">☰</button>
+  <div class="top-brand"><h1>Global GeoSpatial Engine</h1><div class="sub">Your geospatial workspace</div></div>
+  <div class="top-actions">
+    <input id="globalSearch" type="search" aria-label="Search workspace tools" placeholder="Find a tool…  ( / )">
+    <button id="themeToggle" class="secondary" title="Switch light or dark theme" aria-label="Switch theme">◐</button>
+    <button id="densityToggle" class="secondary" title="Toggle compact layout">↕</button>
+    <button id="topRefresh" title="Refresh system status">↻ Refresh</button>
+  </div>
+</header>
+<aside class="app-sidebar" aria-label="Workspace navigation">
+  <div class="nav-caption">Workspace</div>
+  <a href="#healthCard" class="active"><span class="nav-dot"></span>Overview & system health</a>
+  <a href="#navigationCard"><span class="nav-dot"></span>Navigation & map exchange</a>
+  <a href="#workflowCard"><span class="nav-dot"></span>Projects & workflows</a>
+  <a href="#devicesCard"><span class="nav-dot"></span>Devices & connections</a>
+  <div class="nav-caption">Explore & analyse</div>
+  <a href="#earthCard"><span class="nav-dot"></span>Earth & environment</a>
+  <a href="#pollutionCard"><span class="nav-dot"></span>Pollution & public health</a>
+  <a href="#archaeologyCard"><span class="nav-dot"></span>Archaeological discovery</a>
+  <a href="#dataCard"><span class="nav-dot"></span>Data profiler</a>
+  <a href="#connectivityCard"><span class="nav-dot"></span>System integrations</a>
+  <a href="#cbnrmCard"><span class="nav-dot"></span>Community workspace</a>
+  <div class="nav-caption">Create & manage</div>
+  <a href="#imageCard"><span class="nav-dot"></span>Image studio</a>
+  <a href="#uploadCard"><span class="nav-dot"></span>Documents</a>
+  <a href="#countryCard"><span class="nav-dot"></span>Country & language</a>
+  <a href="/docs" target="_blank" rel="noopener"><span class="nav-dot"></span>API documentation ↗</a>
+</aside>
+<main id="workspace">
+<section class="intro">
+  <div class="status-pill" id="overallStatus"><span>●</span> Checking system…</div>
+  <h2 style="margin:12px 0 4px">Welcome to your workspace</h2>
+  <p class="muted" style="margin:0">Use the navigation on the left, search for a tool, or choose a quick action. Advanced processing stays in the background.</p>
+  <div class="tool-row" style="margin-top:12px">
+    <a class="link" href="#navigationCard">Open navigation</a>
+    <a class="link" href="#earthCard">Explore Earth data</a>
+    <a class="link" href="#imageCard">Create an image</a>
+    <a class="link" href="#workflowCard">Start a project</a>
+  </div>
+</section>
 <section class="grid">
-<article class="card"><h2>System health</h2><p class="status" id="health">Checking services…</p><p class="muted" id="version">Connecting to backend</p><button id="refresh">Refresh status</button></article>
-<article class="card"><h2>Platform capabilities</h2><p class="muted">Discover API capabilities, country profiles and runtime status.</p><button id="info">Load platform info</button> <button class="secondary" id="java">Check Java</button><pre id="systemResult">No request yet.</pre></article>
-<article class="card"><h2>Data catalogue</h2><p class="muted">Inspect available archaeological and cultural heritage data providers.</p><button id="providers">Load providers</button><pre id="providerResult">No request yet.</pre></article>
-<article class="card"><h2>Archaeological discovery</h2><label for="archQuery">Search terms</label><input id="archQuery" value="archaeological survey" maxlength="300">
+<article class="card" id="healthCard"><h2>System health</h2><p class="status" id="health">Checking services…</p><p class="muted" id="version">Connecting to backend</p><button id="refresh">Refresh status</button></article>
+<article class="card" id="systemCard"><h2>Platform capabilities</h2><p class="muted">Discover API capabilities, country profiles and runtime status.</p><button id="info">Load platform info</button> <button class="secondary" id="java">Check Java</button><pre id="systemResult">No request yet.</pre></article>
+<article class="card" id="catalogueCard"><h2>Data catalogue</h2><p class="muted">Inspect available archaeological and cultural heritage data providers.</p><button id="providers">Load providers</button><pre id="providerResult">No request yet.</pre></article>
+<article class="card" id="archaeologyCard"><h2>Archaeological discovery</h2><label for="archQuery">Search terms</label><input id="archQuery" value="archaeological survey" maxlength="300">
 <label for="archProvider">Provider</label><select id="archProvider"><option value="open_context">Open Context</option><option value="europeana">Europeana (API key required)</option></select>
 <label for="bbox">WGS84 bounding box (optional: west,south,east,north)</label><input id="bbox" placeholder="e.g. 20,-27,30,-17">
 <label for="years">Chronology (optional: start year,end year)</label><input id="years" placeholder="e.g. -500,1800">
 <button id="archSearch">Search archaeology</button><pre id="archResult">Search results will appear here.</pre></article>
-<article class="card"><h2>Pollution & public health</h2><p class="muted">Query OpenAQ station readings or WHO aggregate health indicators. OpenAQ requires OPENAQ_API_KEY on the server.</p>
+<article class="card" id="pollutionCard"><h2>Pollution & public health</h2><p class="muted">Query OpenAQ station readings or WHO aggregate health indicators. OpenAQ requires OPENAQ_API_KEY on the server.</p>
 <label for="pollCountry">Country (ISO-2 for air quality, ISO-3 for WHO)</label><input id="pollCountry" value="BW" maxlength="3">
 <label for="pollParameter">Pollutant</label><select id="pollParameter"><option value="pm25">PM2.5</option><option value="pm10">PM10</option><option value="no2">NO2</option><option value="so2">SO2</option><option value="o3">Ozone</option><option value="co">CO</option><option value="bc">Black carbon</option></select>
 <button id="pollSearch">Fetch pollution datapoints</button>
@@ -39,24 +132,64 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label>High / worst-case assumption</label><input id="scHigh" type="number" value="35" step="any">
 <label>Threshold</label><input id="scThreshold" type="number" value="25" step="any">
 <button id="scenario">Calculate exceedance probability</button><pre id="scenarioResult">No scenario calculated.</pre></article>
-<article class="card"><h2>SDGs, environment and Earth intelligence</h2><p class="muted">Explore UN SDGs, weather, geology, environmental aspects, legislation and time-series pattern recognition.</p><button id="earthCatalogue">Load aspects, laws & providers</button><button id="sdgGoals" class="secondary">Load SDG goals</button><pre id="earthResult">No request yet.</pre>
+<article class="card" id="earthCard"><h2>SDGs, environment and Earth intelligence</h2><p class="muted">Explore UN SDGs, weather, geology, environmental aspects, legislation and time-series pattern recognition.</p><button id="earthCatalogue">Load aspects, laws & providers</button><button id="sdgGoals" class="secondary">Load SDG goals</button><pre id="earthResult">No request yet.</pre>
 <label for="earthLat">Latitude</label><input id="earthLat" type="number" value="-24.65" step="any">
 <label for="earthLon">Longitude</label><input id="earthLon" type="number" value="25.91" step="any">
 <button id="weatherBtn">Weather forecast</button><button id="geologyBtn" class="secondary">Geological context</button><pre id="earthSpatialResult">Choose weather or geology.</pre>
 <label for="patternValues">Ordered numeric observations (comma-separated)</label><textarea id="patternValues">10,10,11,9,10,12,11,10,10,35</textarea><button id="patternBtn">Recognise patterns</button><pre id="patternResult">No pattern analysis.</pre></article>
-<article class="card"><h2>System connectivity</h2><p class="muted">Discover protocols and candidate integrations. Registration validation does not connect systems.</p><button id="connectors">Discover connectors</button><pre id="connectorResult">No request yet.</pre></article>
-<article class="card"><h2>Botswana CBNRM workspace</h2><p class="muted">Community-based natural resource management: local resource planning, governance, livelihoods, benefit-sharing and monitoring.</p><button id="cbnrm">Open Botswana CBNRM profile</button><pre id="cbnrmResult">No request yet.</pre></article>
-<article class="card"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
+<article class="card" id="connectivityCard"><h2>System connectivity</h2><p class="muted">Discover protocols and candidate integrations. Registration validation does not connect systems.</p><button id="connectors">Discover connectors</button><pre id="connectorResult">No request yet.</pre></article>
+<article class="card" id="cbnrmCard"><h2>Botswana CBNRM workspace</h2><p class="muted">Community-based natural resource management: local resource planning, governance, livelihoods, benefit-sharing and monitoring.</p><button id="cbnrm">Open Botswana CBNRM profile</button><pre id="cbnrmResult">No request yet.</pre></article>
+<article class="card" id="dataCard"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
 <textarea id="records" spellcheck="false">[
   {"rain_mm": 12.5, "station": "A"},
   {"rain_mm": 18.2, "station": "A"},
   {"rain_mm": null, "station": "B"}
 ]</textarea>
 <button id="profile">Profile dataset</button><pre id="profileResult">Awaiting data.</pre></article>
-<article class="card"><h2>Quarantined document intake</h2><p class="muted">UTF-8 TXT, MD, CSV or JSON; maximum 10 MiB. Uploaded documents remain quarantined.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><button id="upload">Upload file</button><pre id="uploadResult">No upload yet.</pre></article>
-<article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card" id="uploadCard"><h2>Quarantined document intake</h2><p class="muted">UTF-8 TXT, MD, CSV or JSON; maximum 10 MiB. Uploaded documents remain quarantined.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><button id="upload">Upload file</button><pre id="uploadResult">No upload yet.</pre></article>
+<article class="card" id="countryCard"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+
+<article class="card" id="navigationCard">
+<h2>Navigation & map exchange</h2>
+<p class="muted">Import or export your tracks and spatial features. Supported formats: GeoJSON, GPX 1.1 and KML 2.2. This exchanges data; it does not connect a device or calculate driving routes.</p>
+<label for="navFormat">File format</label><select id="navFormat"><option value="geojson">GeoJSON</option><option value="gpx">GPX</option><option value="kml">KML</option></select>
+<label for="navFile">Choose a navigation file</label><input id="navFile" type="file" accept=".json,.geojson,.gpx,.kml,.xml">
+<div class="tool-row"><button id="navImport">Import file</button><button id="navPolicy" class="secondary">View navigation policy</button></div>
+<label for="navExportData">Export a GeoJSON FeatureCollection</label>
+<textarea id="navExportData" spellcheck="false">{"type":"FeatureCollection","features":[]}</textarea>
+<button id="navExport" class="secondary">Validate & export</button><pre id="navResult">Ready. Choose an action.</pre>
+</article>
+<article class="card" id="workflowCard">
+<h2>Projects & guided workflows</h2>
+<p class="muted">Start a structured project. GGE keeps evidence and approval gates visible; creating a workflow does not silently approve research or execute external actions.</p>
+<label for="projectName">Project name</label><input id="projectName" maxlength="200" value="New GGE project">
+<label for="projectObjective">What do you want to achieve?</label><textarea id="projectObjective" maxlength="2000" placeholder="Describe the project objective in plain language."></textarea>
+<label for="projectMode">Workflow mode</label><select id="projectMode"><option value="linear">Guided steps</option><option value="custom">Custom definition (if configured)</option></select>
+<div class="tool-row"><button id="startWorkflow">Start project</button><button id="workflowCatalogue" class="secondary">View workflow templates</button></div>
+<pre id="workflowResult">No project started.</pre>
+</article>
+<article class="card" id="devicesCard">
+<h2>Devices & connections</h2>
+<p class="muted">Check local device visibility and safe connection rules. Discovery is passive; it does not pair, connect or change device settings.</p>
+<div class="tool-row"><button id="deviceDiscover">Discover available devices</button><button id="devicePolicy" class="secondary">View safety controls</button></div>
+<pre id="deviceResult">No device check yet.</pre>
+</article>
+<article class="card" id="imageCard">
+<h2>Image studio · 4K / 8K</h2>
+<p class="muted">Generate maps for presentations, illustrations and concept imagery. Generated pictures are not authoritative geospatial data or survey evidence.</p>
+<div id="imageStatus" class="status-pill offline">Checking image service…</div>
+<label for="imagePrompt">Describe the image</label><textarea id="imagePrompt" maxlength="12000" placeholder="Example: A high-detail, scientifically styled illustration of a Botswana river catchment, showing terrain, vegetation and watercourses."></textarea>
+<label for="imageModel">Image model</label><select id="imageModel"><option value="gpt-image-2.6-sunburst">Sunburst · detailed output</option><option value="gpt-image-2.6-flare">Flare · faster output</option></select>
+<label for="imageSize">Output size</label><select id="imageSize"><option value="3840x2160">4K landscape · 3840 × 2160</option><option value="2160x3840">4K portrait · 2160 × 3840</option><option value="7680x4320">8K landscape · tiled</option><option value="4320x7680">8K portrait · tiled</option><option value="7680x7680">8K square · tiled</option></select>
+<label for="imageQuality">Quality</label><select id="imageQuality"><option value="max">Maximum</option><option value="high">High</option><option value="xhigh">Extra high</option><option value="medium">Medium</option></select>
+<label for="imageFormat">File format</label><select id="imageFormat"><option value="png">PNG</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select>
+<label><input id="imageCostConfirm" type="checkbox" style="width:auto"> I understand 8K generation makes 6 or 9 separately billed image requests.</label>
+<button id="generateImage" disabled>Generate image</button><pre id="imageResult">Image generation status will appear here.</pre>
+</article>
 </section>
+<div id="searchEmpty" role="status" aria-live="polite"></div>
 <div id="message" role="status" aria-live="polite"></div>
+<button id="backTop" class="secondary" title="Back to top" aria-label="Back to top">↑ Top</button>
 <p class="foot">GGE decision-support platform · Verify source rights, provenance and uncertainty. Research leads are not confirmed findings. Copyright © 2026 ACM Studios Botswana.</p>
 </main>
 <script>
@@ -64,7 +197,7 @@ const $=id=>document.getElementById(id);
 async function api(path,options){const response=await fetch(path,options);const body=await response.json().catch(()=>({detail:'Non-JSON response'}));if(!response.ok)throw new Error(body.detail||body.message||('HTTP '+response.status));return body;}
 function show(id,data){$(id).textContent=JSON.stringify(data,null,2);}
 async function action(buttonId,resultId,fn){const b=$(buttonId);b.disabled=true;$(resultId).textContent='Working…';try{show(resultId,await fn());}catch(e){$(resultId).textContent='Request failed: '+e.message;}finally{b.disabled=false;}}
-async function refresh(){try{const d=await api('/health');$('health').textContent=d.status==='ok'?'Online':'Needs attention';$('version').textContent=d.service||'GGE backend';}catch(e){$('health').textContent='Unavailable';$('version').textContent=e.message;}}
+async function refresh(){try{const d=await api('/health');const online=d.status==='ok';$('health').textContent=online?'Online':'Needs attention';$('version').textContent=d.service||'GGE backend';$('overallStatus').textContent=online?'● System online':'● System needs attention';$('overallStatus').classList.toggle('offline',!online);}catch(e){$('health').textContent='Unavailable';$('version').textContent=e.message;$('overallStatus').textContent='● System unavailable';$('overallStatus').classList.add('offline');}}
 $('refresh').onclick=refresh;
 $('info').onclick=()=>action('info','systemResult',()=>api('/api/v1/info'));
 $('java').onclick=()=>action('java','systemResult',()=>api('/api/v1/sdk/java'));
@@ -83,4 +216,33 @@ $('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/en
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
 refresh();
+
+/* User-friendly navigation and system controls */
+const navLinks=[...document.querySelectorAll('.app-sidebar a[href^="#"]')];
+const cards=[...document.querySelectorAll('article.card')];
+$('menuToggle').onclick=()=>{document.body.classList.toggle('nav-open');$('menuToggle').setAttribute('aria-expanded',document.body.classList.contains('nav-open')?'true':'false');};
+navLinks.forEach(link=>link.addEventListener('click',()=>{navLinks.forEach(item=>item.classList.remove('active'));link.classList.add('active');document.body.classList.remove('nav-open');$('menuToggle').setAttribute('aria-expanded','false');}));
+$('themeToggle').onclick=()=>{document.body.classList.toggle('dark');localStorage.setItem('gge-theme',document.body.classList.contains('dark')?'dark':'light');};
+if(localStorage.getItem('gge-theme')==='dark')document.body.classList.add('dark');
+$('densityToggle').onclick=()=>{document.body.classList.toggle('compact');localStorage.setItem('gge-compact',document.body.classList.contains('compact')?'1':'0');};
+if(localStorage.getItem('gge-compact')==='1')document.body.classList.add('compact');
+function filterWorkspace(){const q=$('globalSearch').value.trim().toLowerCase();let shown=0;cards.forEach(card=>{const match=!q||card.innerText.toLowerCase().includes(q);card.hidden=!match;if(match)shown++;});$('searchEmpty').style.display=shown?'none':'block';}
+$('globalSearch').addEventListener('input',filterWorkspace);
+document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();$('globalSearch').focus();}else if(event.key==='/'&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){event.preventDefault();$('globalSearch').focus();}else if(event.key==='Escape'){ $('globalSearch').value='';filterWorkspace();$('globalSearch').blur();document.body.classList.remove('nav-open');}});
+$('backTop').onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+$('topRefresh').onclick=refresh;
+const observer=new IntersectionObserver(entries=>{for(const entry of entries){if(entry.isIntersecting){const active=navLinks.find(a=>a.getAttribute('href')==='#'+entry.target.id);if(active){navLinks.forEach(a=>a.classList.remove('active'));active.classList.add('active');}}}},{rootMargin:'-18% 0px -70% 0px'});
+cards.forEach(card=>observer.observe(card));
+$('searchEmpty').textContent='No tools match your search. Try a shorter keyword.';
+async function loadImageCapabilities(){try{const c=await api('/api/v1/images/capabilities');const ready=!!(c.enabled&&c.api_key_configured);$('imageStatus').textContent=ready?'Image service ready':(c.enabled?'API key not configured':'Image service disabled');$('imageStatus').classList.toggle('offline',!ready);$('generateImage').disabled=!ready;$('imageResult').textContent=ready?'Ready. '+c.notice:'An administrator must enable image generation and configure the server-side API key before this tool can run. '+c.notice;}catch(e){$('imageStatus').textContent='Image service unavailable';$('imageStatus').classList.add('offline');$('generateImage').disabled=true;$('imageResult').textContent=e.message;}}
+$('navImport').onclick=()=>action('navImport','navResult',async()=>{const file=$('navFile').files[0];if(!file)throw new Error('Choose a GPX, KML or GeoJSON file first.');if(file.size>2*1024*1024)throw new Error('File exceeds the 2 MB import limit.');const content=await file.text();return api('/api/v1/navigation/exchange/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:$('navFormat').value,content})});});
+$('navPolicy').onclick=()=>action('navPolicy','navResult',()=>api('/api/v1/devices/policy'));
+$('navExport').onclick=()=>action('navExport','navResult',async()=>{let feature_collection;try{feature_collection=JSON.parse($('navExportData').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}const result=await api('/api/v1/navigation/exchange/export',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({format:$('navFormat').value,feature_collection})});const blob=new Blob([result.content],{type:result.media_type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='gge-navigation-export.'+({geojson:'geojson',gpx:'gpx',kml:'kml'}[result.format]);a.click();URL.revokeObjectURL(url);return {format:result.format,feature_count:result.feature_count,downloaded:true,coordinate_reference_system:result.coordinate_reference_system};});
+$('startWorkflow').onclick=()=>action('startWorkflow','workflowResult',()=>{const project=$('projectName').value.trim(),objective=$('projectObjective').value.trim();if(!project||!objective)throw new Error('Enter a project name and describe its objective.');return api('/api/v1/workflow/runs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,objective,mode:$('projectMode').value})});});
+$('workflowCatalogue').onclick=()=>action('workflowCatalogue','workflowResult',()=>api('/api/v1/workflow/catalogue'));
+$('deviceDiscover').onclick=()=>action('deviceDiscover','deviceResult',()=>api('/api/v1/devices/discover'));
+$('devicePolicy').onclick=()=>action('devicePolicy','deviceResult',()=>api('/api/v1/devices/policy'));
+$('generateImage').onclick=async()=>{const b=$('generateImage');b.disabled=true;$('imageResult').textContent='Generating image…';try{const prompt=$('imagePrompt').value.trim();if(prompt.length<5)throw new Error('Describe the image in at least five characters.');const size=$('imageSize').value,tiled=size.startsWith('7680')||size.startsWith('4320');if(tiled&&!$('imageCostConfirm').checked)throw new Error('Confirm the separate 8K tile-generation cost before continuing.');const payload={prompt,model:$('imageModel').value,size,quality:$('imageQuality').value,complexity:'high',output_format:$('imageFormat').value,background:'opaque',confirm_tiled_cost:$('imageCostConfirm').checked};const result=await api('/api/v1/images/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});$('imageResult').textContent=JSON.stringify(result,null,2);const a=document.createElement('a');a.className='result-link';a.href=result.download_url;a.textContent='Download generated image';a.target='_blank';a.rel='noopener';$('imageResult').appendChild(document.createElement('br'));$('imageResult').appendChild(a);}catch(e){$('imageResult').textContent='Request failed: '+e.message;}finally{b.disabled=false;}};
+loadImageCapabilities();
+
 </script></body></html>

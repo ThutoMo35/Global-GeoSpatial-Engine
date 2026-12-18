@@ -80,7 +80,7 @@ def fetch_noaa_kp(timeout: float = 15.0) -> dict[str, Any]:
     for raw in payload[1:]:
         if not isinstance(raw, list) or len(raw) != len(header):
             continue
-        row = dict(zip(header, raw))
+        row = dict(zip(header, raw, strict=True))
         try:
             kp = float(row.get("Kp") or row.get("kp"))
         except (TypeError, ValueError):
@@ -242,7 +242,7 @@ def assess_relative_safety(factors: dict[str, Any]) -> dict[str, Any]:
     weights={"flood":0.22,"heat":0.18,"fire":0.14,"landslide":0.12,
              "air_quality":0.12,"biohazard":0.12,"industrial":0.10}
     scores={}; missing=[]
-    for key,weight in weights.items():
+    for key in weights:
         value=factors.get(key)
         if value is None:
             missing.append(key); continue

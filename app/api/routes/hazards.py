@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 from typing import Any
+import json
 import hashlib
+from pathlib import Path
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
@@ -13,6 +15,7 @@ from app.services.seismic_intelligence import (
     analyse_aftershock_decay,
     concept_catalogue,
     fetch_usgs_events,
+    forecast_verification,
     seismic_analysis,
 )
 from app.services.seismic_waveforms import analyse_waveform_bytes
@@ -49,6 +52,12 @@ class SeismicAnalysisRequest(BaseModel):
     observation_years: float | None = Field(default=None, gt=0)
 
 
+class ForecastVerificationRequest(BaseModel):
+    probabilities: list[float] = Field(min_length=1, max_length=100000)
+    observations: list[int] = Field(min_length=1, max_length=100000)
+    decision_threshold: float = Field(default=0.5, gt=0, lt=1)
+
+
 class AftershockRequest(BaseModel):
     dataset: str = Field(default="seismic_events", min_length=1, max_length=120)
     mainshock_time: str = Field(min_length=20, max_length=40)
@@ -58,6 +67,15 @@ class AftershockRequest(BaseModel):
 @router.get("/models")
 def get_hazard_models():
     return concept_catalogue()
+
+
+@router.get("/sources")
+def get_hazard_sources():
+    path = Path(__file__).resolve().parents[3] / "catalog" / "seismic_hazard_sources.json"
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise HTTPException(status_code=503, detail="Seismic source catalogue is unavailable or invalid.") from exc
 
 
 @router.get("/seismic/concepts")
@@ -149,3 +167,13 @@ async def analyse_seismic_waveform(file: UploadFile = File(...), dataset: str = 
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     finally:
         await file.close()
+
+
+@router.post("/forecast/verify")
+def verify_forecast(payload: ForecastVerificationRequest):
+    try:
+        return forecast_verification(
+            payload.probabilities, payload.observations, payload.decision_threshold
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc

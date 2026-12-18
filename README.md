@@ -254,3 +254,11 @@ The development branch exposes `POST /api/v1/navigation/exchange/import` and `PO
 - 8K canvases (7680x4320, 4320x7680 and 7680x7680) assembled from six or nine overlapping native renders with feather blending.
 - Explicit confirmation is required for tiled jobs because each tile is a separate billable provider request. Image generation is disabled by default; set `GGE_IMAGE_GENERATION_ENABLED=true` and provide `OPENAI_API_KEY` through private deployment secrets.
 - Provider-backed requests are mocked in CI; no paid API calls are made by the test suite. See [Image Generation](docs/IMAGE_GENERATION.md).
+
+
+## System health and safe maintenance
+- `GET /health/live`, `GET /health`, and `GET /health/ready` provide liveness, status and readiness checks.
+- Authenticated diagnostics and bounded maintenance are under `/api/v1/system`; configure `GGE_MAINTENANCE_TOKEN` through deployment secrets.
+- Cleanup is preview-only by default and restricted to old files in GGE scratch directories. Python garbage collection is supported; filesystem/database defragmentation is not attempted.
+- CI runs on feature-branch pushes and pull requests; static analysis and tests are independent jobs.
+- See [System Health, Protection and Maintenance](docs/SYSTEM_OPERATIONS_AND_STABILITY.md).

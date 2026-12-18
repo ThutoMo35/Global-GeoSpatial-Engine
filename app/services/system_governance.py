@@ -54,6 +54,7 @@ def list_events(limit:int=100,event_type:str|None=None):
 def verify_audit_chain(limit:int=10000):
     con=_db()
     try:
+        total=con.execute("SELECT COUNT(*) AS count FROM audit_events").fetchone()["count"]
         rows=con.execute("SELECT * FROM audit_events ORDER BY sequence ASC LIMIT ?",(limit,)).fetchall()
         previous="GENESIS"
         for row in rows:
@@ -65,7 +66,7 @@ def verify_audit_chain(limit:int=10000):
             digest=hashlib.sha256(canonical.encode()).hexdigest()
             if digest!=row["event_hash"]:return {"valid":False,"checked":len(rows),"failed_sequence":row["sequence"]}
             previous=digest
-        return {"valid":True,"checked":len(rows),"head_hash":previous}
+        return {"valid":True,"checked":len(rows),"total_events":total,"complete":len(rows)==total,"head_hash":previous}
     finally:con.close()
 
 def create_change(title:str,description:str,category:str,risk:str,requested_by:str,rollback_plan:str,metadata:dict|None=None):
@@ -117,6 +118,8 @@ def transition_change(change_id:str,status:str,actor:str,approved_by:str|None=No
         if status not in allowed[row["status"]]:raise ValueError(f"Invalid transition: {row['status']} -> {status}")
         if status=="approved" and (not approved_by or not approved_by.strip()):
             raise ValueError("An approver identity is required.")
+        if status=="approved" and approved_by.strip().casefold()==row["requested_by"].strip().casefold():
+            raise ValueError("The approver must be different from the requester.")
         con.execute("UPDATE change_records SET status=?,approved_by=COALESCE(?,approved_by),updated_at=? WHERE change_id=?",
           (status,approved_by,_now(),change_id))
         _audit(con,actor,"change."+status,change_id,{"from":row["status"],"to":status,"approved_by":approved_by})

@@ -42,3 +42,9 @@ Each phase requires tests, documentation, data/licence review, security review a
 - [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
 - [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.
 - [ ] Botswana and SADC transfer/generalisation tests before operational use of global foundation models.
+
+
+## Phase 8 — Statistical and quantitative risk methods
+- [x] Historical Sharpe, Sortino, maximum drawdown, empirical VaR, expected shortfall and benchmark beta in the allowlisted algorithm registry, with implementation/test links and explicit input conventions (draft PR #3; not merged).
+- [ ] Rolling/conditional risk, extreme-value methods, scenario stress testing and backtesting with time-aware validation and uncertainty reporting.
+- [ ] Domain-specific risk adapters for environmental, infrastructure and project-risk series; do not treat financial return metrics as substitutes for physical-hazard or engineering risk models.

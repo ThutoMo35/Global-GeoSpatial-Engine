@@ -41,7 +41,7 @@ Trend analysis uses time ordering, median, median absolute deviation, modified-Z
 - Do not label a place absolutely safe.
 
 ## Source status
-Integrated: NOAA SWPC planetary K-index on-demand query. Existing GGE weather/environmental connectors remain reused. Catalogued only: WMM2025 model computation, INTERMAGNET station feeds, NOAA full geomagnetic archives, NASA DONKI, WHO EIOS, WHO GHO/GISRS, WOAH WAHIS, FAO EMPRES-i, CDC wastewater and Copernicus hazard products. Catalogued does not mean acquired, licensed, validated or operationally connected.
+Integrated: NOAA SWPC planetary K-index on-demand query and INTERMAGNET BGS HAPI station-vector ingestion (IAGA station code, bounded time window, minute/second cadence, quality selector). Existing GGE weather/environmental connectors remain reused. Catalogued only: WMM2025 local field computation, NOAA full geomagnetic archives, NASA DONKI, WHO EIOS, WHO GHO/GISRS, WOAH WAHIS, FAO EMPRES-i, CDC wastewater and Copernicus hazard products. Catalogued does not mean acquired, licensed, validated or operationally connected.
 
 ## Limitations and next engineering gates
-This commit does not implement WMM coefficient evaluation, observatory vector ingestion, Dst/solar-wind adapters, global bio-surveillance API harvesting, spatial safe-zone raster generation, route-aware evacuation planning, or calibrated hazard-specific predictive models. Those require individual adapter contracts, licences, data-quality tests, local authority validation and operational monitoring.
+This commit does not implement WMM coefficient evaluation, Dst/solar-wind adapters, global bio-surveillance API harvesting, spatial safe-zone raster generation, route-aware evacuation planning, or calibrated hazard-specific predictive models. Those require individual adapter contracts, licences, data-quality tests, local authority validation and operational monitoring.

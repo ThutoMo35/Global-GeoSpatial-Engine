@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import io
 import json
@@ -89,33 +90,31 @@ class _FakeAsyncClient:
         return _FakeResponse(_png_payload((width, height)))
 
 
-@pytest.mark.asyncio
-async def test_native_generation_uses_mock_provider_and_persists_asset(monkeypatch, tmp_path):
+def test_native_generation_uses_mock_provider_and_persists_asset(monkeypatch, tmp_path):
     monkeypatch.setenv("GGE_IMAGE_GENERATION_ENABLED", "true")
     monkeypatch.setenv("OPENAI_API_KEY", "test-only-not-a-real-key")
     monkeypatch.setenv("GGE_IMAGE_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setattr(image_generation.httpx, "AsyncClient", _FakeAsyncClient)
-    result = await image_generation.generate_image({
+    result = asyncio.run(image_generation.generate_image({
         "prompt": "A detailed Botswana savanna landscape",
         "size": "1024x1024",
         "quality": "max",
         "complexity": "high",
         "output_format": "png",
         "background": "opaque",
-    })
+    }))
     assert result["resolution_mode"] == "native_generation"
     assert result["provider_requests"] == 1
     assert image_generation.read_asset_metadata(result["asset_id"])["width"] == 1024
     assert image_generation.image_asset_path(result["asset_id"]).is_file()
 
 
-@pytest.mark.asyncio
-async def test_8k_generation_composes_six_native_tiles(monkeypatch, tmp_path):
+def test_8k_generation_composes_six_native_tiles(monkeypatch, tmp_path):
     monkeypatch.setenv("GGE_IMAGE_GENERATION_ENABLED", "true")
     monkeypatch.setenv("OPENAI_API_KEY", "test-only-not-a-real-key")
     monkeypatch.setenv("GGE_IMAGE_OUTPUT_DIR", str(tmp_path))
     monkeypatch.setattr(image_generation.httpx, "AsyncClient", _FakeAsyncClient)
-    result = await image_generation.generate_image({
+    result = asyncio.run(image_generation.generate_image({
         "prompt": "A continuous aerial landscape with rivers and woodland",
         "size": "7680x4320",
         "quality": "high",
@@ -123,7 +122,7 @@ async def test_8k_generation_composes_six_native_tiles(monkeypatch, tmp_path):
         "output_format": "jpeg",
         "background": "opaque",
         "confirm_tiled_cost": True,
-    })
+    }))
     assert result["resolution_mode"] == "tiled_native_generation"
     assert result["tile_count"] == 6
     with Image.open(image_generation.image_asset_path(result["asset_id"])) as image:

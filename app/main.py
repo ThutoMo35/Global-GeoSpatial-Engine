@@ -69,14 +69,13 @@ app.add_exception_handler(Exception, unhandled_exception_handler)
 @app.middleware("http")
 async def request_audit_logging(request, call_next):
     """Emit bounded operational request logs without headers, bodies or query strings."""
-    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request_id = getattr(request.state, "request_id", None) or request.headers.get("X-Request-ID") or str(uuid.uuid4())
     request.state.request_id = request_id
     started = time.perf_counter()
     status_code = 500
     try:
         response = await call_next(request)
         status_code = response.status_code
-        response.headers["X-Request-ID"] = request_id
         return response
     finally:
         elapsed_ms = round((time.perf_counter() - started) * 1000, 2)

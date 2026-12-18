@@ -7,7 +7,7 @@ GGE exposes six descriptive risk metrics through the existing allowlisted algori
 - `POST /api/v1/research/algorithms/execute`
 - `GET /api/v1/research/algorithms?domain=quantitative_risk`
 
-The registry identifiers are `GGE-RISK-001` through `GGE-RISK-006`. No arbitrary expression or user-supplied code is executed by these methods.
+The registry identifiers are `GGE-RISK-001` through `GGE-RISK-006`. The scientific-core catalogue links each identifier to its implementation and a named regression test. No arbitrary expression or user-supplied code is executed by these methods.
 
 ## Input contract
 

@@ -102,3 +102,12 @@ def test_forecast_verification_rejects_invalid_probabilities_and_lengths():
 def test_usgs_query_rejects_reversed_time_window():
     with pytest.raises(ValueError):
         fetch_usgs_events({"starttime":"2026-12-18","endtime":"2026-01-01"})
+
+
+def test_mixed_magnitude_scales_suppress_b_value_and_poisson_rate():
+    events = [_event(i, 3.0 + (i % 5) * 0.1) for i in range(25)]
+    events[-1]["magnitude_type"] = "mb"
+    result = seismic_statistics(events, completeness_magnitude=2.5, observation_years=10)
+    assert result["b_value"] is None
+    assert result["b_value_status"] == "mixed_magnitude_scales_require_homogenisation"
+    assert "annual_rate_above_completeness" not in result

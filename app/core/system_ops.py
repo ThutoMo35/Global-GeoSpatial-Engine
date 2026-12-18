@@ -166,9 +166,10 @@ def cleanup_temporary_files(*, dry_run: bool = True) -> dict[str, Any]:
     if not dry_run:
         for candidate in candidates:
             try:
+                size = candidate.stat(follow_symlinks=False).st_size
                 candidate.unlink()
                 removed += 1
-                # Count bytes from the bounded pre-delete estimate.
+                removed_bytes += size
             except OSError:
                 failures += 1
 

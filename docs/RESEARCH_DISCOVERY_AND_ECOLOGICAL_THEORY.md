@@ -32,3 +32,13 @@ Executable models currently return instantaneous derivatives for logistic growth
 - Do not equate species richness with ecosystem health.
 - Distinguish correlation, mechanism and causal evidence.
 - Record spatial/temporal scale, boundary conditions, parameter uncertainty, sampling effort, detection probability and model assumptions.
+
+
+## Scholarly discovery sources
+The discovery registry is in [research_sources.json](../catalog/research_sources.json). It includes Crossref, OpenAlex, Semantic Scholar, PubMed/NCBI, Europe PMC, DOAJ, OpenAIRE, DataCite, Zenodo, OSF, arXiv, bioRxiv/medRxiv, GBIF literature, Scopus and Web of Science. Scopus and Web of Science are marked as subscription-entitlement services; no access is implied.
+
+## Existing research probe
+- POST /api/v1/research/probe with an item containing supplied metadata, sections/full_text, references, claims and optional claim_evidence links.
+- The probe reports which article sections are present, missing sections, claim/reference/passage link gaps and the scrutiny/critique findings.
+- A passage link is only a candidate traceability link. It is not semantic verification that the passage supports the claim.
+- The endpoint does not fetch remote URLs or resolve DOIs. The next adapter stage must use provider-specific APIs and permitted open-access routes with SSRF controls, allowlists, byte/time limits and access-right checks.

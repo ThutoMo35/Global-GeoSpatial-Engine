@@ -10,7 +10,7 @@ GGE is designed as a portable web/API application rather than a device-specific 
 - No hostname, serial, MAC address, device ID or user files are collected.
 
 ## Adaptive resource policy
-A conservative profile (compact, balanced, performance) is selected from effective CPU and available memory. The resource budget bounds worker recommendations and caps suggested memory allocation at 25% of detected memory. Linux cgroup CPU/memory limits are respected where available. Missing probes degrade gracefully.
+A conservative profile (compact, balanced, performance) is selected from effective CPU and available memory. The detected profile is cached for the process lifetime and initialized into FastAPI application state as `app.state.hardware_profile` and `app.state.resource_budget`, giving workload adapters one shared budget contract instead of each feature probing hardware independently. The resource budget bounds worker recommendations and caps suggested memory allocation at 25% of detected memory. Linux cgroup CPU/memory limits are respected where available. Missing probes degrade gracefully.
 
 GPU detection is advisory only. Device nodes and installed Python packages do not prove a usable accelerator. Workloads must validate the driver/runtime before enabling GPU execution; CPU processing remains the safe fallback. GGE does not install packages, change drivers, overclock, or reconfigure devices automatically.
 

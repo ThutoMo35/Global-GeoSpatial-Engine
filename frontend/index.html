@@ -65,6 +65,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <hr><h3>Provider polling</h3><label>Latitude</label><input id="wsLat" type="number" step="any" value="-24.98"><label>Longitude</label><input id="wsLon" type="number" step="any" value="25.32"><button id="wsPoll">Poll Open-Meteo forecast and ingest</button>
 <hr><h3>Period comparison</h3><label>Current period start / end</label><input id="wsCurrentStart" placeholder="2026-01-01T00:00:00Z"><input id="wsCurrentEnd" placeholder="2026-12-31T23:59:59Z"><label>Historical period start / end</label><input id="wsHistoryStart" placeholder="2025-01-01T00:00:00Z"><input id="wsHistoryEnd" placeholder="2025-12-31T23:59:59Z"><button id="wsCompare">Compare periods</button><pre id="wsCompareResult">No comparison yet.</pre>
 <hr><h3>Research file intake</h3><p class="muted">Quarantined upload supports supported scientific and office extensions including XLS/XLSX and PPTX. Parsing is format-specific and optional; quarantine does not mean a file has been parsed or validated.</p><input id="wsFile" type="file" accept=".csv,.tsv,.json,.geojson,.xlsx,.xls,.pptx,.docx,.pdf,.nc,.netcdf,.tif,.tiff,.gpkg,.kml,.kmz,.zip,.parquet,.bib,.ris"><button id="wsUpload">Upload to research quarantine</button><pre id="wsFileResult">No file uploaded.</pre></article>
+<article class="card"><h2>Seismic monitoring & natural hazard intelligence</h2><p class="muted">Collect USGS earthquake catalogue events, retain provenance, calculate transparent seismic statistics and inspect the model registry. This is not an earthquake prediction or public warning service.</p>
+<label>Seismic dataset ID</label><input id="seisDataset" value="seismic_events">
+<label>Start time (UTC)</label><input id="seisStart" value="2026-11-18T00:00:00">
+<label>End time (UTC)</label><input id="seisEnd" type="text">
+<label>Minimum magnitude (optional)</label><input id="seisMinMag" type="number" step="0.1" value="2.5">
+<label>Maximum events</label><input id="seisLimit" type="number" min="1" max="2000" value="2000">
+<button id="seisPoll">Collect USGS earthquake events</button> <button id="seisEvents" class="secondary">Load stored events</button>
+<pre id="seisResult">No seismic collection yet.</pre>
+<label>Catalogue completeness magnitude (Mc)</label><input id="seisMc" type="number" min="0" max="10" step="0.1" value="2.5">
+<label>Observation period in years (optional; for a stationary Poisson baseline)</label><input id="seisYears" type="number" min="0.01" step="0.1" placeholder="e.g. 20">
+<button id="seisAnalyse">Analyse stored seismic catalogue</button><pre id="seisAnalysis">No seismic analysis yet.</pre>
+<label>Mainshock origin time (timezone-aware ISO-8601)</label><input id="seisMainshock" placeholder="2026-12-01T12:00:00Z">
+<button id="seisAftershock" class="secondary">Explore aftershock decay</button>
+<button id="hazardModels" class="secondary">Explore prediction theories, metrics & hazard models</button><pre id="hazardResult">Hazard model registry not loaded.</pre>
+</article>
 <article class="card"><h2>System architecture, logs & change control</h2><p class="muted">Understand the system, inspect controlled changes and verify the audit history. Protect the maintenance token; it is sent only to this GGE API.</p>
 <button id="govBlueprint">View live architecture blueprint</button> <button id="govVerify" class="secondary">Verify audit chain</button><pre id="govBlueprintResult">Load the live architecture.</pre>
 <label for="govToken">Maintenance token (required for protected actions)</label><input id="govToken" type="password" autocomplete="off" placeholder="Configured GGE_MAINTENANCE_TOKEN">
@@ -140,6 +155,13 @@ $('wsPoll').onclick=()=>action('wsPoll','wsResult',()=>api('/api/v1/data-workspa
 $('wsCompare').onclick=()=>action('wsCompare','wsCompareResult',()=>api('/api/v1/data-workspace/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,current_start:$('wsCurrentStart').value,current_end:$('wsCurrentEnd').value,historical_start:$('wsHistoryStart').value,historical_end:$('wsHistoryEnd').value})}));
 $('wsUpload').onclick=()=>action('wsUpload','wsFileResult',async()=>{const file=$('wsFile').files[0];if(!file)throw Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/research/uploads',{method:'POST',body:fd});});
 
+
+$('seisEnd').value=new Date().toISOString().slice(0,19);
+$('seisPoll').onclick=()=>action('seisPoll','seisResult',()=>api('/api/v1/hazards/seismic/poll/usgs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,starttime:$('seisStart').value,endtime:$('seisEnd').value,minmagnitude:$('seisMinMag').value===''?null:Number($('seisMinMag').value),limit:Number($('seisLimit').value)})}));
+$('seisEvents').onclick=()=>action('seisEvents','seisResult',()=>api('/api/v1/hazards/seismic/events?dataset='+encodeURIComponent($('seisDataset').value)+'&limit=2000'));
+$('seisAnalyse').onclick=()=>action('seisAnalyse','seisAnalysis',()=>api('/api/v1/hazards/seismic/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,completeness_magnitude:Number($('seisMc').value),observation_years:$('seisYears').value===''?null:Number($('seisYears').value)})}));
+$('seisAftershock').onclick=()=>action('seisAftershock','seisAnalysis',()=>api('/api/v1/hazards/seismic/aftershock-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,mainshock_time:$('seisMainshock').value})}));
+$('hazardModels').onclick=()=>action('hazardModels','hazardResult',()=>api('/api/v1/hazards/models'));
 
 function govHeaders(){const token=$('govToken').value.trim();if(!token)throw Error('Enter the configured maintenance token.');return {'Content-Type':'application/json','X-GGE-Maintenance-Token':token};}
 $('govBlueprint').onclick=()=>action('govBlueprint','govBlueprintResult',()=>api('/api/v1/governance/blueprint'));

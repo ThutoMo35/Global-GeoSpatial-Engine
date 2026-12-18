@@ -159,3 +159,12 @@ def test_all_risk_registry_entries_dispatch_to_their_implementations(
     result = execute_algorithm(algorithm_id, parameters)
     assert result["execution"] == "completed"
     assert result_key in result["result"]
+
+
+def test_expected_shortfall_avoids_intermediate_sum_overflow():
+    result = expected_shortfall(
+        [-1e308, -1e308, 0.0, 0.0],
+        confidence=0.5,
+    )
+    assert math.isfinite(result["expected_shortfall_loss"])
+    assert result["expected_shortfall_loss"] == pytest.approx(1e308)

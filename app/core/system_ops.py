@@ -10,6 +10,8 @@ import time
 from pathlib import Path
 from typing import Any
 
+from app.services.hardware_compatibility import hardware_profile
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 _STARTED_AT = time.monotonic()
 OPTIONAL_MODULES = ("numpy", "scipy", "rasterio", "xarray", "geopandas", "pyogrio")
@@ -102,6 +104,7 @@ def system_diagnostics() -> dict[str, Any]:
         },
         "storage": {"project_root": str(PROJECT_ROOT), "disk": disk, "catalogues": catalog_status},
         "optional_modules": optional_modules,
+        "hardware": hardware_profile(),
         "scope": "Local process and catalogue checks only; no external providers, databases, licence compliance or data-freshness validation.",
     }
 

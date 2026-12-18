@@ -108,3 +108,23 @@ def compare_periods(dataset: str, current_start: str, current_end: str, historic
           "percent_change":((new-old)/abs(old)*100) if old not in (None,0) and new is not None else None}
     return {"dataset":dataset,"current":after,"historical":before,"mean_comparison":changes,
       "notice":"Descriptive period comparison only; periods, units, sampling, seasonality and comparability require scientific review."}
+
+def list_records(dataset: str, limit: int = 10000):
+    """Read stored observations from the canonical workspace ledger."""
+    if not dataset or len(dataset)>120:
+        raise ValueError("Invalid dataset identifier")
+    if not 1 <= limit <= 10000:
+        raise ValueError("limit must be 1..10000")
+    con=_connect()
+    try:
+        rows=con.execute(
+            "SELECT source,observed_at,ingested_at,payload FROM observations WHERE dataset=? ORDER BY observed_at DESC LIMIT ?",
+            (dataset,limit),
+        ).fetchall()
+        return [
+            {"source":row["source"],"observed_at":row["observed_at"],
+             "ingested_at":row["ingested_at"],"record":json.loads(row["payload"])}
+            for row in rows
+        ]
+    finally:
+        con.close()

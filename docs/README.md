@@ -4,6 +4,9 @@
 - [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)
 - [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)
 
+## Environmental intelligence and geospatial data
+- [Environmental Intelligence and Data Hub](ENVIRONMENTAL_INTELLIGENCE_AND_DATA_HUB.md)
+
 ## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
 - [Model Candidate Registry](MODEL_REGISTRY.md)

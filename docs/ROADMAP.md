@@ -45,6 +45,18 @@ Each phase requires tests, documentation, data/licence review, security review a
 
 
 ## Phase 8 — Statistical and quantitative risk methods
-- [x] Historical Sharpe, Sortino, maximum drawdown, empirical VaR, expected shortfall and benchmark beta in the allowlisted algorithm registry, with implementation/test links and explicit input conventions (draft PR #3; not merged).
+- [x] Historical Sharpe, Sortino, maximum drawdown, empirical VaR, expected shortfall and benchmark beta in the allowlisted algorithm registry, with implementation/test links and explicit input conventions (merged in GGE 0.7).
 - [ ] Rolling/conditional risk, extreme-value methods, scenario stress testing and backtesting with time-aware validation and uncertainty reporting.
 - [ ] Domain-specific risk adapters for environmental, infrastructure and project-risk series; do not treat financial return metrics as substitutes for physical-hazard or engineering risk models.
+
+
+## Phase 9 — Experimental neuro-symbolic stream model (MyceliaNet)
+- [x] Register the user-supplied MyceliaNet concept as source-only, not evaluated and non-production eligible; audit implementation claims and record missing provenance/licences.
+- [x] Correct reference parameter/footprint accounting and document the mismatch with the current scalar AI Orchestra adapter contract.
+- [ ] Obtain complete source provenance and licence before importing or modifying model code; obtain a task definition and rights-cleared training data.
+- [ ] Implement independent quantisation, recurrent dynamics, decision-tree, evidential, provenance, memory and bandit components with unit and numerical-stability tests.
+- [ ] Add structured prediction/state contracts without coercing multi-class output to scalar ensemble scores.
+- [ ] Compare with statistical, tree, GRU and LTC/CfC baselines using blocked spatial/temporal validation, calibration, uncertainty, OOD, drift and ablation tests.
+- [ ] Benchmark true packed storage/inference and energy/latency/RAM on x86 and ARM; no embedded/vehicle control.
+- [ ] Obtain independent review and human approval before any model promotion.
+

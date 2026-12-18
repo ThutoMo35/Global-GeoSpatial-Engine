@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import secrets
+from typing import Annotated
 
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel
@@ -25,7 +26,7 @@ def _require_maintenance_token(supplied: str | None) -> None:
 
 
 @router.get("/diagnostics")
-def diagnostics(x_gge_maintenance_token: str | None = Header(default=None)):
+def diagnostics(x_gge_maintenance_token: Annotated[str | None, Header()] = None):
     _require_maintenance_token(x_gge_maintenance_token)
     return system_diagnostics()
 

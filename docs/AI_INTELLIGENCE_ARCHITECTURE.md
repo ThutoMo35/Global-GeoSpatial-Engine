@@ -69,3 +69,10 @@ D: Bayesian/causal/scenario services and constrained multi-agent orchestration.
 E: monitoring, drift alerts, champion/challenger evaluation and approval-based promotion.
 
 No phase is complete merely because a library is listed as a dependency. Each capability needs code, tests, representative licensed data and measured evaluation.
+
+
+### Experimental stream-model candidate — MyceliaNet (2026-12-18)
+
+MyceliaNet is registered as a source-only research prototype in `catalog/models.json`; it is not an executable or production model. Its proposed ternary projections, LTC-inspired state, soft trees, Dirichlet evidence, signal diagnostics, associative recall and bandit router each require independent validation. The supplied parameter configuration contains 1,936 trainable parameters; the code still uses FP32 parameter storage and floating-point linear kernels, so it does not implement a 1.58-bit deployment. Its explicit-Euler recurrent step may be unstable for the configured time-constant range. FFT statistics cannot establish observation authenticity, and unverified inputs must not enter trusted memory based on that score.
+
+The AI Orchestra's current scalar `ModelSignal` interface is not a suitable lossless contract for MyceliaNet's multi-class probabilities, abstention, uncertainty and recurrent state. A typed structured prediction envelope and explicit task-specific mapping are prerequisites. The candidate must remain isolated from evidence authority, memory trust decisions, navigation and all external actions. See [the detailed review and staged integration plan](MYCELIANET_RESEARCH_REVIEW.md).

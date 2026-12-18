@@ -64,7 +64,23 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <hr><h3>Provider polling</h3><label>Latitude</label><input id="wsLat" type="number" step="any" value="-24.98"><label>Longitude</label><input id="wsLon" type="number" step="any" value="25.32"><button id="wsPoll">Poll Open-Meteo forecast and ingest</button>
 <hr><h3>Period comparison</h3><label>Current period start / end</label><input id="wsCurrentStart" placeholder="2026-01-01T00:00:00Z"><input id="wsCurrentEnd" placeholder="2026-12-31T23:59:59Z"><label>Historical period start / end</label><input id="wsHistoryStart" placeholder="2025-01-01T00:00:00Z"><input id="wsHistoryEnd" placeholder="2025-12-31T23:59:59Z"><button id="wsCompare">Compare periods</button><pre id="wsCompareResult">No comparison yet.</pre>
 <hr><h3>Research file intake</h3><p class="muted">Quarantined upload supports supported scientific and office extensions including XLS/XLSX and PPTX. Parsing is format-specific and optional; quarantine does not mean a file has been parsed or validated.</p><input id="wsFile" type="file" accept=".csv,.tsv,.json,.geojson,.xlsx,.xls,.pptx,.docx,.pdf,.nc,.netcdf,.tif,.tiff,.gpkg,.kml,.kmz,.zip,.parquet,.bib,.ris"><button id="wsUpload">Upload to research quarantine</button><pre id="wsFileResult">No file uploaded.</pre></article>
-<article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card"><h2>System architecture, logs & change control</h2><p class="muted">Understand the system, inspect controlled changes and verify the audit history. Protect the maintenance token; it is sent only to this GGE API.</p>
+<button id="govBlueprint">View live architecture blueprint</button> <button id="govVerify" class="secondary">Verify audit chain</button><pre id="govBlueprintResult">Load the live architecture.</pre>
+<label for="govToken">Maintenance token (required for protected actions)</label><input id="govToken" type="password" autocomplete="off" placeholder="Configured GGE_MAINTENANCE_TOKEN">
+<hr><h3>Change register</h3><label>Change title</label><input id="govTitle" maxlength="200" placeholder="e.g. Upgrade raster processing">
+<label>Description</label><textarea id="govDescription" maxlength="5000" placeholder="What changes, why, expected impact?"></textarea>
+<label>Category</label><select id="govCategory"><option>code</option><option>configuration</option><option>data</option><option>security</option><option>dependency</option><option>infrastructure</option><option>documentation</option></select>
+<label>Risk</label><select id="govRisk"><option>low</option><option>medium</option><option>high</option><option>critical</option></select>
+<label>Requested by</label><input id="govRequester" maxlength="120" placeholder="Operator / team identity">
+<label>Rollback plan</label><textarea id="govRollback" maxlength="3000" placeholder="How will the change be reversed safely?"></textarea>
+<button id="govPropose">Record proposed change</button>
+<label>Change ID (for status transitions)</label><input id="govChangeId" placeholder="GGE-CHG-...">
+<label>Action</label><select id="govStatus"><option>approved</option><option>rejected</option><option>in_progress</option><option>implemented</option><option>failed</option><option>rolled_back</option><option>cancelled</option></select>
+<label>Actor</label><input id="govActor" placeholder="Operator identity">
+<label>Approver (required for approval)</label><input id="govApprover" placeholder="Independent approver identity">
+<button id="govTransition" class="secondary">Update change status</button>
+<button id="govList" class="secondary">Refresh change register</button><pre id="govChanges">No changes loaded.</pre>
+<hr><h3>Audit log</h3><button id="govAudit" class="secondary">Load audit events</button><pre id="govAuditResult">Protected audit log.</pre></article><article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
 </section>
 <div id="message" role="status" aria-live="polite"></div>
 <p class="foot">GGE decision-support platform · Verify source rights, provenance and uncertainty. Research leads are not confirmed findings. Copyright © 2026 ACM Studios Botswana.</p>
@@ -109,5 +125,14 @@ $('wsIngest').onclick=()=>action('wsIngest','wsResult',()=>{let records;try{reco
 $('wsPoll').onclick=()=>action('wsPoll','wsResult',()=>api('/api/v1/data-workspace/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,connector_id:'open-meteo-forecast',parameters:{latitude:Number($('wsLat').value),longitude:Number($('wsLon').value),current:'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',hourly:'temperature_2m,precipitation',timezone:'UTC'},purpose:'research_noncommercial'})}));
 $('wsCompare').onclick=()=>action('wsCompare','wsCompareResult',()=>api('/api/v1/data-workspace/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,current_start:$('wsCurrentStart').value,current_end:$('wsCurrentEnd').value,historical_start:$('wsHistoryStart').value,historical_end:$('wsHistoryEnd').value})}));
 $('wsUpload').onclick=()=>action('wsUpload','wsFileResult',async()=>{const file=$('wsFile').files[0];if(!file)throw Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/research/uploads',{method:'POST',body:fd});});
+
+
+function govHeaders(){const token=$('govToken').value.trim();if(!token)throw Error('Enter the configured maintenance token.');return {'Content-Type':'application/json','X-GGE-Maintenance-Token':token};}
+$('govBlueprint').onclick=()=>action('govBlueprint','govBlueprintResult',()=>api('/api/v1/governance/blueprint'));
+$('govVerify').onclick=()=>action('govVerify','govBlueprintResult',()=>api('/api/v1/governance/audit/verify',{headers:govHeaders()}));
+$('govPropose').onclick=()=>action('govPropose','govChanges',()=>api('/api/v1/governance/changes',{method:'POST',headers:govHeaders(),body:JSON.stringify({title:$('govTitle').value,description:$('govDescription').value,category:$('govCategory').value,risk:$('govRisk').value,requested_by:$('govRequester').value,rollback_plan:$('govRollback').value})}));
+$('govTransition').onclick=()=>action('govTransition','govChanges',()=>api('/api/v1/governance/changes/'+encodeURIComponent($('govChangeId').value)+'/transition',{method:'POST',headers:govHeaders(),body:JSON.stringify({status:$('govStatus').value,actor:$('govActor').value,approved_by:$('govApprover').value||null})}));
+$('govList').onclick=()=>action('govList','govChanges',()=>api('/api/v1/governance/changes',{headers:govHeaders()}));
+$('govAudit').onclick=()=>action('govAudit','govAuditResult',()=>api('/api/v1/governance/audit',{headers:govHeaders()}));
 
 </script></body></html>

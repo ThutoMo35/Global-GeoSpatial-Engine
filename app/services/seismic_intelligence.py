@@ -114,7 +114,7 @@ def normalize_usgs_feature(feature: dict[str, Any]) -> dict[str, Any]:
 def fetch_usgs_events(params: dict[str, Any], timeout: float = 25.0) -> dict[str, Any]:
     allowed = {"starttime","endtime","minmagnitude","maxmagnitude","latitude","longitude",
                "maxradiuskm","minlatitude","maxlatitude","minlongitude","maxlongitude",
-               "orderby","limit"}
+               "orderby","limit","eventtype"}
     query = {k: v for k, v in params.items() if k in allowed and v is not None}
     if "starttime" not in query or "endtime" not in query:
         raise ValueError("Explicit starttime and endtime are required")
@@ -135,6 +135,7 @@ def fetch_usgs_events(params: dict[str, Any], timeout: float = 25.0) -> dict[str
     if query.get("minmagnitude") is not None and query.get("maxmagnitude") is not None:
         if float(query["minmagnitude"]) > float(query["maxmagnitude"]):
             raise ValueError("minmagnitude must not exceed maxmagnitude")
+    query.setdefault("eventtype", "earthquake")
     query["format"] = "geojson"
     if ("latitude" in query or "longitude" in query or "maxradiuskm" in query) and not all(
         key in query for key in ("latitude","longitude","maxradiuskm")
@@ -168,9 +169,11 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
     if not 0 <= completeness_magnitude <= 10:
         raise ValueError("completeness_magnitude must be between 0 and 10")
     mags = _valid_magnitudes(events)
+    magnitude_types = sorted({str(e.get("magnitude_type")).lower() for e in events if e.get("magnitude_type")})
     complete = [m for m in mags if m >= completeness_magnitude]
     result: dict[str, Any] = {
         "event_count":len(events), "magnitude_count":len(mags),
+        "magnitude_types":magnitude_types,
         "completeness_magnitude":completeness_magnitude,
         "complete_event_count":len(complete),
         "magnitude_min":min(mags) if mags else None,
@@ -179,14 +182,16 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
         "b_value":None, "b_value_status":"insufficient_complete_events",
         "poisson_probability_next_year":None,
     }
-    if len(complete) >= 20:
+    if len(magnitude_types) > 1:
+        result["b_value_status"] = "mixed_magnitude_scales_require_homogenisation"
+    elif len(complete) >= 20:
         mean_mag = sum(complete)/len(complete)
         delta = 0.1
         denominator = mean_mag - (completeness_magnitude - delta/2)
         if denominator > 0:
             b = math.log10(math.e) / denominator
             result["b_value"] = b
-            result["b_value_status"] = "exploratory_aki_maximum_likelihood"
+            result["b_value_status"] = "exploratory_aki_maximum_likelihood_homogeneous_scale"
     if observation_years is not None:
         if observation_years <= 0:
             raise ValueError("observation_years must be positive")
@@ -194,11 +199,15 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
         result["annual_rate_above_completeness"] = rate
         result["poisson_probability_next_year"] = 1 - math.exp(-rate)
         result["poisson_model_warning"] = "Stationary catalogue-rate baseline only; not a fault-based PSHA or short-term earthquake prediction."
-    moments = [10 ** (1.5*m + 9.1) for m in mags]
-    energies = [10 ** (1.5*m + 4.8) for m in mags]
+    mw_values = [float(e["magnitude"]) for e in events
+                 if e.get("magnitude") is not None
+                 and str(e.get("magnitude_type") or "").lower() in {"mw","mww","mwc","mwr","mwb","mwp"}]
+    moments = [10 ** (1.5*m + 9.1) for m in mw_values]
+    energies = [10 ** (1.5*m + 4.8) for m in mw_values]
+    result["moment_energy_mw_event_count"] = len(mw_values)
     result["seismic_moment_nm_sum"] = sum(moments) if moments else None
     result["radiated_energy_j_sum_approx"] = sum(energies) if energies else None
-    result["energy_note"] = "Magnitude-to-energy relation is an empirical approximation; magnitude scales and source metadata matter."
+    result["energy_note"] = "Moment and radiated-energy approximations are calculated only for recognised Mw-type magnitudes; other magnitude scales require a documented conversion."
     return result
 
 

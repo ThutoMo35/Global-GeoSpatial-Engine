@@ -5,7 +5,7 @@ from math import sqrt
 def cosine_similarity(left: list[float], right: list[float]) -> float:
     if not left or len(left) != len(right):
         raise ValueError("Vectors must be non-empty and have equal dimensions.")
-    dot = sum(a * b for a, b in zip(left, right))
+    dot = sum(a * b for a, b in zip(left, right, strict=True))
     nl, nr = sqrt(sum(a*a for a in left)), sqrt(sum(b*b for b in right))
     if nl == 0 or nr == 0: return 0.0
     return max(-1.0, min(1.0, dot / (nl * nr)))

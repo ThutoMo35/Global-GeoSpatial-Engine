@@ -1,19 +1,297 @@
 {
- "version":"1.0.0",
- "policy":"Drivers disabled by default. Store secret references only, never secret values. Adapters expose health, capabilities, licence, quotas, retries and provenance.",
- "drivers":[
- {"id":"postgis","type":"spatial_database","package":"PostgreSQL + PostGIS","enabled":false,"env":["GGE_DATABASE_URL"]},
- {"id":"duckdb","type":"analytics","package":"duckdb","enabled":false,"env":[]},
- {"id":"rasterio","type":"raster_io","package":"rasterio/GDAL","enabled":false,"env":[]},
- {"id":"stac","type":"eo_catalogue","package":"pystac-client","enabled":false,"env":["GGE_STAC_API_URL"]},
- {"id":"copernicus","type":"eo_provider","package":"httpx","enabled":false,"env":["COPERNICUS_CLIENT_ID","COPERNICUS_CLIENT_SECRET"]},
- {"id":"usgs","type":"eo_provider","package":"httpx","enabled":false,"env":["USGS_USERNAME","USGS_TOKEN"]},
- {"id":"worldpop","type":"population_provider","package":"httpx","enabled":false,"env":[],"optional_env":["WORLDPOP_API_KEY"]},
- {"id":"gbif","type":"biodiversity_provider","package":"httpx","enabled":false,"env":[],"optional_env":["GBIF_USERNAME","GBIF_PASSWORD"]},
- {"id":"chirps","type":"climate_provider","package":"httpx","enabled":false,"env":[]},
- {"id":"soilgrids","type":"soil_provider","package":"httpx","enabled":false,"env":[]},
- {"id":"protected_planet","type":"conservation_provider","package":"httpx","enabled":false,"env":["PROTECTED_PLANET_API_TOKEN"]},
- {"id":"local_llm","type":"model_runtime","package":"Ollama or llama.cpp","enabled":false,"env":["GGE_LLM_BASE_URL"]},
- {"id":"object_store","type":"raster_document_storage","package":"S3-compatible adapter","enabled":false,"env":["GGE_OBJECT_STORE_URL","GGE_OBJECT_STORE_BUCKET","GGE_OBJECT_STORE_ACCESS_KEY","GGE_OBJECT_STORE_SECRET_KEY"]},
- {"id":"speech","type":"speech_io","package":"STT/TTS provider adapter","enabled":false,"env":["GGE_STT_PROVIDER","GGE_TTS_PROVIDER"]}
- ]}
+  "version": "1.0.0",
+  "policy": "Drivers disabled by default. Store secret references only, never secret values. Adapters expose health, capabilities, licence, quotas, retries and provenance.",
+  "drivers": [
+    {
+      "id": "postgis",
+      "type": "spatial_database",
+      "package": "PostgreSQL + PostGIS",
+      "enabled": false,
+      "env": [
+        "GGE_DATABASE_URL"
+      ]
+    },
+    {
+      "id": "duckdb",
+      "type": "analytics",
+      "package": "duckdb",
+      "enabled": false,
+      "env": []
+    },
+    {
+      "id": "rasterio",
+      "type": "raster_io",
+      "package": "rasterio/GDAL",
+      "enabled": false,
+      "env": []
+    },
+    {
+      "id": "stac",
+      "type": "eo_catalogue",
+      "package": "pystac-client",
+      "enabled": false,
+      "env": [
+        "GGE_STAC_API_URL"
+      ]
+    },
+    {
+      "id": "copernicus",
+      "type": "eo_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [
+        "COPERNICUS_CLIENT_ID",
+        "COPERNICUS_CLIENT_SECRET"
+      ]
+    },
+    {
+      "id": "usgs",
+      "type": "eo_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [
+        "USGS_USERNAME",
+        "USGS_TOKEN"
+      ]
+    },
+    {
+      "id": "worldpop",
+      "type": "population_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [],
+      "optional_env": [
+        "WORLDPOP_API_KEY"
+      ]
+    },
+    {
+      "id": "gbif",
+      "type": "biodiversity_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [],
+      "optional_env": [
+        "GBIF_USERNAME",
+        "GBIF_PASSWORD"
+      ]
+    },
+    {
+      "id": "chirps",
+      "type": "climate_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": []
+    },
+    {
+      "id": "soilgrids",
+      "type": "soil_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": []
+    },
+    {
+      "id": "protected_planet",
+      "type": "conservation_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [
+        "PROTECTED_PLANET_API_TOKEN"
+      ]
+    },
+    {
+      "id": "local_llm",
+      "type": "model_runtime",
+      "package": "Ollama or llama.cpp",
+      "enabled": false,
+      "env": [
+        "GGE_LLM_BASE_URL"
+      ]
+    },
+    {
+      "id": "object_store",
+      "type": "raster_document_storage",
+      "package": "S3-compatible adapter",
+      "enabled": false,
+      "env": [
+        "GGE_OBJECT_STORE_URL",
+        "GGE_OBJECT_STORE_BUCKET",
+        "GGE_OBJECT_STORE_ACCESS_KEY",
+        "GGE_OBJECT_STORE_SECRET_KEY"
+      ]
+    },
+    {
+      "id": "speech",
+      "type": "speech_io",
+      "package": "STT/TTS provider adapter",
+      "enabled": false,
+      "env": [
+        "GGE_STT_PROVIDER",
+        "GGE_TTS_PROVIDER"
+      ]
+    },
+    {
+      "id": "open_context_archaeology",
+      "type": "archaeology_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Read-only public API; fixed endpoint; User-Agent; preserve item rights."
+    },
+    {
+      "id": "europeana_archaeology",
+      "type": "heritage_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [
+        "EUROPEANA_API_KEY"
+      ],
+      "note": "Read-only search; API key via X-Api-Key header; item rights required."
+    },
+    {
+      "id": "ariadne_catalogue",
+      "type": "archaeology_catalogue",
+      "package": "catalogue_only",
+      "enabled": false,
+      "env": [],
+      "note": "No machine API adapter verified."
+    },
+    {
+      "id": "tdar_catalogue",
+      "type": "archaeology_repository",
+      "package": "catalogue_only",
+      "enabled": false,
+      "env": [],
+      "note": "No machine API adapter verified."
+    },
+    {
+      "id": "java_runtime",
+      "type": "optional_jvm_runtime",
+      "package": "Eclipse Temurin JRE or OS OpenJDK JRE",
+      "enabled": false,
+      "env": [],
+      "note": "Optional runtime only; not required by GGE core; no auto-install."
+    },
+    {
+      "id": "openaq",
+      "type": "air_quality_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [
+        "OPENAQ_API_KEY"
+      ],
+      "note": "Read-only API v3; credentials from environment only; apply source-level licence and quota controls."
+    },
+    {
+      "id": "who_gho",
+      "type": "public_health_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Read-only aggregate indicators; preserve metadata and suppress unsupported interpretations."
+    },
+    {
+      "id": "unsd_sdg",
+      "type": "sdg_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Read-only official SDG API; retain M49 codes and series metadata."
+    },
+    {
+      "id": "open_meteo",
+      "type": "meteorology_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "Forecast adapter; respect service terms and attribution."
+    },
+    {
+      "id": "macrostrat_v2",
+      "type": "geology_provider",
+      "package": "httpx",
+      "enabled": true,
+      "env": [],
+      "note": "CC BY 4.0 attribution required; regional context only."
+    },
+    {
+      "id": "usgs_water",
+      "type": "hydrology_provider",
+      "package": "httpx",
+      "enabled": false,
+      "env": [],
+      "note": "USGS network only; enable only for US data requests."
+    },
+    {
+      "id": "copernicus_cds",
+      "type": "climate_reanalysis_provider",
+      "package": "cdsapi (optional)",
+      "enabled": false,
+      "env": [
+        "CDS_API_KEY"
+      ],
+      "note": "Requires CDS account, accepted dataset terms and separately installed cdsapi; catalogue only until configured."
+    },
+    {
+      "id": "chirps_v3",
+      "type": "precipitation_dataset",
+      "package": "rasterio/xarray (optional)",
+      "enabled": false,
+      "env": [],
+      "note": "Gridded data download/ingestion; not a live station API."
+    },
+    {
+      "id": "hydrosheds",
+      "type": "hydrography_dataset",
+      "package": "geopandas/rasterio (optional)",
+      "enabled": false,
+      "env": [],
+      "note": "Versioned global data download; not real-time hydrology."
+    },
+    {
+      "id": "connector_registry",
+      "type": "interoperability",
+      "package": "built-in",
+      "enabled": true,
+      "env": [],
+      "note": "Metadata and contract validation only; external connections require per-system configuration and verification."
+    },
+    {
+      "id": "cbnrm_botswana",
+      "type": "local_domain_profile",
+      "package": "built-in",
+      "enabled": true,
+      "env": [],
+      "note": "Botswana CBNRM Act/policy context and community data schema; no community registry connected."
+    },
+    {
+      "id": "ogc_api_clients",
+      "type": "geospatial_interoperability",
+      "package": "httpx / optional OWSLib",
+      "enabled": false,
+      "env": [
+        "GGE_OGC_SERVICE_ALLOWLIST"
+      ],
+      "note": "Allowlisted OGC API Features/EDR/Processes, WMS/WFS/WMTS and SensorThings clients."
+    },
+    {
+      "id": "mcp_gateway",
+      "type": "agent_interoperability",
+      "package": "mcp",
+      "enabled": false,
+      "env": [
+        "GGE_MCP_ALLOWED_SERVERS"
+      ],
+      "note": "External MCP server allowlist and explicit tool approvals required."
+    },
+    {
+      "id": "qgis_geoserver_arcgis",
+      "type": "gis_connectors",
+      "package": "REST/OGC adapters",
+      "enabled": false,
+      "env": [
+        "GGE_CONNECTOR_CONFIG"
+      ],
+      "note": "Candidate adapters; configure endpoints, auth refs, licence and test per deployment."
+    }
+  ]
+}

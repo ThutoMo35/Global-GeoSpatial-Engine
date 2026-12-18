@@ -1,6 +1,6 @@
 {
   "catalog_version": "1.0.0",
-  "last_reviewed": "2026-12-14",
+  "last_reviewed": "2026-12-16",
   "policy": "Candidate catalogue only. Verify current terms and endpoint health before production ingestion.",
   "providers": [
     {
@@ -29,7 +29,29 @@
       "refresh": "Daily catalogue discovery; ingest approved new assets",
       "status": "catalogued_not_connected",
       "url": "https://dataspace.copernicus.eu/analyse/apis",
-      "verification": "Inspect collection, processing baseline, cloud mask, acquisition time, licence and checksums."
+      "verification": "Inspect collection, processing baseline, cloud mask, acquisition time, licence and checksums.",
+      "rate_limits": {
+        "general_user_s3": {
+          "requests_per_minute": 2000,
+          "concurrent_connections": 4,
+          "bandwidth_mb_per_second_per_connection": 20,
+          "rolling_30_day_transfer_tb": 12
+        },
+        "openEO": {
+          "requests_per_minute": 12,
+          "monthly_processing_units": 10000
+        },
+        "sentinel_hub": {
+          "requests_per_minute": 300,
+          "requests_per_month": 10000,
+          "processing_units_per_minute": 300,
+          "monthly_processing_units": 10000
+        },
+        "direct_cog": {
+          "requests_per_month": 50000
+        },
+        "note": "Interface-specific quotas; the 2,000 requests/minute value applies to S3, not every Copernicus API. Verify the live quota page before scheduled ingestion."
+      }
     },
     {
       "id": "landsat_usgs",
@@ -137,7 +159,18 @@
       "refresh": "Incremental queries; cache by download key and DOI",
       "status": "catalogued_not_connected",
       "url": "https://techdocs.gbif.org/en/openapi/v1/occurrence",
-      "verification": "Check taxon, coordinate uncertainty, basisOfRecord, eventDate, geospatial issues and licence."
+      "verification": "Check taxon, coordinate uncertainty, basisOfRecord, eventDate, geospatial issues and licence.",
+      "rate_limits": {
+        "search_api": "Load-dependent; no guaranteed fixed request rate. HTTP 429 requires backoff.",
+        "bulk_download": "Registered GBIF account; asynchronous download API; use instead of very long-running occurrence searches.",
+        "large_query_guidance": "If occurrence searches would take more than about 15 minutes, prefer a download request."
+      },
+      "data_rights": {
+        "retain_record_level_licence": true,
+        "retain_publisher_identifier": true,
+        "cite_download_doi_where_available": true,
+        "terms": "Dataset publisher licence takes precedence; GBIF Data User Agreement applies."
+      }
     },
     {
       "id": "soilgrids",
@@ -285,6 +318,415 @@
       "status": "catalogued_not_connected",
       "url": "https://www.worldwildlife.org/our-work/science/hydrosheds/",
       "verification": "Modelled hydrography; validate with gauges and authoritative local sources."
+    },
+    {
+      "id": "open_context_archaeology",
+      "name": "Open Context Archaeological API",
+      "owner": "Open Context",
+      "themes": [
+        "archaeological_sites",
+        "excavations",
+        "artefacts",
+        "chronology",
+        "geoarchaeology"
+      ],
+      "coverage": "Global, project-dependent",
+      "interfaces": [
+        "JSON-LD",
+        "GeoJSON-LD",
+        "REST Query API",
+        "OAI-PMH"
+      ],
+      "licence": "Project and item rights vary; check each record",
+      "authentication": "Public read-only API; User-Agent required",
+      "secret_refs": [],
+      "refresh": "On-demand search",
+      "status": "api_adapter_implemented_read_only",
+      "url": "https://opencontext.org/about/services",
+      "verification": "Preserve source URI, rights, chronology and coordinate uncertainty; WGS84 bbox and BCE/CE year filters supported."
+    },
+    {
+      "id": "europeana_heritage",
+      "name": "Europeana Cultural Heritage Search API",
+      "owner": "Europeana Foundation and data providers",
+      "themes": [
+        "archaeology",
+        "museum_collections",
+        "cultural_heritage",
+        "artefacts",
+        "images",
+        "documents"
+      ],
+      "coverage": "European partner collections; record coverage varies",
+      "interfaces": [
+        "REST JSON Search API",
+        "Record API",
+        "SPARQL",
+        "OAI-PMH",
+        "IIIF"
+      ],
+      "licence": "Rights are item-specific; preserve rights URI",
+      "authentication": "API key; X-Api-Key header",
+      "secret_refs": [
+        "EUROPEANA_API_KEY"
+      ],
+      "refresh": "On-demand search",
+      "status": "api_adapter_implemented_key_required",
+      "url": "https://api.europeana.eu/en",
+      "verification": "Search API max 100 rows; verify rights per record and provider attribution."
+    },
+    {
+      "id": "ariadne_archaeology",
+      "name": "ARIADNE Archaeological Research Infrastructure",
+      "owner": "ARIADNE Research Infrastructure",
+      "themes": [
+        "archaeological_sites",
+        "fieldwork_reports",
+        "research_papers",
+        "datasets",
+        "monuments",
+        "artefacts"
+      ],
+      "coverage": "Multi-country; catalogue coverage varies",
+      "interfaces": [
+        "Portal catalogue",
+        "research services"
+      ],
+      "licence": "Provider/dataset-specific; portal website CC BY-NC 4.0 unless otherwise noted",
+      "authentication": "Portal access; machine API not verified",
+      "secret_refs": [],
+      "refresh": "Catalogue discovery only",
+      "status": "catalogue_only_not_connected",
+      "url": "https://www.ariadne-research-infrastructure.eu/portal/",
+      "verification": "No API connectivity claim; review individual dataset terms."
+    },
+    {
+      "id": "tdar_archaeology",
+      "name": "The Digital Archaeological Record (tDAR)",
+      "owner": "Digital Antiquity",
+      "themes": [
+        "archaeological_investigations",
+        "reports",
+        "images",
+        "databases",
+        "research_data"
+      ],
+      "coverage": "International repository; access varies",
+      "interfaces": [
+        "Repository web interface"
+      ],
+      "licence": "Resource-specific access and reuse terms",
+      "authentication": "Resource-dependent",
+      "secret_refs": [],
+      "refresh": "Catalogue discovery only",
+      "status": "catalogue_only_not_connected",
+      "url": "https://core.tdar.org/",
+      "verification": "No machine API adapter enabled; respect repository access conditions."
+    },
+    {
+      "id": "openaq_air_quality",
+      "name": "OpenAQ API v3",
+      "owner": "OpenAQ",
+      "themes": [
+        "air_pollution",
+        "pm25",
+        "pm10",
+        "no2",
+        "so2",
+        "o3",
+        "co",
+        "black_carbon"
+      ],
+      "coverage": "Global; monitoring network coverage varies",
+      "interfaces": [
+        "REST API v3"
+      ],
+      "licence": "Provider-specific; preserve record-level source/licence metadata",
+      "authentication": "API key via X-API-Key header",
+      "secret_refs": [
+        "OPENAQ_API_KEY"
+      ],
+      "refresh": "On-demand; use bounded requests and cache by sensor/time window",
+      "status": "adapter_implemented_endpoint_verification_required",
+      "url": "https://docs.openaq.org/api",
+      "verification": "Use v3 locations, sensors and sensor measurement resources; validate station, sensor, unit, timestamps, flags and provider licence.",
+      "rate_limits": {
+        "free_general_use_per_minute": 60,
+        "free_general_use_per_hour": 2000,
+        "scope": "per API key",
+        "on_429": "Respect x-ratelimit-used, x-ratelimit-remaining and x-ratelimit-reset; back off and cache."
+      },
+      "coverage_note": "Global catalogue, but station/sensor coverage and temporal continuity vary by country; Botswana coverage has not been checked by live API in this run."
+    },
+    {
+      "id": "who_gho",
+      "name": "WHO Global Health Observatory OData API",
+      "owner": "World Health Organization",
+      "themes": [
+        "public_health",
+        "mortality",
+        "morbidity",
+        "risk_factors",
+        "health_indicators"
+      ],
+      "coverage": "Global; indicator and country availability varies",
+      "interfaces": [
+        "OData REST API"
+      ],
+      "licence": "Check WHO dataset terms and attribution",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "Indicator-specific; cache version and retrieval time",
+      "status": "adapter_implemented",
+      "url": "https://www.who.int/data/gho/info/gho-odata-api",
+      "verification": "Retain indicator definition, numerator, denominator, units, age/sex disaggregation, country and time period."
+    },
+    {
+      "id": "who_air_quality_v8",
+      "name": "WHO Ambient Air Quality Database V8",
+      "owner": "World Health Organization",
+      "themes": [
+        "air_pollution",
+        "pm25",
+        "pm10",
+        "no2",
+        "annual_city_means"
+      ],
+      "coverage": "8,023 settlements in 127 WHO Member States/areas; 2010-2024",
+      "interfaces": [
+        "Excel download",
+        "interactive database"
+      ],
+      "licence": "WHO terms; retain citation and release version",
+      "authentication": "Download; no real-time API",
+      "secret_refs": [],
+      "refresh": "Versioned releases, typically every 2-3 years",
+      "status": "catalogue_only_download_ingestion_required",
+      "url": "https://www.who.int/data/gho/data/themes/air-pollution/who-air-quality-database",
+      "verification": "Annual city/town means, not station-level real-time data; heterogeneity and coverage gaps limit rankings."
+    },
+    {
+      "id": "unsd_sdg",
+      "name": "UN Statistics Division SDG API",
+      "owner": "United Nations Statistics Division",
+      "themes": [
+        "sdgs",
+        "targets",
+        "indicators",
+        "national_observations"
+      ],
+      "coverage": "Global; country and series coverage varies",
+      "interfaces": [
+        "REST API"
+      ],
+      "licence": "Retain custodial agency, source, release, units and footnotes",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "Quarterly release awareness; store release and retrieval timestamp",
+      "status": "adapter_implemented",
+      "url": "https://unstats.un.org/sdgapi/swagger/",
+      "verification": "Use M49 area codes; preserve series dimensions, disaggregation, time coverage and upper/lower bounds."
+    },
+    {
+      "id": "open_meteo",
+      "name": "Open-Meteo Forecast API",
+      "owner": "Open-Meteo",
+      "themes": [
+        "meteorology",
+        "temperature",
+        "precipitation",
+        "wind",
+        "humidity"
+      ],
+      "coverage": "Global model-dependent",
+      "interfaces": [
+        "REST JSON"
+      ],
+      "licence": "Free service terms and commercial terms differ; check current terms",
+      "authentication": "No key for eligible free use; commercial use may require subscription",
+      "secret_refs": [],
+      "refresh": "Forecast per request; cache by coordinate/model/valid time",
+      "status": "adapter_implemented",
+      "url": "https://open-meteo.com/en/docs",
+      "verification": "Preserve model, units, timezone, forecast issue time and valid time; not official warning service."
+    },
+    {
+      "id": "macrostrat_v2",
+      "name": "Macrostrat API v2",
+      "owner": "Macrostrat Lab, University of Wisconsin-Madison",
+      "themes": [
+        "geology",
+        "geologic_map_units",
+        "stratigraphy",
+        "lithology"
+      ],
+      "coverage": "Integrated mapped geology; coverage varies",
+      "interfaces": [
+        "REST JSON",
+        "vector/raster tiles"
+      ],
+      "licence": "CC BY 4.0; cite Macrostrat and original sources",
+      "authentication": "Public read API",
+      "secret_refs": [],
+      "refresh": "On demand; cache with source/version",
+      "status": "adapter_implemented",
+      "url": "https://macrostrat.org/api",
+      "verification": "Regional context only; map scale and original map source are essential."
+    },
+    {
+      "id": "usgs_water_data",
+      "name": "USGS Water Data APIs",
+      "owner": "United States Geological Survey",
+      "themes": [
+        "hydrology",
+        "streamflow",
+        "gage_height",
+        "groundwater",
+        "water_quality"
+      ],
+      "coverage": "United States USGS monitoring network",
+      "interfaces": [
+        "REST",
+        "OGC API"
+      ],
+      "licence": "Check data/service terms and source attribution",
+      "authentication": "Public APIs; endpoint-dependent",
+      "secret_refs": [],
+      "refresh": "Continuous/daily values depend on station",
+      "status": "adapter_implemented_us_only",
+      "url": "https://api.waterdata.usgs.gov/",
+      "verification": "Not a Botswana station source; use local agencies and global gridded data for Botswana."
+    },
+    {
+      "id": "copernicus_era5_cds",
+      "name": "Copernicus ERA5 via Climate Data Store API",
+      "owner": "ECMWF / Copernicus",
+      "themes": [
+        "meteorology",
+        "climate_reanalysis",
+        "temperature",
+        "precipitation",
+        "wind",
+        "radiation"
+      ],
+      "coverage": "Global reanalysis",
+      "interfaces": [
+        "CDS API",
+        "GRIB",
+        "NetCDF"
+      ],
+      "licence": "Dataset-specific terms; user must accept before download",
+      "authentication": "CDS account and personal access token",
+      "secret_refs": [
+        "CDS_API_KEY"
+      ],
+      "refresh": "ERA5 product release schedule; retain dataset version",
+      "status": "catalogue_only_authenticated_dataset_retrieval",
+      "url": "https://cds.climate.copernicus.eu/en/how-to-api",
+      "verification": "Not a direct forecast API; reanalysis has grid/time resolution and latency."
+    },
+    {
+      "id": "chirps_v3",
+      "name": "CHIRPS v3",
+      "owner": "Climate Hazards Center, UCSB",
+      "themes": [
+        "precipitation",
+        "drought",
+        "rainfall",
+        "hydrology"
+      ],
+      "coverage": "60N-60S; 1981-present; gridded",
+      "interfaces": [
+        "NetCDF",
+        "GeoTIFF",
+        "bulk repository"
+      ],
+      "licence": "Public-domain dedication to extent possible; retain citation",
+      "authentication": "Public data access",
+      "secret_refs": [],
+      "refresh": "Product-specific preliminary/final schedule",
+      "status": "catalogue_only_download_ingestion",
+      "url": "https://www.chc.ucsb.edu/data/chirps3",
+      "verification": "Satellite/gauge gridded rainfall; validate against local gauges, particularly extreme events."
+    },
+    {
+      "id": "hydrosheds_global",
+      "name": "HydroSHEDS / HydroRIVERS / HydroBASINS",
+      "owner": "WWF and partners",
+      "themes": [
+        "hydrography",
+        "river_network",
+        "catchments",
+        "flow_direction",
+        "lakes"
+      ],
+      "coverage": "Global; product/resolution dependent",
+      "interfaces": [
+        "GeoTIFF",
+        "Shapefile",
+        "GeoDatabase"
+      ],
+      "licence": "Check each product's terms and attribution",
+      "authentication": "Download",
+      "secret_refs": [],
+      "refresh": "Versioned releases",
+      "status": "catalogue_only_download_ingestion",
+      "url": "https://www.hydrosheds.org/products",
+      "verification": "Model-derived hydrography, not real-time gauge data; validate against local catchment and river mapping."
+    },
+    {
+      "id": "botswana_cb_nrm",
+      "name": "Botswana CBNRM legal and programme context",
+      "owner": "Government of Botswana / relevant community institutions",
+      "themes": [
+        "cbnrm",
+        "community_conservation",
+        "community_tourism",
+        "veld_products",
+        "wildlife_management",
+        "cultural_heritage"
+      ],
+      "coverage": "Botswana",
+      "interfaces": [
+        "official e-Laws portal",
+        "community and agency datasets (to be connected)"
+      ],
+      "licence": "Source-specific; community-owned data requires documented permissions",
+      "authentication": "Official public legal portal; operational community data requires authorised access",
+      "secret_refs": [],
+      "refresh": "Review legislation and regulations on amendment; community datasets per agreement",
+      "status": "legal_reference_and_local_domain_module",
+      "url": "https://elaws.gov.bw/principal-legislation/community-based-natural-resources-management/",
+      "verification": "CBNRM Act 18 of 2025 commenced 12 January 2026 per e-Laws portal. Verify current regulations, rights, CBO status and local approvals."
+    },
+    {
+      "id": "ogc_sensorthings_api_v2",
+      "name": "OGC SensorThings API Version 2.0",
+      "owner": "Open Geospatial Consortium",
+      "themes": [
+        "soil_moisture",
+        "water_quality",
+        "air_quality",
+        "environmental_sensors",
+        "field_surveys",
+        "laboratory_measurements"
+      ],
+      "coverage": "Deployment-specific; endpoint and observation coverage depend on the server operator.",
+      "interfaces": [
+        "REST API",
+        "OData 4.01",
+        "OGC Observations, Measurements and Samples alignment"
+      ],
+      "licence": "OGC standard is freely available to implement; data and service terms are controlled by each endpoint operator.",
+      "authentication": "Endpoint-specific; no generic credentials or public endpoint assumed.",
+      "secret_refs": [],
+      "refresh": "Provider-specific polling or event strategy; use bounded time windows, paging, caching and provenance.",
+      "rate_limits": {
+        "policy": "No single global quota; each SensorThings server defines its own rate, paging, authentication and retention policy."
+      },
+      "status": "standard_candidate_not_connected",
+      "url": "https://www.ogc.org/announcement/sensorthings-api-version-2-0-standard/",
+      "verification": "Version 2.0 aligns the API with OData 4.01 and OGC OMS / ISO 19156:2023. Candidate for environmental sensor, field-survey and laboratory observation ingestion. No endpoint or sample payload has been tested."
     }
   ]
 }

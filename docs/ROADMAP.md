@@ -23,3 +23,22 @@ Lawful scholarly discovery, evidence grading, citations, specialist agents, mode
 
 ## Release gates
 Each phase requires tests, documentation, data/licence review, security review and a rollback path. An adapter or interface alone does not make a feature operational.
+
+## Phase 6 — Navigation, positioning and field devices
+- [x] Capability-driven adapter catalogue with Android Auto, AAOS, CarPlay, GNSS, RTCM/NTRIP and survey-instrument boundaries.
+- [x] Passive local device discovery and exact vehicle/head-unit compatibility evaluation that never claims installability.
+- [x] Bounded GPX 1.1, KML 2.2 and RFC 7946 GeoJSON import/export with round-trip tests and explicit vertical-datum safeguards.
+- [x] Metadata-only offline map package manifest contract with source rights declarations, bounded assets, expiry/staleness and fail-closed readiness status.
+- [ ] Local route persistence, signed package manifests, asset checksum verification, atomic installation and offline route execution.
+- [ ] Self-hosted OSRM/Valhalla/GraphHopper adapter and country coverage/quality tests.
+- [ ] Android phone GNSS UI, fix-quality reporting, offline routing and safe loss-of-fix fallback.
+- [ ] Receiver-specific NMEA/RTCM/NTRIP adapters after licence, receiver, caster and field verification.
+- [ ] Android Auto/AAOS and CarPlay applications after platform eligibility, entitlement, review and device certification.
+- [ ] Honda Fit and other vehicle trials using exact regional head-unit model, part number, OS and firmware.
+
+## Phase 7 — Model governance and geospatial AI evaluation
+- [x] Initial static model candidate registry with separate code, weights, training-data and third-party licence fields, upstream revisions, hardware notes and GGE evaluation status.
+- [ ] Runtime model/provider registry with immutable weight acquisition, verified checksums, adapter health, measured hardware requirements and approval-based model promotion.
+- [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
+- [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.
+- [ ] Botswana and SADC transfer/generalisation tests before operational use of global foundation models.

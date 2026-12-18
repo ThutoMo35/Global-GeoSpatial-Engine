@@ -15,14 +15,29 @@
       "name": "RAMP Lab African station observations",
       "provider": "University of Botswana RAMP Lab",
       "url": "https://ubramplab.org/data/",
-      "themes": ["weather", "temperature", "rainfall", "humidity", "wind", "radiation"],
+      "themes": [
+        "weather",
+        "temperature",
+        "rainfall",
+        "humidity",
+        "wind",
+        "radiation"
+      ],
       "geography": "Africa; verify station coverage and each station's source",
       "temporal_coverage": "Variable by station; portal states daily, 5-day, 10-day and monthly values",
-      "formats": ["CSV", "web tables"],
+      "formats": [
+        "CSV",
+        "web tables"
+      ],
       "licence_status": "review_required",
       "licence_notes": "Portal provides source and citation information; confirm reuse and commercial rights for the underlying station records before redistribution.",
       "acquisition": "portal_export",
-      "test_role": ["real_observations", "temporal", "multivariate", "station_holdout"],
+      "test_role": [
+        "real_observations",
+        "temporal",
+        "multivariate",
+        "station_holdout"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -30,14 +45,28 @@
       "name": "RAMP Lab Africa gridded climate extracts",
       "provider": "University of Botswana RAMP Lab",
       "url": "https://www.ubramplab.org/data/gridded/",
-      "themes": ["rainfall", "temperature", "reference_evapotranspiration", "drought"],
+      "themes": [
+        "rainfall",
+        "temperature",
+        "reference_evapotranspiration",
+        "drought"
+      ],
       "geography": "Africa; AOI selectable",
       "temporal_coverage": "1981 to latest available product date",
-      "formats": ["GeoTIFF", "NetCDF"],
+      "formats": [
+        "GeoTIFF",
+        "NetCDF"
+      ],
       "licence_status": "component_licences_must_be_preserved",
       "licence_notes": "CHIRPS v3, CHIRTS-ERA5 and NOAA MERRA Ref ET are separate products. Retain each product's terms, citation, extraction date, units and nodata metadata.",
       "acquisition": "bounded_portal_export",
-      "test_role": ["real_gridded", "spatial", "temporal", "drought", "raster_io"],
+      "test_role": [
+        "real_gridded",
+        "spatial",
+        "temporal",
+        "drought",
+        "raster_io"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -46,14 +75,30 @@
       "provider": "Climate Hazards Center, University of California Santa Barbara",
       "url": "https://chc.ucsb.edu/data/chirps3",
       "bulk_url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/",
-      "themes": ["rainfall", "drought", "hydrology", "agriculture"],
+      "themes": [
+        "rainfall",
+        "drought",
+        "hydrology",
+        "agriculture"
+      ],
       "geography": "Land, 60N-60S, all longitudes; Africa subset available",
       "temporal_coverage": "1981 to near present; product-dependent",
-      "formats": ["GeoTIFF", "NetCDF", "BIL", "COG"],
+      "formats": [
+        "GeoTIFF",
+        "NetCDF",
+        "BIL",
+        "COG"
+      ],
       "licence_status": "public_domain_and_cc_by_4_0_attribution",
       "licence_notes": "CHIRPS v3 publication describes public-domain dedication and CC BY 4.0. Preserve citation and distinguish preliminary/final, RNL/SAT products and product time step.",
       "acquisition": "bounded_bulk_download",
-      "test_role": ["real_gridded", "spatial", "temporal", "drought", "ood"],
+      "test_role": [
+        "real_gridded",
+        "spatial",
+        "temporal",
+        "drought",
+        "ood"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -62,14 +107,31 @@
       "provider": "NOAA NCEI",
       "url": "https://www.ncei.noaa.gov/products/global-historical-climatology-network-hourly",
       "doi": "https://doi.org/10.25921/jp3d-3v19",
-      "themes": ["weather", "temperature", "dew_point", "precipitation", "pressure", "humidity", "wind"],
+      "themes": [
+        "weather",
+        "temperature",
+        "dew_point",
+        "precipitation",
+        "pressure",
+        "humidity",
+        "wind"
+      ],
       "geography": "Global; station coverage uneven",
       "temporal_coverage": "Station-dependent historical hourly and synoptic observations",
-      "formats": ["PSV", "Parquet"],
+      "formats": [
+        "PSV",
+        "Parquet"
+      ],
       "licence_status": "record_source_terms_review_required",
       "licence_notes": "Do not infer unrestricted commercial redistribution from public access. Preserve station/source restrictions and quality flags; NCEI notes data access and migration delays.",
       "acquisition": "bounded_station_year_download",
-      "test_role": ["real_observations", "temporal", "multivariate", "station_holdout", "extreme_events"],
+      "test_role": [
+        "real_observations",
+        "temporal",
+        "multivariate",
+        "station_holdout",
+        "extreme_events"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -78,14 +140,26 @@
       "provider": "NOAA NCEI",
       "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
       "doi": "https://doi.org/10.7289/V5D21VHZ",
-      "themes": ["daily_temperature", "precipitation", "climate"],
+      "themes": [
+        "daily_temperature",
+        "precipitation",
+        "climate"
+      ],
       "geography": "Global; station coverage uneven",
       "temporal_coverage": "Station-dependent daily historical observations",
-      "formats": ["CSV", "fixed-width station files"],
+      "formats": [
+        "CSV",
+        "fixed-width station files"
+      ],
       "licence_status": "wmo_resolution_40_and_source_terms_review_required",
       "licence_notes": "Some international observations have WMO Resolution 40 restrictions affecting commercial use or re-export. Review station/source terms before any commercial use.",
       "acquisition": "bounded_station_download",
-      "test_role": ["real_observations", "temporal", "station_holdout", "climate_extremes"],
+      "test_role": [
+        "real_observations",
+        "temporal",
+        "station_holdout",
+        "climate_extremes"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -94,14 +168,30 @@
       "provider": "European Union Copernicus Data Space",
       "url": "https://dataspace.copernicus.eu/data-collections/copernicus-sentinel-missions/sentinel-2",
       "catalogue_url": "https://stac.dataspace.copernicus.eu/v1/",
-      "themes": ["earth_observation", "vegetation", "water", "land_cover", "change_detection"],
+      "themes": [
+        "earth_observation",
+        "vegetation",
+        "water",
+        "land_cover",
+        "change_detection"
+      ],
       "geography": "Global land coverage; scene/cloud availability varies",
       "temporal_coverage": "Mission-dependent from 2015 onward",
-      "formats": ["COG", "SAFE", "JP2"],
+      "formats": [
+        "COG",
+        "SAFE",
+        "JP2"
+      ],
       "licence_status": "copernicus_product_terms_and_attribution",
       "licence_notes": "Preserve collection, product level, processing baseline, cloud mask, acquisition time, source and checksum. Service quotas and account terms are interface-specific.",
       "acquisition": "stac_search_then_bounded_asset_download",
-      "test_role": ["real_raster", "spatial", "change_detection", "cloud_mask", "multispectral"],
+      "test_role": [
+        "real_raster",
+        "spatial",
+        "change_detection",
+        "cloud_mask",
+        "multispectral"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -110,14 +200,26 @@
       "provider": "European Space Agency",
       "url": "https://esa-worldcover.org/en/data-access",
       "github_url": "https://github.com/ESA-WorldCover/esa-worldcover-datasets",
-      "themes": ["land_cover", "classification", "change_detection"],
+      "themes": [
+        "land_cover",
+        "classification",
+        "change_detection"
+      ],
       "geography": "Global",
       "temporal_coverage": "2020 and 2021 releases",
-      "formats": ["COG", "GeoTIFF"],
+      "formats": [
+        "COG",
+        "GeoTIFF"
+      ],
       "licence_status": "cc_by_4_0",
       "licence_notes": "Retain attribution, product version and class legend.",
       "acquisition": "bounded_tile_download",
-      "test_role": ["real_raster", "spatial", "classification", "raster_io"],
+      "test_role": [
+        "real_raster",
+        "spatial",
+        "classification",
+        "raster_io"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -125,14 +227,28 @@
       "name": "Copernicus Digital Elevation Model",
       "provider": "European Union Copernicus Data Space",
       "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
-      "themes": ["elevation", "terrain", "slope", "hydrology"],
+      "themes": [
+        "elevation",
+        "terrain",
+        "slope",
+        "hydrology"
+      ],
       "geography": "Global",
       "temporal_coverage": "Versioned elevation product",
-      "formats": ["GeoTIFF", "DTED"],
+      "formats": [
+        "GeoTIFF",
+        "DTED"
+      ],
       "licence_status": "product_terms_and_attribution_review",
       "licence_notes": "Check the selected GLO-30/GLO-90 product terms and attribution before redistribution.",
       "acquisition": "bounded_aoi_tile_download",
-      "test_role": ["real_raster", "spatial", "terrain", "hydrology", "crs"],
+      "test_role": [
+        "real_raster",
+        "spatial",
+        "terrain",
+        "hydrology",
+        "crs"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -140,14 +256,27 @@
       "name": "USGS Landsat Collection 2",
       "provider": "United States Geological Survey",
       "url": "https://www.usgs.gov/landsat-missions/landsat-data-access",
-      "themes": ["earth_observation", "surface_reflectance", "surface_temperature", "change_detection"],
+      "themes": [
+        "earth_observation",
+        "surface_reflectance",
+        "surface_temperature",
+        "change_detection"
+      ],
       "geography": "Global",
       "temporal_coverage": "Landsat mission archive; product-dependent",
-      "formats": ["GeoTIFF", "COG"],
+      "formats": [
+        "GeoTIFF",
+        "COG"
+      ],
       "licence_status": "usgs_open_data_policy_product_review",
       "licence_notes": "Preserve product metadata and QA_PIXEL/QA_RADSAT; check specific ancillary data terms.",
       "acquisition": "bounded_scene_search_and_download",
-      "test_role": ["real_raster", "temporal", "change_detection", "cloud_shadow"],
+      "test_role": [
+        "real_raster",
+        "temporal",
+        "change_detection",
+        "cloud_shadow"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -155,14 +284,26 @@
       "name": "GeoTIFF test-data repository",
       "provider": "GeoTIFF project",
       "url": "https://github.com/GeoTIFF/test-data",
-      "themes": ["raster_interoperability", "geotiff", "crs", "nodata"],
+      "themes": [
+        "raster_interoperability",
+        "geotiff",
+        "crs",
+        "nodata"
+      ],
       "geography": "Synthetic and fixture-specific",
       "temporal_coverage": "Not applicable",
-      "formats": ["GeoTIFF"],
+      "formats": [
+        "GeoTIFF"
+      ],
       "licence_status": "repository_and_file_level_licence_review",
       "licence_notes": "Review repository licence and individual fixture provenance before copying into GGE. Do not assume every sample has identical terms.",
       "acquisition": "pinned_git_revision_fixture_selection",
-      "test_role": ["format_fixtures", "crs", "raster_io", "edge_cases"],
+      "test_role": [
+        "format_fixtures",
+        "crs",
+        "raster_io",
+        "edge_cases"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -170,14 +311,30 @@
       "name": "GDAL autotest and test datasets",
       "provider": "OSGeo GDAL project",
       "url": "https://github.com/OSGeo/gdal",
-      "themes": ["raster_interoperability", "vector_interoperability", "format_edge_cases"],
+      "themes": [
+        "raster_interoperability",
+        "vector_interoperability",
+        "format_edge_cases"
+      ],
       "geography": "Fixture-specific",
       "temporal_coverage": "Not applicable",
-      "formats": ["GeoTIFF", "VRT", "NetCDF", "Shapefile", "GeoPackage", "many GDAL drivers"],
+      "formats": [
+        "GeoTIFF",
+        "VRT",
+        "NetCDF",
+        "Shapefile",
+        "GeoPackage",
+        "many GDAL drivers"
+      ],
       "licence_status": "per_fixture_licence_review",
       "licence_notes": "GDAL code is MIT licensed, but test data may have separate provenance and licences. Select only fixtures with documented reuse rights.",
       "acquisition": "pinned_git_revision_selected_test_fixtures",
-      "test_role": ["format_fixtures", "raster_io", "vector_io", "malformed_inputs"],
+      "test_role": [
+        "format_fixtures",
+        "raster_io",
+        "vector_io",
+        "malformed_inputs"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -185,14 +342,28 @@
       "name": "Natural Earth",
       "provider": "Natural Earth contributors",
       "url": "https://www.naturalearthdata.com/",
-      "themes": ["boundaries", "coastlines", "places", "base_geography"],
+      "themes": [
+        "boundaries",
+        "coastlines",
+        "places",
+        "base_geography"
+      ],
       "geography": "Global",
       "temporal_coverage": "Versioned generalized cartography",
-      "formats": ["Shapefile", "GeoPackage", "raster"],
+      "formats": [
+        "Shapefile",
+        "GeoPackage",
+        "raster"
+      ],
       "licence_status": "public_domain",
       "licence_notes": "Generalized cartography only; not authoritative cadastral or legal boundaries.",
       "acquisition": "bounded_110m_or_50m_vector_download",
-      "test_role": ["vector_io", "spatial_join", "topology", "global_generalisation"],
+      "test_role": [
+        "vector_io",
+        "spatial_join",
+        "topology",
+        "global_generalisation"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -200,14 +371,26 @@
       "name": "Numenta Anomaly Benchmark",
       "provider": "Numenta",
       "url": "https://github.com/numenta/NAB",
-      "themes": ["time_series", "anomaly_detection", "labelled_benchmark"],
+      "themes": [
+        "time_series",
+        "anomaly_detection",
+        "labelled_benchmark"
+      ],
       "geography": "Non-geospatial benchmark",
       "temporal_coverage": "Benchmark-specific",
-      "formats": ["CSV", "JSON"],
+      "formats": [
+        "CSV",
+        "JSON"
+      ],
       "licence_status": "repository_and_data_file_licence_review",
       "licence_notes": "Inspect repository licence and provenance of each data file at the pinned commit before reuse.",
       "acquisition": "pinned_git_revision_benchmark_subset",
-      "test_role": ["labelled_anomaly_benchmark", "temporal", "false_positive", "detection_latency"],
+      "test_role": [
+        "labelled_anomaly_benchmark",
+        "temporal",
+        "false_positive",
+        "detection_latency"
+      ],
       "status": "catalogued_not_acquired"
     },
     {
@@ -215,14 +398,118 @@
       "name": "UCI Air Quality",
       "provider": "UCI Machine Learning Repository",
       "url": "https://archive.ics.uci.edu/dataset/360/air+quality",
-      "themes": ["air_quality", "sensor_drift", "multivariate_anomaly"],
+      "themes": [
+        "air_quality",
+        "sensor_drift",
+        "multivariate_anomaly"
+      ],
       "geography": "One urban sensor deployment; not Botswana",
       "temporal_coverage": "2004 historical hourly observations",
-      "formats": ["CSV", "XLS"],
+      "formats": [
+        "CSV",
+        "XLS"
+      ],
       "licence_status": "uci_dataset_page_terms_and_attribution_review",
       "licence_notes": "Retain original dataset citation and missing-value encoding; confirm current reuse terms on the dataset page.",
       "acquisition": "dataset_page_download",
-      "test_role": ["real_sensor_data", "multivariate", "missingness", "sensor_drift"],
+      "test_role": [
+        "real_sensor_data",
+        "multivariate",
+        "missingness",
+        "sensor_drift"
+      ],
+      "status": "catalogued_not_acquired"
+    },
+    {
+      "id": "digital_earth_africa",
+      "name": "Digital Earth Africa",
+      "provider": "Digital Earth Africa",
+      "url": "https://www.digitalearthafrica.org/",
+      "catalogue_url": "https://explorer.digitalearth.africa/stac/",
+      "themes": [
+        "earth_observation",
+        "satellite_imagery",
+        "water",
+        "vegetation",
+        "land_cover"
+      ],
+      "geography": "Africa",
+      "temporal_coverage": "Product and sensor dependent",
+      "formats": [
+        "COG",
+        "STAC assets",
+        "NetCDF"
+      ],
+      "licence_status": "product_and_source_specific_terms_review",
+      "licence_notes": "STAC discovery does not itself grant data rights; retain product provider, licence, processing lineage and attribution per asset.",
+      "acquisition": "stac_search_then_bounded_asset_download",
+      "test_role": [
+        "real_raster",
+        "spatial",
+        "temporal",
+        "cloud_access",
+        "africa_generalisation"
+      ],
+      "status": "catalogued_not_acquired"
+    },
+    {
+      "id": "opengeos_data_catalogues",
+      "name": "OpenGeoData geospatial data catalogues",
+      "provider": "OpenGeoData / OpenGeos",
+      "url": "https://github.com/opengeos/geospatial-data-catalogs",
+      "themes": [
+        "data_discovery",
+        "stac",
+        "catalogue_interoperability"
+      ],
+      "geography": "Global, source-dependent",
+      "temporal_coverage": "Catalogue-dependent",
+      "formats": [
+        "Markdown",
+        "STAC links",
+        "provider catalogues"
+      ],
+      "licence_status": "each_linked_dataset_requires_own_rights_review",
+      "licence_notes": "Discovery index only; does not license underlying datasets or certify provider availability.",
+      "acquisition": "catalogue_discovery_only",
+      "test_role": [
+        "catalogue_discovery",
+        "metadata_harvesting",
+        "source_resolution"
+      ],
+      "status": "catalogued_not_acquired"
+    },
+    {
+      "id": "usgs_fewsnet_ewx",
+      "name": "USGS FEWS NET Data Portal and Early Warning eXplorer",
+      "provider": "USGS FEWS NET",
+      "url": "https://earlywarning.usgs.gov/fews/ewx/index.html",
+      "themes": [
+        "vegetation",
+        "ndvi",
+        "actual_evapotranspiration",
+        "soil_moisture",
+        "water_requirement_satisfaction",
+        "drought"
+      ],
+      "geography": "Global and regional products; product-dependent",
+      "temporal_coverage": "Product-dependent historical and operational series",
+      "formats": [
+        "GeoTIFF",
+        "NetCDF",
+        "CSV",
+        "web services"
+      ],
+      "licence_status": "product_specific_terms_and_attribution_review",
+      "licence_notes": "Check each product's source, temporal cadence, resolution, terms and attribution; derived products are not interchangeable with raw observations.",
+      "acquisition": "bounded_product_and_aoi_download",
+      "test_role": [
+        "real_raster",
+        "drought",
+        "vegetation_anomaly",
+        "temporal",
+        "spatial"
+      ],
       "status": "catalogued_not_acquired"
     }
   ]

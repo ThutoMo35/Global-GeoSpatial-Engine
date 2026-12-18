@@ -162,3 +162,73 @@ def test_sensorthings_v2_is_catalogued_without_assuming_endpoint_access():
  assert "No single global quota" in provider["rate_limits"]["policy"]
  assert "endpoint operator" in provider["licence"]
  assert provider["secret_refs"]==[]
+
+
+
+def test_user_friendly_workspace_navigation_and_controls_are_served():
+    response = client.get("/")
+    assert response.status_code == 200
+    html = response.text
+    for expected in (
+        'id="menuToggle"',
+        'id="globalSearch"',
+        'id="themeToggle"',
+        'id="densityToggle"',
+        'id="navigationCard"',
+        'id="workflowCard"',
+        'id="devicesCard"',
+        'id="imageCard"',
+        'href="#healthCard"',
+        'href="#navigationCard"',
+        'aria-label="Workspace navigation"',
+        'aria-live="polite"',
+    ):
+        assert expected in html
+
+
+def test_navigation_exchange_routes_are_mounted_and_operational():
+    imported = client.post(
+        "/api/v1/navigation/exchange/import",
+        json={
+            "format": "geojson",
+            "content": json.dumps({
+                "type": "FeatureCollection",
+                "features": [{
+                    "type": "Feature",
+                    "properties": {"name": "Gaborone test point"},
+                    "geometry": {"type": "Point", "coordinates": [25.91, -24.65]},
+                }],
+            }),
+        },
+    )
+    assert imported.status_code == 200, imported.text
+    assert imported.json()["feature_count"] == 1
+    assert imported.json()["device_connected"] is False
+
+    exported = client.post(
+        "/api/v1/navigation/exchange/export",
+        json={
+            "format": "geojson",
+            "feature_collection": {
+                "type": "FeatureCollection",
+                "features": [],
+            },
+        },
+    )
+    assert exported.status_code == 200, exported.text
+    assert exported.json()["format"] == "geojson"
+
+
+def test_device_controls_are_passive_and_policy_is_available():
+    policy = client.get("/api/v1/devices/policy")
+    assert policy.status_code == 200, policy.text
+    assert isinstance(policy.json(), dict)
+    discovery = client.get("/api/v1/devices/discover")
+    assert discovery.status_code == 200, discovery.text
+    assert isinstance(discovery.json(), dict)
+
+
+def test_workflow_catalogue_is_available_to_workspace():
+    response = client.get("/api/v1/workflow/catalogue")
+    assert response.status_code == 200, response.text
+    assert isinstance(response.json(), dict)

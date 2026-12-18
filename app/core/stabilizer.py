@@ -12,6 +12,6 @@ def runtime_diagnostics() -> dict:
         "ready": result["ready"],
         "errors": result["errors"],
         "warnings": result["warnings"],
-        "checks": ["project_paths", "catalogue_json_integrity", "disk_capacity", "optional_dependencies"],
+        "checks": ["project_paths", "catalogue_json_integrity", "disk_capacity", "optional_dependencies", "hardware_compatibility"],
         "notice": result["scope"],
     }

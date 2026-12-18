@@ -58,7 +58,9 @@ def test_small_catalogue_does_not_claim_b_value():
 
 
 def test_energy_and_moment_outputs_are_positive_for_valid_events():
-    result = seismic_statistics([_event(1, 5.0)])
+    event = _event(1, 5.0)
+    event["magnitude_type"] = "mw"
+    result = seismic_statistics([event])
     assert result["seismic_moment_nm_sum"] > 0
     assert result["radiated_energy_j_sum_approx"] > 0
 

@@ -170,10 +170,11 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
         raise ValueError("completeness_magnitude must be between 0 and 10")
     mags = _valid_magnitudes(events)
     magnitude_types = sorted({str(e.get("magnitude_type")).lower() for e in events if e.get("magnitude_type")})
+    typed_magnitude_count = sum(1 for e in events if e.get("magnitude") is not None and e.get("magnitude_type"))
     complete = [m for m in mags if m >= completeness_magnitude]
     result: dict[str, Any] = {
         "event_count":len(events), "magnitude_count":len(mags),
-        "magnitude_types":magnitude_types,
+        "magnitude_types":magnitude_types, "typed_magnitude_count":typed_magnitude_count,
         "completeness_magnitude":completeness_magnitude,
         "complete_event_count":len(complete),
         "magnitude_min":min(mags) if mags else None,
@@ -182,7 +183,9 @@ def seismic_statistics(events: list[dict[str, Any]], completeness_magnitude: flo
         "b_value":None, "b_value_status":"insufficient_complete_events",
         "poisson_probability_next_year":None,
     }
-    if len(magnitude_types) > 1:
+    if typed_magnitude_count != len(mags):
+        result["b_value_status"] = "missing_magnitude_scale_metadata"
+    elif len(magnitude_types) > 1:
         result["b_value_status"] = "mixed_magnitude_scales_require_homogenisation"
     elif len(complete) >= 20:
         mean_mag = sum(complete)/len(complete)

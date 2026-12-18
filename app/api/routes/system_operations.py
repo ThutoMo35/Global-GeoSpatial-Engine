@@ -32,7 +32,7 @@ def diagnostics(x_gge_maintenance_token: Annotated[str | None, Header()] = None)
 
 
 @router.post("/maintenance/compact")
-def compact(x_gge_maintenance_token: str | None = Header(default=None)):
+def compact(x_gge_maintenance_token: Annotated[str | None, Header()] = None):
     _require_maintenance_token(x_gge_maintenance_token)
     return compact_runtime()
 

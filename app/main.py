@@ -1,4 +1,6 @@
 import logging
+import time
+import uuid
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -62,6 +64,26 @@ app.add_middleware(SecurityHeadersMiddleware)
 app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.add_exception_handler(Exception, unhandled_exception_handler)
+
+
+@app.middleware("http")
+async def request_audit_logging(request, call_next):
+    """Emit bounded operational request logs without headers, bodies or query strings."""
+    request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request.state.request_id = request_id
+    started = time.perf_counter()
+    status_code = 500
+    try:
+        response = await call_next(request)
+        status_code = response.status_code
+        response.headers["X-Request-ID"] = request_id
+        return response
+    finally:
+        elapsed_ms = round((time.perf_counter() - started) * 1000, 2)
+        logging.getLogger("gge.http").info(
+            "request_id=%s method=%s path=%s status=%s duration_ms=%s",
+            request_id, request.method, request.url.path, status_code, elapsed_ms,
+        )
 
 app.include_router(meta_router, prefix=settings.api_prefix)
 app.include_router(spatial_router, prefix=settings.api_prefix)

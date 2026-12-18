@@ -78,7 +78,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <button id="seisAnalyse">Analyse stored seismic catalogue</button><pre id="seisAnalysis">No seismic analysis yet.</pre>
 <label>Mainshock origin time (timezone-aware ISO-8601)</label><input id="seisMainshock" placeholder="2026-12-01T12:00:00Z">
 <button id="seisAftershock" class="secondary">Explore aftershock decay</button>
-<button id="hazardModels" class="secondary">Explore prediction theories, metrics & hazard models</button><pre id="hazardResult">Hazard model registry not loaded.</pre>
+<button id="hazardModels" class="secondary">Explore prediction theories, metrics & hazard models</button> <button id="hazardSources" class="secondary">View seismic data sources</button><hr><label>Waveform file (MiniSEED, SAC or SEG-Y; requires optional ObsPy installation)</label><input id="seisWaveformFile" type="file" accept=".mseed,.miniseed,.ms,.sac,.sgy,.segy"><button id="seisWaveformAnalyse">Analyse waveform file</button><pre id="seisWaveformResult">No waveform file analysed.</pre><pre id="hazardResult">Hazard model registry not loaded.</pre>
 </article>
 <article class="card"><h2>System architecture, logs & change control</h2><p class="muted">Understand the system, inspect controlled changes and verify the audit history. Protect the maintenance token; it is sent only to this GGE API.</p>
 <button id="govBlueprint">View live architecture blueprint</button> <button id="govVerify" class="secondary">Verify audit chain</button><pre id="govBlueprintResult">Load the live architecture.</pre>
@@ -162,6 +162,9 @@ $('seisEvents').onclick=()=>action('seisEvents','seisResult',()=>api('/api/v1/ha
 $('seisAnalyse').onclick=()=>action('seisAnalyse','seisAnalysis',()=>api('/api/v1/hazards/seismic/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,completeness_magnitude:Number($('seisMc').value),observation_years:$('seisYears').value===''?null:Number($('seisYears').value)})}));
 $('seisAftershock').onclick=()=>action('seisAftershock','seisAnalysis',()=>api('/api/v1/hazards/seismic/aftershock-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,mainshock_time:$('seisMainshock').value})}));
 $('hazardModels').onclick=()=>action('hazardModels','hazardResult',()=>api('/api/v1/hazards/models'));
+
+$('hazardSources').onclick=()=>action('hazardSources','hazardResult',()=>api('/api/v1/hazards/sources'));
+$('seisWaveformAnalyse').onclick=()=>action('seisWaveformAnalyse','seisWaveformResult',async()=>{const file=$('seisWaveformFile').files[0];if(!file)throw Error('Choose a waveform file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/hazards/seismic/waveforms/analyse',{method:'POST',body:fd});});
 
 function govHeaders(){const token=$('govToken').value.trim();if(!token)throw Error('Enter the configured maintenance token.');return {'Content-Type':'application/json','X-GGE-Maintenance-Token':token};}
 $('govBlueprint').onclick=()=>action('govBlueprint','govBlueprintResult',()=>api('/api/v1/governance/blueprint'));

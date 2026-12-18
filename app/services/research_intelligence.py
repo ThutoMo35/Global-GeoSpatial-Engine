@@ -8,7 +8,7 @@ import re
 from typing import Any
 from app.services.data_providers import provider_catalogue
 
-DOI_RE=re.compile(r"^10\\.\\d{4,9}/[-._;()/:A-Z0-9]+$",re.I)
+DOI_RE=re.compile(r"^10\.\d{4,9}/[-._;()/:A-Z0-9]+$",re.I)
 URL_RE=re.compile(r"^https?://",re.I)
 
 def _text(value: Any) -> str:

@@ -231,3 +231,11 @@ Research upload and read APIs are not yet a multi-user secure research workspace
 ## Navigation file exchange
 
 The development branch exposes `POST /api/v1/navigation/exchange/import` and `POST /api/v1/navigation/exchange/export` for bounded GPX 1.1, KML 2.2 and RFC 7946 GeoJSON exchange. It supports Point, LineString and MultiLineString features with size/feature/position limits and rejects XML DTD/entity declarations. Vertical values are preserved with source-format metadata; no silent vertical-datum conversion is performed. This is file exchange only: it does not provide offline maps, route calculation, GNSS receiver access, NMEA/RTCM/NTRIP, vehicle projection or CAN/OBD control. See [Navigation Exchange Profile](docs/NAVIGATION_EXCHANGE_PROFILE.md).
+
+
+## Ultra-resolution image generation (GGE 0.8 development)
+- Opt-in OpenAI Images API adapter using GPT Image 2.6 Sunburst and Flare.
+- Native generation up to 3840px per edge / 8.29 megapixels (4K landscape/portrait).
+- 8K canvases (7680x4320, 4320x7680 and 7680x7680) assembled from six or nine overlapping native renders with feather blending.
+- Explicit confirmation is required for tiled jobs because each tile is a separate billable provider request. Image generation is disabled by default; set `GGE_IMAGE_GENERATION_ENABLED=true` and provide `OPENAI_API_KEY` through private deployment secrets.
+- Provider-backed requests are mocked in CI; no paid API calls are made by the test suite. See [Image Generation](docs/IMAGE_GENERATION.md).

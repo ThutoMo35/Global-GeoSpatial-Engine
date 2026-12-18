@@ -127,7 +127,7 @@ def fetch_intermagnet_field(observatory: str, start: str, stop: str,
         body=response.text
     lines=[line for line in body.splitlines() if line.strip() and not line.lstrip().startswith("#")]
     if not lines: raise ValueError("INTERMAGNET returned no data rows.")
-    table=list(csv.reader(io.StringIO("\\n".join(lines))))
+    table=list(csv.reader(io.StringIO("\n".join(lines))))
     header=[x.strip().strip('"') for x in table[0]]
     names={name.lower():i for i,name in enumerate(header)}
     time_idx=names.get("time",0)

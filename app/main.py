@@ -39,6 +39,7 @@ from app.api.routes.data_workspace import router as data_workspace_router
 from app.api.routes.governance import router as governance_router, bind_application as bind_governance_application
 from app.api.routes.hardware import router as hardware_router
 from app.api.routes.hazards import router as hazards_router
+from app.api.routes.planetary_health import router as planetary_health_router
 from app.core.config import settings
 from app.core.stabilizer import runtime_diagnostics
 from app.services.hardware_compatibility import hardware_profile
@@ -121,6 +122,7 @@ app.include_router(data_workspace_router, prefix=settings.api_prefix)
 app.include_router(governance_router, prefix=settings.api_prefix)
 app.include_router(hardware_router, prefix=settings.api_prefix)
 app.include_router(hazards_router, prefix=settings.api_prefix)
+app.include_router(planetary_health_router, prefix=settings.api_prefix)
 
 
 @app.get("/health/live", tags=["platform"])

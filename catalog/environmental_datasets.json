@@ -10,6 +10,25 @@
   },
   "datasets": [
     {
+      "id": "alos_aw3d30",
+      "provider": "JAXA",
+      "theme": [
+        "elevation",
+        "terrain",
+        "hydrology"
+      ],
+      "format": [
+        "GeoTIFF"
+      ],
+      "resolution": "30 m",
+      "coverage": "global land",
+      "temporal": "versioned",
+      "access": "JAXA download",
+      "url": "https://www.eorc.jaxa.jp/ALOS/en/aw3d30/",
+      "status": "discovery_only",
+      "checks": "DSM/DTM semantics, void filling, vertical datum and tile seam quality"
+    },
+    {
       "id": "botswana_bgi_borehive",
       "provider": "Botswana Geoscience Institute / contributing agencies",
       "theme": [
@@ -213,6 +232,30 @@
       "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
       "status": "discovery_only",
       "checks": "DSM not bare-earth DTM; vertical datum EGM2008; edit/fill masks"
+    },
+    {
+      "id": "copernicus_global_land_service",
+      "provider": "Copernicus Global Land Service",
+      "theme": [
+        "land_cover",
+        "vegetation",
+        "water",
+        "soil_moisture",
+        "fire"
+      ],
+      "format": [
+        "GeoTIFF",
+        "NetCDF",
+        "WMS",
+        "WCS"
+      ],
+      "resolution": "product dependent, often 10m-1km",
+      "coverage": "global",
+      "temporal": "product dependent",
+      "access": "CLMS portal/API",
+      "url": "https://land.copernicus.eu/global/",
+      "status": "discovery_only",
+      "checks": "product family/version, temporal cadence, sensor continuity and quality layers"
     },
     {
       "id": "copernicus_sentinel1_grd",
@@ -445,6 +488,46 @@
       "checks": "tree-cover threshold, baseline year, alert vs confirmed loss"
     },
     {
+      "id": "global_mangrove_watch",
+      "provider": "Global Mangrove Watch partners",
+      "theme": [
+        "mangroves",
+        "coastal_ecosystems",
+        "blue_carbon"
+      ],
+      "format": [
+        "raster",
+        "vector"
+      ],
+      "resolution": "product/version dependent",
+      "coverage": "global mangrove regions",
+      "temporal": "multi-epoch",
+      "access": "download/portal",
+      "url": "https://www.globalmangrovewatch.org/",
+      "status": "discovery_only",
+      "checks": "epoch, mapping definition, tidal stage, validation and coastal positional accuracy"
+    },
+    {
+      "id": "gpcc_precipitation",
+      "provider": "DWD Global Precipitation Climatology Centre",
+      "theme": [
+        "precipitation",
+        "climate_normals",
+        "drought"
+      ],
+      "format": [
+        "NetCDF",
+        "GeoTIFF"
+      ],
+      "resolution": "0.25/0.5 degree product dependent",
+      "coverage": "global land",
+      "temporal": "monthly, multi-decadal",
+      "access": "download",
+      "url": "https://gpcc.dwd.de/",
+      "status": "discovery_only",
+      "checks": "gauge density, analysis version, climatology period and interpolation uncertainty"
+    },
+    {
       "id": "hydrosheds_hydrobasins_hydrorivers",
       "provider": "WWF/HydroSHEDS",
       "theme": [
@@ -507,6 +590,45 @@
       "checks": "QA_PIXEL, QA_RADSAT, scale/offset, cloud/shadow, thermal emissivity"
     },
     {
+      "id": "merit_dem",
+      "provider": "University of Tokyo/JAXA collaborators",
+      "theme": [
+        "elevation",
+        "terrain",
+        "hydrology"
+      ],
+      "format": [
+        "GeoTIFF"
+      ],
+      "resolution": "3 arc-second (~90m)",
+      "coverage": "global land",
+      "temporal": "static versioned",
+      "access": "download",
+      "url": "https://hydro.iis.u-tokyo.ac.jp/~yamadai/MERIT_DEM/",
+      "status": "discovery_only",
+      "checks": "vertical datum, voids, surface/terrain semantics, hydro-conditioning"
+    },
+    {
+      "id": "modis_mcd12q1_landcover",
+      "provider": "NASA LP DAAC",
+      "theme": [
+        "land_cover",
+        "vegetation",
+        "wetlands"
+      ],
+      "format": [
+        "HDF",
+        "Cloud API"
+      ],
+      "resolution": "500 m annual",
+      "coverage": "global land",
+      "temporal": "2001-present",
+      "access": "NASA Earthdata",
+      "url": "https://lpdaac.usgs.gov/products/mcd12q1v061/",
+      "status": "discovery_only",
+      "checks": "classification scheme, class legend, confidence and annual product version"
+    },
+    {
       "id": "modis_mod13q1_v061",
       "provider": "NASA LP DAAC",
       "theme": [
@@ -525,6 +647,26 @@
       "url": "https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MOD13Q1",
       "status": "discovery_only",
       "checks": "scale factor, QA bits, sinusoidal grid"
+    },
+    {
+      "id": "modis_mod16_et",
+      "provider": "NASA LP DAAC",
+      "theme": [
+        "actual_evapotranspiration",
+        "potential_ET",
+        "water_balance"
+      ],
+      "format": [
+        "HDF",
+        "Cloud API"
+      ],
+      "resolution": "500 m; 8-day and annual products",
+      "coverage": "global land",
+      "temporal": "2000-present",
+      "access": "NASA Earthdata",
+      "url": "https://lpdaac.usgs.gov/products/mod16a2v061/",
+      "status": "discovery_only",
+      "checks": "ET scale factor, QA, water year and accumulated 8-day intervals"
     },
     {
       "id": "nasa_firms",
@@ -547,6 +689,48 @@
       "checks": "confidence, sensor, pixel footprint, detection time"
     },
     {
+      "id": "nasa_gpm_imerg",
+      "provider": "NASA/JAXA GPM",
+      "theme": [
+        "precipitation",
+        "extreme_rainfall",
+        "flood"
+      ],
+      "format": [
+        "HDF5",
+        "NetCDF",
+        "GeoTIFF via processing"
+      ],
+      "resolution": "0.1 degree, ~10 km",
+      "coverage": "global, product dependent",
+      "temporal": "2000-present; half-hourly/daily/monthly products",
+      "access": "NASA Earthdata / GES DISC",
+      "url": "https://gpm.nasa.gov/data/imerg",
+      "status": "discovery_only",
+      "checks": "late/early/final run, latency, gauge calibration, accumulation units and time zones"
+    },
+    {
+      "id": "nasa_smap_soil_moisture",
+      "provider": "NASA/JPL",
+      "theme": [
+        "soil_moisture",
+        "drought",
+        "hydrology"
+      ],
+      "format": [
+        "HDF5",
+        "NetCDF",
+        "GeoTIFF via processing"
+      ],
+      "resolution": "product dependent; enhanced passive products ~9 km",
+      "coverage": "global land",
+      "temporal": "2015-present",
+      "access": "NASA Earthdata",
+      "url": "https://smap.jpl.nasa.gov/data/",
+      "status": "discovery_only",
+      "checks": "surface vs root-zone retrieval, freeze/flood masks, quality flags, ascending/descending pass"
+    },
+    {
       "id": "natural_earth",
       "provider": "Natural Earth",
       "theme": [
@@ -567,6 +751,28 @@
       "url": "https://www.naturalearthdata.com/",
       "status": "discovery_only",
       "checks": "generalised cartography only; not legal boundaries"
+    },
+    {
+      "id": "noaa_ghcn_daily",
+      "provider": "NOAA NCEI",
+      "theme": [
+        "climate_stations",
+        "temperature",
+        "precipitation",
+        "extremes"
+      ],
+      "format": [
+        "CSV",
+        "fixed width",
+        "API"
+      ],
+      "resolution": "station point",
+      "coverage": "global; station density varies",
+      "temporal": "historical to present",
+      "access": "NOAA NCEI downloads/API",
+      "url": "https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily",
+      "status": "discovery_only",
+      "checks": "station metadata, homogeneity, observation time, missing-value codes, duplicate stations"
     },
     {
       "id": "noaa_merra_reference_et",

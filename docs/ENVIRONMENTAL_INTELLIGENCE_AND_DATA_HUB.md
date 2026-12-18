@@ -70,3 +70,7 @@ A deeper source check identified several important national map sources that mus
 - **Water Utilities Corporation ArcGIS FeatureServer:** a public-facing service lists selected boreholes, wellfields, pump stations, valves and water-scheme assets. This is infrastructure context, not a national water-resource inventory; check service access, sensitivity, schema, spatial reference and terms before ingestion.
 
 The corresponding entries are now in catalog/environmental_datasets.json. These portals are discovery/catalogue verified; no claim is made that their entire map inventories have been downloaded. In particular, borehole records should not be treated as verified water levels or aquifer yields without checking original logs and dates.
+
+
+## Additional climate, soil-moisture, land-cover and terrain sources
+The dataset catalogue also includes NASA GPM IMERG precipitation, NASA SMAP soil moisture, MODIS MOD16 evapotranspiration, MODIS MCD12Q1 land cover, NOAA GHCN-Daily station observations, GPCC gridded precipitation, Copernicus Global Land Service, MERIT DEM, JAXA ALOS AW3D30 and Global Mangrove Watch. These provide independent or complementary evidence streams; they are not interchangeable. Use gauge/station validation, sensor QA, time support, resolution and product uncertainty when comparing them.

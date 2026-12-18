@@ -35,10 +35,9 @@ Pipeline stages:
 Required output formats: GeoTIFF/COG, NetCDF/CF, Zarr, GeoPackage, GeoParquet, GeoJSON, STAC Item/Collection and OGC API Features/Coverages. Keep raster arrays out of ordinary API JSON; return bounded previews, statistics and asset references.
 
 ## Botswana coordinate reference handling
-Botswana spans UTM zones 34S, 35S and 36S:
+Botswana spans WGS 84 UTM zones 34S and 35S:
 - EPSG:32734 for 18°E–24°E
-- EPSG:32735 for 24°E–30°E (Kanye/Gaborone region)
-- EPSG:32736 for 30°E–36°E
+- EPSG:32735 for 24°E–30°E (Kanye/Gaborone region). Zone 36S begins at 30°E and is outside Botswana's present national extent.
 
 GGE's Kanye reference implementation uses EPSG:32735. This is not a national universal CRS. Keep WGS84 EPSG:4326 for exchange, choose local UTM by AOI for metre-based local measurements, and use a suitable equal-area projection or geodesic computation for country-wide area/length. Preserve and explicitly transform legacy Arc 1950 UTM (EPSG:20934/20935/20936) and BNGRS02 LO27 (ESRI:112231) only with verified datum operations and transformation grids; do not relabel coordinates.
 

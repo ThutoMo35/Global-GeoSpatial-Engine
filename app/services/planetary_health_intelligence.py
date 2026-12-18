@@ -17,7 +17,7 @@ SOURCE_CATALOGUE = {
     "geomagnetic": [
         {"id":"noaa_swpc_kp","name":"NOAA SWPC planetary K-index","url":NOAA_KP_URL,"status":"integrated_on_demand","scope":"Planetary geomagnetic activity index; not a local magnetic-field vector measurement."},
         {"id":"noaa_wmm2025","name":"NOAA/NCEI World Magnetic Model 2025","url":"https://www.ncei.noaa.gov/products/world-magnetic-model","status":"catalogued_model","scope":"Modelled main-field declination, inclination and intensity; valid 2025-2029."},
-        {"id":"intermagnet","name":"INTERMAGNET geomagnetic observatories","url":"https://intermagnet.org/","status":"catalogued","scope":"Ground observatory vector measurements; access and station coverage vary."},
+        {"id":"intermagnet","name":"INTERMAGNET geomagnetic observatories","url":"https://imag-data.bgs.ac.uk/GIN_V1/hapi","status":"integrated_on_demand","scope":"Ground observatory vector measurements via HAPI; station coverage, embargo and quality vary."},
         {"id":"noaa_swpc_space_weather","name":"NOAA Space Weather Prediction Center","url":"https://www.spaceweather.gov/data","status":"catalogued","scope":"Solar wind, geomagnetic storm watches/warnings and space-weather indices."},
         {"id":"nasa_donki","name":"NASA CCMC DONKI","url":"https://ccmc.gsfc.nasa.gov/tools/DONKI/","status":"catalogued","scope":"Coronal mass ejections, flares, shocks and linked space-weather events."}
     ],
@@ -92,6 +92,75 @@ def fetch_noaa_kp(timeout: float = 15.0) -> dict[str, Any]:
     return {"source":"NOAA SWPC","source_url":NOAA_KP_URL,"retrieved_at":utc_now(),
             "measurement_scope":"planetary_index_not_local_field_vector",
             "count":len(rows),"observations":rows}
+
+
+INTERMAGNET_HAPI = "https://imag-data.bgs.ac.uk/GIN_V1/hapi"
+
+def fetch_intermagnet_field(observatory: str, start: str, stop: str,
+                            cadence: str = "PT1M", quality: str = "definitive") -> dict[str, Any]:
+    """Fetch bounded ground-observatory vector observations via INTERMAGNET HAPI."""
+    import csv
+    import io
+    code=observatory.strip().upper()
+    if len(code)!=3 or not code.isalpha():
+        raise ValueError("observatory must be a three-letter IAGA code.")
+    if cadence not in {"PT1M","PT1S"}:
+        raise ValueError("cadence must be PT1M or PT1S.")
+    if quality not in {"definitive","quasi-def","adjusted","reported","best-avail"}:
+        raise ValueError("Unsupported INTERMAGNET data quality selector.")
+    def parse_time(value: str) -> datetime:
+        dt=datetime.fromisoformat(value.replace("Z","+00:00"))
+        if dt.tzinfo is None: raise ValueError("start and stop must include timezone.")
+        return dt.astimezone(timezone.utc)
+    begin,end=parse_time(start),parse_time(stop)
+    if end<=begin: raise ValueError("stop must be later than start.")
+    if (end-begin).total_seconds()>31*86400:
+        raise ValueError("INTERMAGNET requests are limited to 31 days.")
+    dataset=f"{code}/{quality}/{cadence}/xyzf"
+    params={"dataset":dataset,"start":begin.isoformat().replace("+00:00","Z"),
+            "stop":end.isoformat().replace("+00:00","Z"),"format":"csv"}
+    with httpx.Client(timeout=25.0,follow_redirects=False) as client:
+        response=client.get(INTERMAGNET_HAPI+"/data",params=params,headers={"Accept":"text/csv"})
+        response.raise_for_status()
+        if len(response.content)>5_000_000:
+            raise ValueError("INTERMAGNET response exceeded the 5 MB safety limit.")
+        body=response.text
+    lines=[line for line in body.splitlines() if line.strip() and not line.lstrip().startswith("#")]
+    if not lines: raise ValueError("INTERMAGNET returned no data rows.")
+    table=list(csv.reader(io.StringIO("\\n".join(lines))))
+    header=[x.strip().strip('"') for x in table[0]]
+    names={name.lower():i for i,name in enumerate(header)}
+    time_idx=names.get("time",0)
+    component_aliases={"X":("x","north"),"Y":("y","east"),"Z":("z","vertical"),"F":("f","total")}
+    indexes={}
+    for component,aliases in component_aliases.items():
+        for alias in aliases:
+            if alias in names:
+                indexes[component]=names[alias]; break
+    if not {"X","Y","Z"}.issubset(indexes):
+        raise ValueError("INTERMAGNET CSV schema did not expose X, Y and Z field components; no data ingested.")
+    observations=[]
+    for row in table[1:]:
+        if len(row)<len(header): continue
+        try:
+            stamp=datetime.fromisoformat(row[time_idx].strip().replace("Z","+00:00"))
+            if stamp.tzinfo is None: stamp=stamp.replace(tzinfo=timezone.utc)
+        except (ValueError,IndexError): continue
+        for component,index in indexes.items():
+            try: value=float(row[index])
+            except (ValueError,IndexError): continue
+            if not isfinite(value): continue
+            observations.append({"domain":"geomagnetic","source":"INTERMAGNET BGS HAPI",
+                "observed_at":stamp.astimezone(timezone.utc).isoformat(),
+                "metric":"geomagnetic_"+component.lower(),"value":value,"unit":"nT",
+                "location_id":code,"quality_status":quality,"evidence_url":INTERMAGNET_HAPI})
+            if len(observations)>50000:
+                raise ValueError("INTERMAGNET request exceeded the 50,000 component-observation safety limit.")
+    return {"provider":"INTERMAGNET BGS HAPI","dataset":dataset,"observatory":code,
+            "retrieved_at":utc_now(),"record_count":len(observations),
+            "components":sorted(indexes),"observations":observations,
+            "measurement_scope":"ground_observatory_measured_field_components",
+            "notice":"Observatory coverage, baseline correction, data quality and embargo vary. Check station metadata before scientific use."}
 
 def validate_observation(record: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(record, dict):

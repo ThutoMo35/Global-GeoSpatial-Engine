@@ -31,7 +31,12 @@ def discover(query: str="", domain: str|None=None, source_type: str|None=None) -
         if not path.is_file(): continue
         try: data=json.loads(path.read_text(encoding="utf-8"))
         except (OSError,json.JSONDecodeError): continue
-        for item in data.get("datasets",data.get("indicators",data.get("providers",[]))):
+        items = data.get("datasets", data.get("indicators", data.get("providers", [])))
+        if not isinstance(items, list):
+            continue
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             hay=" ".join(str(item.get(k,"")) for k in ("id","provider","name","theme","themes","domain","domains","kind","format","coverage","access","url")).lower()
             if q and q not in hay: continue
             themes=item.get("theme",item.get("domain",""))
@@ -45,9 +50,14 @@ def discover(query: str="", domain: str|None=None, source_type: str|None=None) -
             inferred="raster" if any(x in fmt.lower() for x in ("geotiff","cog","netcdf","hdf","grib","zarr")) else "vector" if any(x in fmt.lower() for x in ("shapefile","geopackage","geojson","pbf","vector")) else "api" if "api" in fmt.lower() or "api" in str(item.get("access","")).lower() else "map" if "map" in hay or "wms" in fmt.lower() or "wmts" in fmt.lower() else "all"
             if source_type and source_type not in {"all",inferred}: continue
             records.append({"record_type":filename.removesuffix(".json"),"source_type":inferred,**item})
-    providers=provider_catalogue().get("providers",[])
+    provider_data = provider_catalogue()
+    providers = provider_data.get("providers", []) if isinstance(provider_data, dict) else []
+    if not isinstance(providers, list):
+        providers = []
     if not source_type or source_type in {"all","research_provider","api"}:
         for p in providers:
+            if not isinstance(p, dict):
+                continue
             hay=" ".join(str(p.get(k,"")) for k in ("id","domain","name","access","url","data")).lower()
             if q and q not in hay: continue
             if domain and domain.lower() not in (str(p.get("domain",""))+" "+hay): continue

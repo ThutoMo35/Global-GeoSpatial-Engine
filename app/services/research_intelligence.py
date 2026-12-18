@@ -39,10 +39,14 @@ def discover(query: str="", domain: str|None=None, source_type: str|None=None) -
                 continue
             hay=" ".join(str(item.get(k,"")) for k in ("id","provider","name","theme","themes","domain","domains","kind","format","coverage","access","url")).lower()
             if q and q not in hay: continue
-            themes=item.get("theme",item.get("domain",""))
-            if isinstance(themes,list): themes=" ".join(themes)
-            if domain and "all" not in [str(x).lower() for x in themes.split()] and domain.lower() not in (str(themes)+" "+str(item.get("domain",""))).lower(): continue
-            fmt=" ".join(item.get("format",[])) if isinstance(item.get("format"),list) else str(item.get("format",""))
+            themes = item.get("theme", item.get("domain", ""))
+            if isinstance(themes, (list, tuple, set)):
+                themes = " ".join(str(value) for value in themes)
+            elif not isinstance(themes, str):
+                themes = str(themes or "")
+            if domain and "all" not in [value.lower() for value in themes.split()] and domain.lower() not in (themes + " " + str(item.get("domain", ""))).lower(): continue
+            raw_format = item.get("format", "")
+            fmt = " ".join(str(value) for value in raw_format) if isinstance(raw_format, list) else str(raw_format or "")
             if filename=="research_sources.json":
                 if source_type and source_type not in {"all","research_provider","api"}: continue
                 records.append({"record_type":"research_source","source_type":"research_provider",**item})

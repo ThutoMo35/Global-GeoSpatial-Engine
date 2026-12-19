@@ -53,6 +53,7 @@ Next gates:
 - Implement windowed raster/NetCDF value reads, nodata/scale/offset handling, CRS transforms, COG/NetCDF validation and zonal statistics.
 - Add source-specific adapters and credentials only after product-level terms and API policies are checked.
 - Acquire and validate a small, bounded Botswana pilot stack: CHIRPS v3, CHIRTS-ERA5, MERRA reference ET from RAMP; Sentinel-2 L2A; Copernicus DEM GLO-30; SoilGrids; ESA WorldCover; HydroSHEDS/HydroRIVERS; JRC Global Surface Water; and Botswana OSM vector extract.
+- Add the Copernicus CLMS Global Land Cover 2020 v1 (10 m, global, Sentinel-2, EPSG:4326; DOI `10.2909/602507b2-96c7-47bb-b79d-7ba25e97d0a9`) as a catalogue-verified reference candidate. Its product page marks it validated but says the thematic-accuracy figure is pending update; the listed version has a 2020 temporal extent, so it is not a current annual series. CLMS permits commercial use and redistribution with attribution, disclosure of modifications and no implied EU endorsement. No asset has been downloaded or ingested.
 - Add station/lab validation, uncertainty and spatial/temporal holdouts before publishing drought, water, soil or habitat conclusions.
 - Integrate official Botswana geology, water, soil, cadastral and topographic map custodians after verifying access and redistribution rights.
 

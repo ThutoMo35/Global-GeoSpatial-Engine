@@ -14,7 +14,8 @@ MAX_BYTES=100*1024*1024
 ALLOWED={".pdf",".txt",".md",".csv",".tsv",".json",".geojson",".xml",".zip",
          ".tif",".tiff",".nc",".netcdf",".h5",".hdf5",".grib",".grb",
          ".shp",".shx",".dbf",".prj",".gpkg",".kml",".kmz",".parquet",
-         ".xlsx",".xls",".docx",".bib",".ris"}
+         ".xlsx",".xls",".docx",".pptx",".ppt",".odt",".ods",".odp",".rtf",".html",".htm",
+         ".png",".jpg",".jpeg",".webp",".avif",".bib",".ris"}
 ROOT=Path(os.getenv("GGE_RESEARCH_UPLOAD_DIR","var/research/quarantine"))
 
 @router.post("/uploads")

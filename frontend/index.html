@@ -19,6 +19,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <header class="top"><h1>Global GeoSpatial Engine</h1><div class="sub">Global geospatial intelligence · research · analysis · discovery</div></header>
 <main>
 <section class="grid">
+<article class="card"><h2>Device compatibility & adaptive mode</h2><p class="muted">GGE adapts presentation to this browser while the server independently sizes processing to its own available resources. Browser details stay in this device.</p><p class="status" id="clientProfile">Detecting this device…</p><pre id="clientHardware">Client capability summary will appear here.</pre><button id="serverCapabilities">View supported platforms</button><pre id="capabilityResult">Compatibility manifest not loaded.</pre></article>
 <article class="card"><h2>System health</h2><p class="status" id="health">Checking services…</p><p class="muted" id="version">Connecting to backend</p><button id="refresh">Refresh status</button></article>
 <article class="card"><h2>Platform capabilities</h2><p class="muted">Discover API capabilities, country profiles and runtime status.</p><button id="info">Load platform info</button> <button class="secondary" id="java">Check Java</button><pre id="systemResult">No request yet.</pre></article>
 <article class="card"><h2>Data catalogue</h2><p class="muted">Inspect available archaeological and cultural heritage data providers.</p><button id="providers">Load providers</button><pre id="providerResult">No request yet.</pre></article>
@@ -54,7 +55,49 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 ]</textarea>
 <button id="profile">Profile dataset</button><pre id="profileResult">Awaiting data.</pre></article>
 <article class="card"><h2>Quarantined document intake</h2><p class="muted">UTF-8 TXT, MD, CSV or JSON; maximum 10 MiB. Uploaded documents remain quarantined.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><button id="upload">Upload file</button><pre id="uploadResult">No upload yet.</pre></article>
-<article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card"><h2>Live, current & historical data workspace</h2><p class="muted">Ingest JSON observations, poll approved providers on demand, and compare current and historical periods. Duplicate submissions are idempotent; source history is preserved.</p>
+<label>Dataset ID</label><input id="wsDataset" value="botswana_rainfall">
+<label>Source identifier</label><input id="wsSource" value="manual_station_import">
+<label>Observed at (ISO-8601 with timezone; optional)</label><input id="wsObserved" placeholder="2026-12-18T10:00:00+02:00">
+<label>Records (JSON array)</label><textarea id="wsRecords" spellcheck="false">[{"station_id":"Kanye-01","observed_at":"2026-12-18T10:00:00+02:00","rain_mm":12.4}]</textarea>
+<div><button id="wsCut">Cut</button> <button id="wsCopy">Copy</button> <button id="wsSelect">Select all</button> <button id="wsPaste">Paste</button> <button id="wsAppend" class="secondary">Append sample</button> <button id="wsTruncate" class="secondary">Clear editor</button> <button id="wsHighlight" class="secondary">Highlight</button> <button id="wsZoomIn">Zoom +</button> <button id="wsZoomOut">Zoom −</button></div>
+<button id="wsIngest">Ingest batch</button><pre id="wsResult">No ingestion yet.</pre>
+<hr><h3>Provider polling</h3><label>Latitude</label><input id="wsLat" type="number" step="any" value="-24.98"><label>Longitude</label><input id="wsLon" type="number" step="any" value="25.32"><button id="wsPoll">Poll Open-Meteo forecast and ingest</button>
+<hr><h3>Period comparison</h3><label>Current period start / end</label><input id="wsCurrentStart" placeholder="2026-01-01T00:00:00Z"><input id="wsCurrentEnd" placeholder="2026-12-31T23:59:59Z"><label>Historical period start / end</label><input id="wsHistoryStart" placeholder="2025-01-01T00:00:00Z"><input id="wsHistoryEnd" placeholder="2025-12-31T23:59:59Z"><button id="wsCompare">Compare periods</button><pre id="wsCompareResult">No comparison yet.</pre>
+<hr><h3>Research file intake</h3><p class="muted">Quarantined upload supports supported scientific and office extensions including XLS/XLSX and PPTX. Parsing is format-specific and optional; quarantine does not mean a file has been parsed or validated.</p><input id="wsFile" type="file" accept=".csv,.tsv,.json,.geojson,.xlsx,.xls,.pptx,.docx,.pdf,.nc,.netcdf,.tif,.tiff,.gpkg,.kml,.kmz,.zip,.parquet,.bib,.ris"><button id="wsUpload">Upload to research quarantine</button><pre id="wsFileResult">No file uploaded.</pre></article>
+<article class="card"><h2>Seismic monitoring & natural hazard intelligence</h2><p class="muted">Collect USGS earthquake catalogue events, retain provenance, calculate transparent seismic statistics and inspect the model registry. This is not an earthquake prediction or public warning service.</p>
+<label>Seismic dataset ID</label><input id="seisDataset" value="seismic_events">
+<label>Start time (UTC)</label><input id="seisStart" value="2026-11-18T00:00:00">
+<label>End time (UTC)</label><input id="seisEnd" type="text">
+<label>Minimum magnitude (optional)</label><input id="seisMinMag" type="number" step="0.1" value="2.5">
+<label>Maximum events</label><input id="seisLimit" type="number" min="1" max="2000" value="2000">
+<button id="seisPoll">Collect USGS earthquake events</button> <button id="seisEvents" class="secondary">Load stored events</button>
+<pre id="seisResult">No seismic collection yet.</pre>
+<label>Catalogue completeness magnitude (Mc)</label><input id="seisMc" type="number" min="0" max="10" step="0.1" value="2.5">
+<label>Observation period in years (optional; for a stationary Poisson baseline)</label><input id="seisYears" type="number" min="0.01" step="0.1" placeholder="e.g. 20">
+<button id="seisAnalyse">Analyse stored seismic catalogue</button><pre id="seisAnalysis">No seismic analysis yet.</pre>
+<label>Mainshock origin time (timezone-aware ISO-8601)</label><input id="seisMainshock" placeholder="2026-12-01T12:00:00Z">
+<button id="seisAftershock" class="secondary">Explore aftershock decay</button>
+<button id="hazardModels" class="secondary">Explore prediction theories, metrics & hazard models</button> <button id="hazardSources" class="secondary">View seismic data sources</button><hr><label>Waveform file (MiniSEED, SAC or SEG-Y; requires optional ObsPy installation)</label><input id="seisWaveformFile" type="file" accept=".mseed,.miniseed,.ms,.sac,.sgy,.segy"><button id="seisWaveformAnalyse">Analyse waveform file</button><pre id="seisWaveformResult">No waveform file analysed.</pre><pre id="hazardResult">Hazard model registry not loaded.</pre>
+</article>
+<article class="card"><h2>System architecture, logs & change control</h2><p class="muted">Understand the system, inspect controlled changes and verify the audit history. Protect the maintenance token; it is sent only to this GGE API.</p>
+<button id="govBlueprint">View live architecture blueprint</button> <button id="govVerify" class="secondary">Verify audit chain</button><pre id="govBlueprintResult">Load the live architecture.</pre>
+<label for="govToken">Maintenance token (required for protected actions)</label><input id="govToken" type="password" autocomplete="off" placeholder="Configured GGE_MAINTENANCE_TOKEN">
+<hr><h3>Change register</h3><label>Change title</label><input id="govTitle" maxlength="200" placeholder="e.g. Upgrade raster processing">
+<label>Description</label><textarea id="govDescription" maxlength="5000" placeholder="What changes, why, expected impact?"></textarea>
+<label>Category</label><select id="govCategory"><option>code</option><option>configuration</option><option>data</option><option>security</option><option>dependency</option><option>infrastructure</option><option>documentation</option></select>
+<label>Risk</label><select id="govRisk"><option>low</option><option>medium</option><option>high</option><option>critical</option></select>
+<label>Requested by</label><input id="govRequester" maxlength="120" placeholder="Operator / team identity">
+<label>Rollback plan</label><textarea id="govRollback" maxlength="3000" placeholder="How will the change be reversed safely?"></textarea>
+<button id="govPropose">Record proposed change</button>
+<label>Change ID (for status transitions)</label><input id="govChangeId" placeholder="GGE-CHG-...">
+<label>Action</label><select id="govStatus"><option>approved</option><option>rejected</option><option>in_progress</option><option>implemented</option><option>failed</option><option>rolled_back</option><option>cancelled</option></select>
+<label>Actor</label><input id="govActor" placeholder="Operator identity">
+<label>Approver (required for approval)</label><input id="govApprover" placeholder="Independent approver identity">
+<button id="govTransition" class="secondary">Update change status</button>
+<button id="govList" class="secondary">Refresh change register</button><pre id="govChanges">No changes loaded.</pre>
+<hr><h3>Audit log</h3><button id="govAudit" class="secondary">Load audit events</button><pre id="govAuditResult">Protected audit log.</pre></article><article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card"><h2>Planetary, environmental & biohazard intelligence</h2><p class="muted">Geomagnetic activity, environmental drivers, relative risk, biohazard surveillance signals, trends and guarded alerts. Outputs are screening intelligence, not official warnings.</p><button id="planetCatalogue">Load source & factor catalogue</button> <button id="planetKp" class="secondary">Poll NOAA geomagnetic Kp</button><hr><h3>Measured magnetic-field vectors</h3><label>IAGA observatory code</label><input id="magStation" maxlength="3" placeholder="Three-letter IAGA code"><label>Start (UTC ISO-8601)</label><input id="magStart" value="2026-12-17T00:00:00Z"><label>Stop (UTC ISO-8601)</label><input id="magStop" value="2026-12-18T00:00:00Z"><label>Sampling cadence</label><select id="magCadence"><option value="PT1M">1 minute</option><option value="PT1S">1 second</option></select><label>Data quality</label><select id="magQuality"><option value="definitive">Definitive</option><option value="quasi-def">Quasi-definitive</option><option value="reported">Reported</option><option value="adjusted">Adjusted</option><option value="best-avail">Best available</option></select><button id="magPoll" class="secondary">Fetch INTERMAGNET field vectors</button><pre id="planetResult">No planetary intelligence query yet.</pre><hr><h3>Relative risk / lower-risk screening</h3><p class="muted">Enter normalised risk scores (0–1). At least five of seven dimensions are required. A lower-risk label is not a safety guarantee.</p><label>Flood risk</label><input id="riskFlood" type="number" min="0" max="1" step="0.01" value="0.1"><label>Heat risk</label><input id="riskHeat" type="number" min="0" max="1" step="0.01" value="0.1"><label>Fire risk</label><input id="riskFire" type="number" min="0" max="1" step="0.01" value="0.1"><label>Landslide risk</label><input id="riskSlide" type="number" min="0" max="1" step="0.01" value="0.1"><label>Air-quality risk</label><input id="riskAir" type="number" min="0" max="1" step="0.01" value="0.1"><label>Biohazard risk</label><input id="riskBio" type="number" min="0" max="1" step="0.01" value="0.1"><label>Industrial risk</label><input id="riskIndustrial" type="number" min="0" max="1" step="0.01" value="0.1"><button id="riskAssess">Assess relative risk</button><pre id="riskResult">No assessment yet.</pre><hr><h3>Biohazard / environmental observation trend analysis</h3><p class="muted">Paste de-identified, aggregated numeric observations with source and timezone-aware timestamps.</p><textarea id="planetRecords" spellcheck="false">[{"domain":"environmental","source":"example_station","observed_at":"2026-12-15T00:00:00Z","metric":"rain_mm","value":12,"unit":"mm","location_id":"site-1"},{"domain":"environmental","source":"example_station","observed_at":"2026-12-16T00:00:00Z","metric":"rain_mm","value":18,"unit":"mm","location_id":"site-1"},{"domain":"environmental","source":"example_station","observed_at":"2026-12-17T00:00:00Z","metric":"rain_mm","value":8,"unit":"mm","location_id":"site-1"}]</textarea><button id="planetTrend">Analyse trends & anomalies</button><button id="planetIngest" class="secondary">Validate & ingest observations</button><pre id="planetTrendResult">No trend analysis yet.</pre></article>
 </section>
 <div id="message" role="status" aria-live="polite"></div>
 <p class="foot">GGE decision-support platform · Verify source rights, provenance and uncertainty. Research leads are not confirmed findings. Copyright © 2026 ACM Studios Botswana.</p>
@@ -83,4 +126,62 @@ $('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/en
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
 refresh();
+function detectClientProfile(){
+ const memory=Number(navigator.deviceMemory)||null;
+ const cores=Number(navigator.hardwareConcurrency)||null;
+ const width=window.innerWidth||0;
+ const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+ const profile=(cores!==null&&cores<=2)||(memory!==null&&memory<=2)?'compact':(cores!==null&&cores<=4)||(memory!==null&&memory<=4)?'balanced':'adaptive';
+ const info={profile,logicalCpuHint:cores,deviceMemoryGiBHint:memory,viewport:{width:window.innerWidth,height:window.innerHeight},touchInput:('ontouchstart'in window)||navigator.maxTouchPoints>0,online:navigator.onLine,connectionType:connection?.effectiveType||'not exposed',reducedMotion:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||false,displayMode:width<600?'mobile':width<980?'tablet':'desktop'};
+ $('clientProfile').textContent='Client display mode: '+info.displayMode+' · '+info.profile+' profile';
+ show('clientHardware',info); document.documentElement.dataset.deviceClass=info.displayMode;
+}
+$('serverCapabilities').onclick=()=>action('serverCapabilities','capabilityResult',()=>api('/api/v1/system/capabilities'));
+window.addEventListener('resize',()=>{clearTimeout(window.__ggeResize);window.__ggeResize=setTimeout(detectClientProfile,150);});
+window.addEventListener('online',detectClientProfile); window.addEventListener('offline',detectClientProfile); detectClientProfile();
+
+const wsEditor=$('wsRecords');let wsZoom=12;
+function wsSelected(){return wsEditor.value.slice(wsEditor.selectionStart,wsEditor.selectionEnd);}
+$('wsSelect').onclick=()=>{wsEditor.focus();wsEditor.select();};
+$('wsCopy').onclick=async()=>{try{await navigator.clipboard.writeText(wsSelected()||wsEditor.value);}catch(e){wsEditor.select();document.execCommand('copy');}};
+$('wsCut').onclick=async()=>{const selected=wsSelected();if(!selected){wsEditor.select();}try{await navigator.clipboard.writeText(wsSelected());}catch(e){document.execCommand('copy');}document.execCommand('cut');};
+$('wsPaste').onclick=async()=>{try{const text=await navigator.clipboard.readText();const a=wsEditor.selectionStart,b=wsEditor.selectionEnd;wsEditor.setRangeText(text,a,b,'end');}catch(e){$('wsResult').textContent='Clipboard paste requires browser permission; use the standard long-press paste command.';}};
+$('wsAppend').onclick=()=>{const current=wsEditor.value.trim();const sample='{"station_id":"Kanye-02","observed_at":"2026-12-18T11:00:00+02:00","rain_mm":8.1}';try{const rows=JSON.parse(current);if(!Array.isArray(rows))throw Error();rows.push(JSON.parse(sample));wsEditor.value=JSON.stringify(rows,null,2);}catch(e){$('wsResult').textContent='Append requires a valid JSON array.';}};
+$('wsTruncate').onclick=()=>{if(confirm('Clear the editor contents? This does not delete already ingested observations.'))wsEditor.value='[]';};
+$('wsHighlight').onclick=()=>{wsEditor.focus();wsEditor.setSelectionRange(0,wsEditor.value.length);};
+$('wsZoomIn').onclick=()=>{wsZoom=Math.min(24,wsZoom+1);wsEditor.style.fontSize=wsZoom+'px';};
+$('wsZoomOut').onclick=()=>{wsZoom=Math.max(9,wsZoom-1);wsEditor.style.fontSize=wsZoom+'px';};
+$('wsIngest').onclick=()=>action('wsIngest','wsResult',()=>{let records;try{records=JSON.parse(wsEditor.value);}catch(e){throw Error('Invalid JSON: '+e.message);}return api('/api/v1/data-workspace/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,source:$('wsSource').value,records,observed_at:$('wsObserved').value||null})});});
+$('wsPoll').onclick=()=>action('wsPoll','wsResult',()=>api('/api/v1/data-workspace/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,connector_id:'open-meteo-forecast',parameters:{latitude:Number($('wsLat').value),longitude:Number($('wsLon').value),current:'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m',hourly:'temperature_2m,precipitation',timezone:'UTC'},purpose:'research_noncommercial'})}));
+$('wsCompare').onclick=()=>action('wsCompare','wsCompareResult',()=>api('/api/v1/data-workspace/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('wsDataset').value,current_start:$('wsCurrentStart').value,current_end:$('wsCurrentEnd').value,historical_start:$('wsHistoryStart').value,historical_end:$('wsHistoryEnd').value})}));
+$('wsUpload').onclick=()=>action('wsUpload','wsFileResult',async()=>{const file=$('wsFile').files[0];if(!file)throw Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/research/uploads',{method:'POST',body:fd});});
+
+
+$('seisEnd').value=new Date().toISOString().slice(0,19);
+$('seisPoll').onclick=()=>action('seisPoll','seisResult',()=>api('/api/v1/hazards/seismic/poll/usgs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,starttime:$('seisStart').value,endtime:$('seisEnd').value,minmagnitude:$('seisMinMag').value===''?null:Number($('seisMinMag').value),limit:Number($('seisLimit').value)})}));
+$('seisEvents').onclick=()=>action('seisEvents','seisResult',()=>api('/api/v1/hazards/seismic/events?dataset='+encodeURIComponent($('seisDataset').value)+'&limit=2000'));
+$('seisAnalyse').onclick=()=>action('seisAnalyse','seisAnalysis',()=>api('/api/v1/hazards/seismic/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,completeness_magnitude:Number($('seisMc').value),observation_years:$('seisYears').value===''?null:Number($('seisYears').value)})}));
+$('seisAftershock').onclick=()=>action('seisAftershock','seisAnalysis',()=>api('/api/v1/hazards/seismic/aftershock-analysis',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:$('seisDataset').value,mainshock_time:$('seisMainshock').value})}));
+$('hazardModels').onclick=()=>action('hazardModels','hazardResult',()=>api('/api/v1/hazards/models'));
+
+$('hazardSources').onclick=()=>action('hazardSources','hazardResult',()=>api('/api/v1/hazards/sources'));
+$('seisWaveformAnalyse').onclick=()=>action('seisWaveformAnalyse','seisWaveformResult',async()=>{const file=$('seisWaveformFile').files[0];if(!file)throw Error('Choose a waveform file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/hazards/seismic/waveforms/analyse',{method:'POST',body:fd});});
+
+function govHeaders(){const token=$('govToken').value.trim();if(!token)throw Error('Enter the configured maintenance token.');return {'Content-Type':'application/json','X-GGE-Maintenance-Token':token};}
+$('govBlueprint').onclick=()=>action('govBlueprint','govBlueprintResult',()=>api('/api/v1/governance/blueprint'));
+$('govVerify').onclick=()=>action('govVerify','govBlueprintResult',()=>api('/api/v1/governance/audit/verify',{headers:govHeaders()}));
+$('govPropose').onclick=()=>action('govPropose','govChanges',()=>api('/api/v1/governance/changes',{method:'POST',headers:govHeaders(),body:JSON.stringify({title:$('govTitle').value,description:$('govDescription').value,category:$('govCategory').value,risk:$('govRisk').value,requested_by:$('govRequester').value,rollback_plan:$('govRollback').value})}));
+$('govTransition').onclick=()=>action('govTransition','govChanges',()=>api('/api/v1/governance/changes/'+encodeURIComponent($('govChangeId').value)+'/transition',{method:'POST',headers:govHeaders(),body:JSON.stringify({status:$('govStatus').value,actor:$('govActor').value,approved_by:$('govApprover').value||null})}));
+$('govList').onclick=()=>action('govList','govChanges',()=>api('/api/v1/governance/changes',{headers:govHeaders()}));
+$('govAudit').onclick=()=>action('govAudit','govAuditResult',()=>api('/api/v1/governance/audit',{headers:govHeaders()}));
+
+
+$('planetCatalogue').onclick=()=>action('planetCatalogue','planetResult',()=>api('/api/v1/planetary-health/catalogue'));
+
+$('magPoll').onclick=()=>action('magPoll','planetResult',()=>api('/api/v1/planetary-health/geomagnetic/intermagnet',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({observatory:$('magStation').value.trim().toUpperCase(),start:$('magStart').value,stop:$('magStop').value,cadence:$('magCadence').value,quality:$('magQuality').value})}));
+$('planetKp').onclick=()=>action('planetKp','planetResult',()=>api('/api/v1/planetary-health/geomagnetic/noaa-kp'));
+function planetRows(){let records;try{records=JSON.parse($('planetRecords').value);}catch(e){throw Error('Invalid JSON: '+e.message);}if(!Array.isArray(records))throw Error('Observations must be a JSON array.');return records;}
+$('planetTrend').onclick=()=>action('planetTrend','planetTrendResult',()=>api('/api/v1/planetary-health/trends/analyse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records:planetRows()})}));
+$('planetIngest').onclick=()=>action('planetIngest','planetTrendResult',()=>api('/api/v1/planetary-health/observations/ingest',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dataset:'planetary_health_observations',records:planetRows()})}));
+$('riskAssess').onclick=()=>action('riskAssess','riskResult',()=>{const factors={flood:Number($('riskFlood').value),heat:Number($('riskHeat').value),fire:Number($('riskFire').value),landslide:Number($('riskSlide').value),air_quality:Number($('riskAir').value),biohazard:Number($('riskBio').value),industrial:Number($('riskIndustrial').value)};if(Object.values(factors).some(v=>!Number.isFinite(v)||v<0||v>1))throw Error('All risk scores must be between 0 and 1.');return api('/api/v1/planetary-health/risk/relative-safety',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({factors})});});
 </script></body></html>

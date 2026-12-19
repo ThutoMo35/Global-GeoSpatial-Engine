@@ -4,6 +4,12 @@
 - [Integrated Platform Architecture](PLATFORM_ARCHITECTURE.md)
 - [Data Provider Catalogue](DATA_PROVIDER_CATALOGUE.md)
 
+## Research discovery and ecological theory
+- [Research Discovery, Scrutiny and Ecological Theory](RESEARCH_DISCOVERY_AND_ECOLOGICAL_THEORY.md)
+
+## Environmental intelligence and geospatial data
+- [Environmental Intelligence and Data Hub](ENVIRONMENTAL_INTELLIGENCE_AND_DATA_HUB.md)
+
 ## Backend intelligence and data quality
 - [AI Orchestra](AI_ORCHESTRA.md)
 - [Model Candidate Registry](MODEL_REGISTRY.md)
@@ -35,6 +41,7 @@
 - [Repository Vulnerability Policy](../SECURITY.md)
 
 ## Operations
+- [System Health, Protection and Maintenance](SYSTEM_OPERATIONS_AND_STABILITY.md)
 - [Error and Exception Handling](operations/ERROR_HANDLING.md)
 - [Release, Backup and Recovery](operations/RELEASE_AND_BACKUP.md)
 - [Data Governance](DATA_GOVERNANCE.md)

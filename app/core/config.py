@@ -8,6 +8,7 @@ class Settings(BaseSettings):
     default_country: str = "global"
     default_language: str = "en"
     log_level: str = "INFO"
+    maintenance_token: str = ""
 
     model_config = SettingsConfigDict(
         env_prefix="GGE_",

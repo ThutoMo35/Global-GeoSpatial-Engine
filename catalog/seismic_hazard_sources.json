@@ -1,0 +1,136 @@
+{
+  "schema_version": "1.0",
+  "domain": "seismic_and_natural_hazards",
+  "sources": [
+    {
+      "id": "usgs_comcat",
+      "name": "USGS ComCat / FDSN Event Web Service",
+      "kind": "earthquake_event_catalogue",
+      "endpoint": "https://earthquake.usgs.gov/fdsnws/event/1/query",
+      "formats": [
+        "GeoJSON",
+        "QuakeML",
+        "CSV"
+      ],
+      "access": "public",
+      "status": "integrated_on_demand",
+      "coverage": "Global; catalogue completeness and reporting latency vary",
+      "licence_note": "Review USGS data and product attribution terms; preserve event identifiers, update times and source URL.",
+      "purpose": "Live/historical event catalogue ingestion"
+    },
+    {
+      "id": "usgs_geojson_feeds",
+      "name": "USGS Real-time GeoJSON Feeds",
+      "kind": "earthquake_event_feed",
+      "endpoint": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php",
+      "formats": [
+        "GeoJSON"
+      ],
+      "access": "public",
+      "status": "catalogued",
+      "coverage": "Global predefined recent-event feeds",
+      "purpose": "Low-latency event display; not an EEW feed"
+    },
+    {
+      "id": "fdsn_dataselect",
+      "name": "FDSN Dataselect services / EarthScope",
+      "kind": "seismic_waveform",
+      "endpoint": "https://service.earthscope.org/fdsnws/dataselect/1/query",
+      "formats": [
+        "miniSEED"
+      ],
+      "access": "network and data-centre dependent",
+      "status": "catalogued_waveform_file_analysis_optional",
+      "coverage": "Participating seismic networks",
+      "purpose": "Waveform time series acquisition; respect provider quotas and streaming rules"
+    },
+    {
+      "id": "fdsn_station",
+      "name": "FDSN Station services",
+      "kind": "station_metadata",
+      "endpoint": "FDSN station service at participating data centres",
+      "formats": [
+        "StationXML",
+        "text"
+      ],
+      "access": "network dependent",
+      "status": "catalogued",
+      "coverage": "Participating seismic networks",
+      "purpose": "Station/channel metadata and response calibration"
+    },
+    {
+      "id": "isc",
+      "name": "International Seismological Centre Bulletin",
+      "kind": "reviewed_earthquake_catalogue",
+      "endpoint": "https://www.isc.ac.uk/iscbulletin/",
+      "formats": [
+        "web/API and downloadable catalogue products"
+      ],
+      "access": "public products; check conditions",
+      "status": "catalogued",
+      "coverage": "Global reviewed earthquake bulletin",
+      "purpose": "Long historical catalogues and event cross-checking"
+    },
+    {
+      "id": "emsc",
+      "name": "European-Mediterranean Seismological Centre",
+      "kind": "earthquake_event_catalogue",
+      "endpoint": "https://www.emsc-csem.org/",
+      "formats": [
+        "web feeds and services"
+      ],
+      "access": "public",
+      "status": "catalogued",
+      "coverage": "Global event reporting; regional strengths vary",
+      "purpose": "Independent event catalogue comparison"
+    },
+    {
+      "id": "gem_hazard_2026",
+      "name": "GEM Global Seismic Hazard Map v2026.1",
+      "kind": "probabilistic_hazard_model",
+      "endpoint": "https://www.globalquakemodel.org/product/global-seismic-hazard-map",
+      "formats": [
+        "vector",
+        "raster",
+        "hazard curves via GEM services"
+      ],
+      "access": "CC BY-SA / CC BY-NC-SA and request/licensing conditions vary by product",
+      "status": "catalogued_not_acquired",
+      "coverage": "Global, including offshore",
+      "purpose": "PGA and spectral-acceleration hazard layers; verify exact product licence before use"
+    },
+    {
+      "id": "gem_risk_2026",
+      "name": "GEM Global Seismic Risk Model v2026.1",
+      "kind": "seismic_risk_model",
+      "endpoint": "https://www.globalquakemodel.org/product/global-seismic-risk-map",
+      "formats": [
+        "maps and data by request"
+      ],
+      "access": "licence/request dependent",
+      "status": "catalogued_not_acquired",
+      "coverage": "Global modelled building exposure and losses",
+      "purpose": "Risk metrics, exposure and vulnerability context"
+    },
+    {
+      "id": "openquake",
+      "name": "OpenQuake Engine and GEM model documentation",
+      "kind": "hazard_modelling_software",
+      "endpoint": "https://docs.openquake.org/",
+      "formats": [
+        "engine",
+        "XML/CSV model inputs and outputs"
+      ],
+      "access": "open-source software; model/data licences separate",
+      "status": "catalogued_not_integrated",
+      "coverage": "Model-dependent",
+      "purpose": "PSHA/DSHA computation using validated source, GMPE, exposure and vulnerability models"
+    }
+  ],
+  "status_definitions": {
+    "integrated_on_demand": "Provider API is called by the GGE seismic poll endpoint",
+    "catalogued_waveform_file_analysis_optional": "Waveform file analysis is available when the optional ObsPy dependency is installed; direct live waveform acquisition is not yet integrated",
+    "catalogued": "Provider/source identified but no direct adapter implemented",
+    "catalogued_not_acquired": "Source identified but data assets have not been downloaded and validated"
+  }
+}

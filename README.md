@@ -21,6 +21,21 @@ The default dashboard must stay operational, not academic. It should expose only
 
 Document intake accepts UTF-8 TXT, MD, CSV and JSON up to 10 MiB. It is a quarantined MVP feature; authentication, tenant ownership, malware scanning, encrypted storage, retention and deletion controls are required before production exposure.
 
+## Research discovery and ecological theory
+- Scholarly source catalogue: `catalog/research_sources.json` (Crossref, OpenAlex, Semantic Scholar, PubMed, Europe PMC, DOAJ, OpenAIRE, DataCite, Zenodo, OSF, arXiv, bioRxiv/medRxiv, GBIF literature, Scopus and Web of Science).
+- Research discovery: `GET /api/v1/research/discovery`.
+- Existing research probing, scrutiny and critique: `POST /api/v1/research/probe`, `/scrutinise`, `/critique`.
+- Ecological concepts and model catalogue: `GET /api/v1/ecology/concepts`; limited model calculations: `POST /api/v1/ecology/models/apply`.
+- See [Research Discovery, Scrutiny and Ecological Theory](docs/RESEARCH_DISCOVERY_AND_ECOLOGICAL_THEORY.md).
+
+## Environmental intelligence and data hub
+- Cross-domain measurement registry: `catalog/environmental_indicators.json`.
+- Global and Botswana environmental raster/vector/digital map source catalogue: `catalog/environmental_datasets.json`.
+- API: `GET /api/v1/environmental-indicators/catalogue` and `POST /api/v1/environmental-indicators/calculate`.
+- First deterministic calculations include NDVI, EVI, NDMI, NBR, NDWI/MNDWI, SAVI, rainfall anomaly/percent-normal, aridity ratio, temperature anomaly, soil texture balance, major-ion charge-balance error and Shannon diversity.
+- The broader registry is a roadmap. Not all indicators are implemented; raster/NetCDF pixel-value analysis and bulk data lake ingestion remain separate engineering gates.
+- See [Environmental Intelligence and Data Hub](docs/ENVIRONMENTAL_INTELLIGENCE_AND_DATA_HUB.md).
+
 ## Interactive analytics and data quality
 - Deterministic table profiler for missingness, distinct values, entropy, numeric distributions, quartiles, standard deviation, MAD outlier flags and exact duplicate rows.
 - REST endpoint `POST /api/v1/analytics/profile` and MCP tool `gge_profile_table`.
@@ -239,3 +254,11 @@ The development branch exposes `POST /api/v1/navigation/exchange/import` and `PO
 - 8K canvases (7680x4320, 4320x7680 and 7680x7680) assembled from six or nine overlapping native renders with feather blending.
 - Explicit confirmation is required for tiled jobs because each tile is a separate billable provider request. Image generation is disabled by default; set `GGE_IMAGE_GENERATION_ENABLED=true` and provide `OPENAI_API_KEY` through private deployment secrets.
 - Provider-backed requests are mocked in CI; no paid API calls are made by the test suite. See [Image Generation](docs/IMAGE_GENERATION.md).
+
+
+## System health and safe maintenance
+- `GET /health/live`, `GET /health`, and `GET /health/ready` provide liveness, status and readiness checks.
+- Authenticated diagnostics and bounded maintenance are under `/api/v1/system`; configure `GGE_MAINTENANCE_TOKEN` through deployment secrets.
+- Cleanup is preview-only by default and restricted to old files in GGE scratch directories. Python garbage collection is supported; filesystem/database defragmentation is not attempted.
+- CI runs on feature-branch pushes and pull requests; static analysis and tests are independent jobs.
+- See [System Health, Protection and Maintenance](docs/SYSTEM_OPERATIONS_AND_STABILITY.md).

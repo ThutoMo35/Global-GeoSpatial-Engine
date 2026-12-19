@@ -954,6 +954,32 @@
       "url": "https://www.worldpop.org/",
       "status": "discovery_only",
       "checks": "modelled population, year, age/sex, uncertainty and licence"
+    },
+    {
+      "id": "copernicus_clms_global_landcover_2020_10m",
+      "provider": "Copernicus Land Monitoring Service (European Environment Agency / European Commission)",
+      "theme": [
+        "land_cover",
+        "vegetation",
+        "cropland",
+        "grassland",
+        "water",
+        "wetlands",
+        "settlement"
+      ],
+      "format": [
+        "GeoTIFF",
+        "CSV collection",
+        "OData",
+        "S3"
+      ],
+      "resolution": "10 m",
+      "coverage": "global",
+      "temporal": "2020 base year for the listed version 1 product; verify subsequent releases separately",
+      "access": "Copernicus Data Space Ecosystem Browser, OData API and S3 EODATA; download registration may be required. CLMS full, open and free data policy permits commercial use and redistribution with source attribution, modification disclosure and no implied EU endorsement; check interface-specific quotas.",
+      "url": "https://land.copernicus.eu/en/products/global-dynamic-land-cover/land-cover-2020-raster-10-m-global-annual",
+      "status": "catalogue_verified",
+      "checks": "Product page lists EPSG:4326, global coverage, Sentinel-2 MSI and 10 m resolution. It marks the product validated but says the thematic-accuracy figure is pending update. Listed temporal extent is 2020; do not treat this version as a current annual time series. Inspect class legend, QA/nodata, product version and tiles, then validate against independent Botswana reference data before using as training labels or ground truth."
     }
   ],
   "ingestion_policy": {

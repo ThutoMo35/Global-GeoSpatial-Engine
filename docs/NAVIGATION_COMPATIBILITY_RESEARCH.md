@@ -1,6 +1,6 @@
 # GGE navigation, positioning, data and model research
 
-**Research reviewed:** 2026-12-16  
+**Research reviewed:** 2026-12-19  
 **Status:** research and engineering guidance only. No external account was created, no paid service was enabled, no licence was accepted, and no physical device was paired or accessed.
 
 ## 1. In-vehicle platform boundaries
@@ -41,14 +41,18 @@ GGE now provides a **non-connecting** evaluator at `POST /api/v1/devices/compati
 
 | Component | Licence / rights | Engineering notes |
 |---|---|---|
-| OSRM | BSD-2-Clause software licence | Fast OSM-based routing; profile customisation and self-hosting required. |
-| Valhalla | MIT software licence | Tiled hierarchy, regional extracts, offline-oriented deployment, multimodal/time-based costing. |
-| GraphHopper | Apache-2.0 software licence | Java library/server, OSM and GTFS support, turn-by-turn, map matching and isochrones. |
+| OSRM | BSD-2-Clause software licence | C++/HTTP engine with route, nearest, table, map-matching, trip and tile services. Self-host a version-pinned regional graph; GGE has not validated an Android on-device build. |
+| Valhalla | MIT software licence | Tiled hierarchy is designed for constrained memory, regional extracts, partial updates and offline routing; supports multimodal and time-based costing. Treat mobile packaging, local storage, update atomicity and device performance as unproven until GGE tests them. |
+| GraphHopper | Apache-2.0 software licence | Java library/server with OSM/GTFS routing, map matching and isochrones. Upstream currently states that offline mobile routing is no longer officially supported; keep it as a server-side candidate unless a separately maintained mobile build passes GGE validation. |
 | MapLibre GL JS | BSD-3-Clause software licence | Rendering only; tiles, styles, fonts, sprites, geocoding and routing retain separate rights/terms. |
 | OpenStreetMap data | ODbL 1.0 | Attribute OSM and comply with share-alike obligations for a derivative database. |
 | OSM public tile server | Separate tile usage policy; best-effort, no SLA | Do not treat tile.openstreetmap.org as a production tile CDN. Use a compliant provider or self-hosted tiles. |
 
-Recommended architecture: a provider-neutral routing contract with self-hostable OSRM, Valhalla and GraphHopper adapters; MapLibre for rendering; independently licensed offline vector/raster packages; explicit OSM attribution and data-version manifests. Do not add Google/Mapbox commercial SDKs until account, billing, API terms, quota and data-retention review is approved.
+Recommended architecture: keep a provider-neutral route request/response contract and evaluate OSRM and Valhalla as self-hosted regional engines; retain GraphHopper as a server-side alternative, not an assumed offline mobile engine. MapLibre is a renderer, not a router. Keep independently licensed offline vector/raster packages separate from routing graphs, and pin source extract date, region, profile, engine version, graph checksum and OSM attribution in each package manifest. A self-hosted engine avoids a third-party per-request API quota but still has infrastructure, storage, update, coverage and operational costs. Public community demo endpoints are for fair-use testing, not a production SLA. Do not add Google/Mapbox commercial SDKs until account, billing, API terms, quota and data-retention review is approved.
+
+**Fresh upstream check (2026-12-19):** OSRM's upstream README documents Docker-based self-hosting and recommends MLD by default for many deployments; Valhalla's README describes tiled hierarchy as enabling regional extracts, partial updates and offline routing; GraphHopper's current README explicitly says offline routing is no longer officially supported. These are upstream project claims, not GGE device-validation results. GGE has not benchmarked route engines or confirmed Botswana road-network completeness, turn restrictions, address quality, traffic, map-matching accuracy or offline Android/automotive compatibility.
+
+Upstream references: [OSRM repository and licence](https://github.com/Project-OSRM/osrm-backend), [Valhalla repository and licence](https://github.com/valhalla/valhalla), [GraphHopper repository and offline-mobile status](https://github.com/graphhopper/graphhopper), and [MapLibre GL JS](https://github.com/maplibre/maplibre-gl-js).
 
 ## 4. Geospatial standards and open data
 

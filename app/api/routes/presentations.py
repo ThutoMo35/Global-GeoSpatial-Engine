@@ -5,6 +5,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
+from app.services.presentation_recommendations import extract_recommendations
 from app.services.presentation_studio import (
     PresentationInputError,
     build_offline_presentation,
@@ -36,11 +37,22 @@ class ConversationPresentationRequest(BaseModel):
 def create_presentation_outline(payload: ConversationPresentationRequest):
     try:
         slides = conversation_to_slides(payload.conversation, payload.title)
+        recommendations = extract_recommendations(payload.conversation)
+        if recommendations:
+            slides.append({
+                "title": "Recommendations",
+                "body": "Explicit recommendations extracted from the supplied conversation.",
+                "bullets": [item["text"] for item in recommendations],
+                "sources": [],
+                "media": [],
+            })
         return {
             "title": payload.title,
             "method": "deterministic_extractive_structuring",
             "slides": slides,
             "slide_count": len(slides),
+            "recommendations": recommendations,
+            "recommendations_status": "extracted" if recommendations else "none_found",
             "multimedia_supported": ["image", "map", "audio", "video", "chart"],
             "notice": (
                 "Extractive outline only. No generative synthesis, fact-checking, "

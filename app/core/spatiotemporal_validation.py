@@ -91,15 +91,37 @@ def make_spatiotemporal_holdout(
     """
     if not records:
         raise ValueError("records must not be empty")
-    if isinstance(block_size_m, bool) or not math.isfinite(block_size_m) or block_size_m <= 0:
+    if (
+        isinstance(block_size_m, bool)
+        or not isinstance(block_size_m, (int, float))
+        or not math.isfinite(block_size_m)
+        or block_size_m <= 0
+    ):
         raise ValueError("block_size_m must be a finite positive number")
-    if isinstance(spatial_fold_count, bool) or spatial_fold_count < 2:
+    if (
+        isinstance(spatial_fold_count, bool)
+        or not isinstance(spatial_fold_count, int)
+        or spatial_fold_count < 2
+    ):
         raise ValueError("spatial_fold_count must be an integer >= 2")
-    if isinstance(spatial_fold, bool) or not 0 <= spatial_fold < spatial_fold_count:
+    if (
+        isinstance(spatial_fold, bool)
+        or not isinstance(spatial_fold, int)
+        or not 0 <= spatial_fold < spatial_fold_count
+    ):
         raise ValueError("spatial_fold must be within [0, spatial_fold_count)")
-    if isinstance(spatial_buffer_blocks, bool) or spatial_buffer_blocks < 0:
+    if (
+        isinstance(spatial_buffer_blocks, bool)
+        or not isinstance(spatial_buffer_blocks, int)
+        or spatial_buffer_blocks < 0
+    ):
         raise ValueError("spatial_buffer_blocks must be a non-negative integer")
-    if isinstance(temporal_gap_days, bool) or not math.isfinite(temporal_gap_days) or temporal_gap_days < 0:
+    if (
+        isinstance(temporal_gap_days, bool)
+        or not isinstance(temporal_gap_days, (int, float))
+        or not math.isfinite(temporal_gap_days)
+        or temporal_gap_days < 0
+    ):
         raise ValueError("temporal_gap_days must be a finite non-negative number")
 
     crs_text = _validate_projected_metre_crs(projected_crs)

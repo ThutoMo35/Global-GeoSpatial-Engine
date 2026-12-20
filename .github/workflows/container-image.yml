@@ -69,12 +69,13 @@ jobs:
       # SBOM/provenance attestations are separate release artifacts, not inputs
       # to a local image-ID reproducibility comparison.
       - name: Build reference image
+        id: build_reference
         shell: bash
         run: |
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
           docker buildx build \
-            --load \
+            --output type=docker,rewrite-timestamp=true \
             --platform linux/amd64 \
             --provenance=false \
             --sbom=false \
@@ -84,6 +85,7 @@ jobs:
             --label "org.opencontainers.image.revision=${SOURCE_SHA}" \
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
             --tag gge-api:reference .
+          echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Rebuild without cache and compare image IDs
         shell: bash
@@ -108,6 +110,7 @@ jobs:
           test "$first" = "$second"
 
       - name: Verify hardened non-root runtime and health endpoint
+        if: always() && steps.build_reference.outputs.built == 'true'
         shell: bash
         run: |
           set -euo pipefail

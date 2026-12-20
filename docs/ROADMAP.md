@@ -38,6 +38,7 @@ Each phase requires tests, documentation, data/licence review, security review a
 
 ## Phase 7 — Model governance and geospatial AI evaluation
 - [x] Initial static model candidate registry with separate code, weights, training-data and third-party licence fields, upstream revisions, hardware notes and GGE evaluation status.
+- [x] Deterministic spatial-grid plus forward-temporal holdout primitive with metre-based projected-CRS validation, temporal gap, optional grid-cell buffer, stable fold assignment and train/test/excluded provenance (foundation only; no model scoring or calibration yet; PR pending).
 - [ ] Runtime model/provider registry with immutable weight acquisition, verified checksums, adapter health, measured hardware requirements and approval-based model promotion.
 - [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
 - [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.

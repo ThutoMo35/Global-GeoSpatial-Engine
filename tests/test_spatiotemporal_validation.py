@@ -106,8 +106,44 @@ def test_naive_timestamps_and_duplicate_ids_are_rejected():
 
 
 def test_spatial_buffer_excludes_adjacent_grid_cells_from_training():
+    from hashlib import sha256
+
+    def fold(x, y):
+        digest = sha256(f"{x}:{y}".encode("ascii")).digest()
+        return int.from_bytes(digest[:8], "big") % 2
+
+    held = next((x, y) for x in range(20) for y in range(20) if fold(x, y) == 0)
+    adjacent = next(
+        (held[0] + dx, held[1] + dy)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))
+        if fold(held[0] + dx, held[1] + dy) == 1
+    )
+    distant = next(
+        (x, y)
+        for x in range(20, 40)
+        for y in range(20, 40)
+        if fold(x, y) == 1
+    )
+
+    records = []
+    for label, (x, y) in (("held", held), ("adjacent", adjacent), ("distant", distant)):
+        records.extend([
+            {
+                "sample_id": f"{label}-past",
+                "x_m": x * 1_000 + 10,
+                "y_m": y * 1_000 + 10,
+                "timestamp": "2024-01-01T00:00:00Z",
+            },
+            {
+                "sample_id": f"{label}-future",
+                "x_m": x * 1_000 + 10,
+                "y_m": y * 1_000 + 10,
+                "timestamp": "2025-01-01T00:00:00Z",
+            },
+        ])
+
     split = make_spatiotemporal_holdout(
-        _records(),
+        records,
         projected_crs="EPSG:32735",
         block_size_m=1_000,
         spatial_fold_count=2,
@@ -115,5 +151,7 @@ def test_spatial_buffer_excludes_adjacent_grid_cells_from_training():
         temporal_cutoff="2024-07-01T00:00:00Z",
         spatial_buffer_blocks=1,
     )
-    assert split.train_ids and split.test_ids
+    assert "held-future" in split.test_ids
+    assert "adjacent-past" in split.excluded_ids
+    assert "distant-past" in split.train_ids
     assert split.spatial_buffer_blocks == 1

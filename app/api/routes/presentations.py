@@ -15,9 +15,11 @@ router = APIRouter(prefix="/presentations", tags=["presentations"])
 
 
 class PresentationMedia(BaseModel):
-    kind: Literal["image", "map", "audio", "video"]
-    mime_type: str
-    data_base64: str = Field(min_length=4, max_length=16_777_216)
+    kind: Literal["image", "map", "audio", "video", "chart"]
+    mime_type: str | None = None
+    data_base64: str | None = Field(default=None, min_length=4, max_length=16_777_216)
+    labels: list[str] = Field(default_factory=list, max_length=12)
+    values: list[float] = Field(default_factory=list, max_length=12)
     slide_index: int = Field(default=1, ge=1, le=29)
     title: str = Field(default="", max_length=140)
     caption: str = Field(default="", max_length=500)

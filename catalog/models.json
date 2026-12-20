@@ -1,7 +1,7 @@
 {
-  "catalog_version": "1.1.0",
-  "last_reviewed": "2026-12-18",
-  "policy": "Research candidates only. GGE has not downloaded, loaded, fine-tuned or benchmarked these weights. Pin immutable revisions, verify checksums and review all code, weights, training-data and third-party terms before use. MyceliaNet is recorded as a source-only research prototype: no pretrained weights, code licence, training dataset or executable GGE adapter have been supplied or cleared.",
+  "catalog_version": "1.2.0",
+  "last_reviewed": "2026-12-20",
+  "policy": "Research candidates only. GGE has not downloaded, loaded, fine-tuned or benchmarked these weights. Pin immutable revisions, verify checksums and review all code, weights, training-data and third-party terms before use. MyceliaNet is recorded as a source-only research prototype: no pretrained weights, code licence, training dataset or executable GGE adapter have been supplied or cleared. TerraMind 1.0 tiny is a multimodal research candidate; its Apache-2.0 model-card licence is recorded separately from TerraMesh CC-BY-SA-4.0 and source-specific data rights. No TerraMind artifact has been acquired or executed by GGE.",
   "models": [
     {
       "id": "microsoft_aurora_1_5",
@@ -290,6 +290,75 @@
         "non_ternary_parameters": 880,
         "fp32_parameter_bytes": 7744,
         "arithmetic_note": "FP32 storage is the actual supplied implementation. The ternary count describes values quantised during forward only; no packed ternary storage or low-bit inference kernel is implemented."
+      }
+    },
+    {
+      "id": "ibm_esa_terramind_1_0_tiny",
+      "name": "TerraMind 1.0 tiny",
+      "publisher": "IBM / ESA Φ-lab / Forschungszentrum Jülich",
+      "model_family": "TerraMind 1.0",
+      "model_revision": "1.0-tiny; pin immutable Hugging Face commit before acquisition",
+      "code_repository_release": "IBM/terramind main; pin immutable commit before use",
+      "weights_repository_revision": "Hugging Face main; pin immutable commit before use",
+      "tasks": [
+        "earth_observation_multimodal_representation",
+        "cross_modal_generation_research",
+        "land_cover_segmentation_research",
+        "water_body_mapping_research",
+        "vegetation_assessment_research",
+        "multimodal_change_detection_research"
+      ],
+      "architecture": "Tiny dual-scale transformer encoder-decoder operating at pixel and token levels, with modality-specific patch embeddings and FSQ-VAE tokenizers; supports the TerraMind any-to-any multimodal Earth-observation workflow.",
+      "input_contract": {
+        "spatial_resolution": "TerraMesh includes aligned 10 m cubes, but source grids, modality availability and preprocessing vary; follow the exact checkpoint and modality-specific preprocessing contract.",
+        "required_data": "One or more supported modality inputs with the corresponding TerraMind tokenizer and normalization. Do not assume every TerraMesh modality is required or accepted by every checkpoint.",
+        "modalities": [
+          "Sentinel-1 GRD / RTC",
+          "Sentinel-2 L1C / L2A / RGB",
+          "Copernicus DEM",
+          "NDVI",
+          "land-cover labels",
+          "spatiotemporal and geolocation metadata"
+        ],
+        "temporal_support": "Pretrained using spatiotemporally aligned samples; preserve acquisition time and source product identity rather than treating modalities as perfectly synchronous."
+      },
+      "output_contract": "Cross-modal representations and generative modality outputs. Downstream classification or segmentation requires task-specific fine-tuning and validation. Generated modalities are synthetic model outputs, never observed satellite acquisitions.",
+      "weights": {
+        "uri": "https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-tiny",
+        "licence": "Apache-2.0 (Hugging Face model-card metadata; verify exact pinned artifact revision)",
+        "artifact_sizes": {
+          "tiny_checkpoint": "approximately 212 MB (upstream file listing; confirm exact size at pinned revision)"
+        },
+        "checksum_status": "GGE has not downloaded or independently verified the checkpoint. Pin an immutable repository revision and verify SHA-256 before any execution."
+      },
+      "code_licence": "Apache-2.0 (IBM/ESA repository; review exact revision and all dependencies/bundled components)",
+      "training_data_licence": "TerraMesh dataset card declares CC-BY-SA-4.0. Its source inputs include SSL4EO-S12 (CC-BY-4.0), MajorTOM-Core (CC-BY-SA-4.0), LULC sources (CC-BY-4.0) and Copernicus WorldDEM-30 with rights reserved. Verify source-specific rights and intended use; do not assume one dataset-level licence clears every underlying asset.",
+      "commercial_use": "The model card declares Apache-2.0 for the weights, but TerraMesh is CC-BY-SA-4.0 and its constituent data have distinct terms, including rights-reserved elevation data. Commercial model use, redistribution, derivatives and retraining are not cleared by GGE; complete source-level legal review first.",
+      "hardware_assessment": "The tiny checkpoint is approximately 212 MB. Upstream describes the tiny variant as competitive at lower compute and potentially suitable for edge devices; GGE has not benchmarked CPU/GPU memory, latency, energy, thermal behaviour or Android/ARM deployment.",
+      "geographic_limitations": "TerraMesh is globally distributed but sampling density, source availability and temporal alignment vary. The dataset card reports 85% of Sentinel-1/Sentinel-2 timestamps within one week and approximately 1% with a difference greater than one year. No Botswana/SADC task-level skill is established. Use spatially blocked and temporally forward-held-out tests; do not rely on random pixel splits.",
+      "evaluation": {
+        "gge_status": "not_evaluated",
+        "required_gates": [
+          "pin model, tokenizer, code and dataset revisions; verify artifact SHA-256 and dependency SBOM",
+          "review TerraMesh CC-BY-SA-4.0 and each underlying source licence, including Copernicus WorldDEM rights",
+          "verify exact modality/tokenizer/normalization contract and sensor-band harmonisation",
+          "create spatially blocked Botswana/SADC holdouts and temporally forward-held-out tests",
+          "compare with deterministic and task-specific baselines on segmentation, mapping and change tasks",
+          "measure class calibration, uncertainty, confidence intervals and abstention",
+          "test missing modality, cloud, temporal misalignment, sensor shift and out-of-region behaviour",
+          "separate generated/synthetic outputs from observed data with immutable provenance labels",
+          "benchmark memory, latency, energy and thermal behaviour on target CPU/GPU/ARM hardware",
+          "complete model card, dataset card, rights review, human approval and rollback record"
+        ]
+      },
+      "status": "research_watchlist",
+      "production_eligible": false,
+      "evidence": {
+        "weights": "https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-tiny",
+        "code": "https://github.com/IBM/terramind",
+        "dataset": "https://huggingface.co/datasets/ibm-esa-geospatial/TerraMesh",
+        "paper": "https://arxiv.org/abs/2504.11171",
+        "dataset_paper": "https://arxiv.org/abs/2504.11172"
       }
     }
   ]

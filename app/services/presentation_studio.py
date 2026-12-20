@@ -34,6 +34,31 @@ class PresentationInputError(ValueError):
     """Invalid or unsafe presentation input."""
 
 
+def _matches_media_signature(mime: str, raw: bytes) -> bool:
+    """Reject obvious MIME spoofing; this is not a full media decoder."""
+    if mime == "image/png":
+        return raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+    if mime == "image/jpeg":
+        return raw.startswith(b"\\xff\\xd8\\xff")
+    if mime == "image/gif":
+        return raw.startswith((b"GIF87a", b"GIF89a"))
+    if mime == "image/webp":
+        return len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WEBP"
+    if mime == "audio/wav":
+        return len(raw) >= 12 and raw[:4] == b"RIFF" and raw[8:12] == b"WAVE"
+    if mime == "audio/ogg":
+        return raw.startswith(b"OggS")
+    if mime == "audio/mpeg":
+        return raw.startswith(b"ID3") or (
+            len(raw) >= 2 and raw[0] == 0xFF and raw[1] & 0xE0 == 0xE0
+        )
+    if mime == "video/webm":
+        return raw.startswith(b"\\x1a\\x45\\xdf\\xa3")
+    if mime == "video/mp4":
+        return len(raw) >= 12 and raw[4:8] == b"ftyp"
+    return False
+
+
 def _safe_json(value: Any) -> str:
     return (
         json.dumps(value, ensure_ascii=False, separators=(",", ":"))
@@ -183,6 +208,8 @@ def build_offline_presentation(
                 raise PresentationInputError(f"media item {index}: invalid base64 data") from exc
             if not raw or len(raw) > MAX_MEDIA_BYTES:
                 raise PresentationInputError(f"media item {index}: media must be 1 byte to 12 MiB")
+            if not _matches_media_signature(mime, raw):
+                raise PresentationInputError(f"media item {index}: file signature does not match declared MIME type")
             total_media += len(raw)
             if total_media > MAX_TOTAL_MEDIA_BYTES:
                 raise PresentationInputError("combined media exceeds 24 MiB")

@@ -40,4 +40,4 @@ jobs:
         run: python -m pytest -q
 
       - name: Run lint
-        run: python -m ruff check app tests
+        run: python -m ruff check app tests scripts

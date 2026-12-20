@@ -1,11 +1,16 @@
 # Reproducible production-oriented GGE API image.
-# Multi-platform OCI index digest for the official Python 3.12 slim Bookworm image.
+# Official Python 3.12 slim Bookworm multi-platform OCI index digest.
+ARG SOURCE_DATE_EPOCH=0
 FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
 
-COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /uvx /bin/
+# Official uv 0.13.15 Debian slim multi-platform image pinned by digest.
+COPY --from=ghcr.io/astral-sh/uv:0.13.15-debian-slim@sha256:2f16e3053e49ebb0289451eee8f645979427a6dadeb4e3e50e37257026513363 /uv /uvx /bin/
 
+ARG SOURCE_DATE_EPOCH=0
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    PYTHONHASHSEED=0 \
+    SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH} \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PROJECT_ENVIRONMENT=/srv/gge/.venv \
@@ -19,7 +24,6 @@ WORKDIR /srv/gge
 RUN groupadd --system --gid 10001 gge \
     && useradd --system --uid 10001 --gid gge --home-dir /srv/gge --no-create-home gge
 
-# Install only locked runtime dependencies first for stable layer caching.
 COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --frozen --no-dev --no-install-project
 

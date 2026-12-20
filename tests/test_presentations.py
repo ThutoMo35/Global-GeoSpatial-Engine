@@ -23,7 +23,7 @@ def test_conversation_is_structured_into_extractively_preserved_slides():
 
 
 def test_offline_html_embeds_image_audio_and_video_without_remote_assets():
-    image = base64.b64encode(b"\\x89PNG\\r\\n\\x1a\\n" + b"sample-image").decode()
+    image = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"sample-image").decode()
     audio = base64.b64encode(b"ID3" + b"sample-audio").decode()
     video = base64.b64encode(b"\\x00\\x00\\x00\\x18ftypisom" + b"sample-video").decode()
     document = build_offline_presentation(
@@ -100,10 +100,10 @@ def test_recommendations_are_extracted_with_source_section():
     from app.services.presentation_recommendations import extract_recommendations
 
     text = (
-        "# Findings\\nRainfall variability is increasing.\\n"
-        "# Recommended actions\\n- Expand station coverage.\\n"
-        "- Validate satellite estimates against gauges.\\n"
-        "# Limitations\\nCoverage remains incomplete."
+        "# Findings\nRainfall variability is increasing.\n"
+        "# Recommended actions\n- Expand station coverage.\n"
+        "- Validate satellite estimates against gauges.\n"
+        "# Limitations\nCoverage remains incomplete."
     )
     recommendations = extract_recommendations(text)
     assert [item["text"] for item in recommendations] == [
@@ -117,7 +117,7 @@ def test_recommendations_are_extracted_with_source_section():
 def test_outline_reports_no_recommendations_without_inventing_them():
     response = client.post(
         "/api/v1/presentations/outline",
-        json={"title": "GGE", "conversation": "# Findings\\nObserved rainfall anomaly."},
+        json={"title": "GGE", "conversation": "# Findings\nObserved rainfall anomaly."},
     )
     assert response.status_code == 200
     assert response.json()["recommendations"] == []
@@ -129,8 +129,8 @@ def test_export_places_explicit_recommendations_on_a_dedicated_slide():
         "/api/v1/presentations/export/html",
         json={
             "title": "GGE field assessment",
-            "conversation": "# Findings\\nStation coverage is sparse.\\n"
-            "# Recommendations\\n- Install two additional gauges.",
+            "conversation": "# Findings\nStation coverage is sparse.\n"
+            "# Recommendations\n- Install two additional gauges.",
         },
     )
     assert response.status_code == 200
@@ -141,7 +141,7 @@ def test_export_places_explicit_recommendations_on_a_dedicated_slide():
 def test_mime_spoofed_file_signature_is_rejected():
     with __import__("pytest").raises(PresentationInputError, match="signature"):
         build_offline_presentation(
-            conversation="# Slide\\nContent.",
+            conversation="# Slide\nContent.",
             title="Test",
             media=[{
                 "kind": "image",
@@ -153,10 +153,10 @@ def test_mime_spoofed_file_signature_is_rejected():
 
 
 def test_individual_media_size_limit_is_enforced():
-    oversized = base64.b64encode(b"\\x89PNG\\r\\n\\x1a\\n" + b"x" * (12 * 1024 * 1024)).decode()
+    oversized = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"x" * (12 * 1024 * 1024)).decode()
     with __import__("pytest").raises(PresentationInputError, match="12 MiB"):
         build_offline_presentation(
-            conversation="# Slide\\nContent.",
+            conversation="# Slide\nContent.",
             title="Test",
             media=[{
                 "kind": "image",

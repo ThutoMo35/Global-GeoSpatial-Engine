@@ -37,9 +37,9 @@ class PresentationInputError(ValueError):
 def _matches_media_signature(mime: str, raw: bytes) -> bool:
     """Reject obvious MIME spoofing; this is not a full media decoder."""
     if mime == "image/png":
-        return raw.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        return raw.startswith(b"\x89PNG\r\n\x1a\n")
     if mime == "image/jpeg":
-        return raw.startswith(b"\\xff\\xd8\\xff")
+        return raw.startswith(b"\xff\\xd8\xff")
     if mime == "image/gif":
         return raw.startswith((b"GIF87a", b"GIF89a"))
     if mime == "image/webp":
@@ -53,7 +53,7 @@ def _matches_media_signature(mime: str, raw: bytes) -> bool:
             len(raw) >= 2 and raw[0] == 0xFF and raw[1] & 0xE0 == 0xE0
         )
     if mime == "video/webm":
-        return raw.startswith(b"\\x1a\\x45\\xdf\\xa3")
+        return raw.startswith(b"\x1a\\x45\xdf\\xa3")
     if mime == "video/mp4":
         return len(raw) >= 12 and raw[4:8] == b"ftyp"
     return False

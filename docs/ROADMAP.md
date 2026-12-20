@@ -30,7 +30,7 @@ Each phase requires tests, documentation, data/licence review, security review a
 - [x] Bounded GPX 1.1, KML 2.2 and RFC 7946 GeoJSON import/export with round-trip tests and explicit vertical-datum safeguards.
 - [x] Metadata-only offline map package manifest contract with source rights declarations, bounded assets, expiry/staleness and fail-closed readiness status.
 - [ ] Local route persistence, signed package manifests, asset checksum verification, atomic installation and offline route execution.
-- [ ] Self-hosted OSRM/Valhalla/GraphHopper adapter and country coverage/quality tests.
+- [ ] Self-hosted OSRM and Valhalla routing adapters plus a GraphHopper server adapter, with country coverage/quality tests; GraphHopper offline mobile routing is not officially supported upstream and must not be treated as an on-device default.
 - [ ] Android phone GNSS UI, fix-quality reporting, offline routing and safe loss-of-fix fallback.
 - [ ] Receiver-specific NMEA/RTCM/NTRIP adapters after licence, receiver, caster and field verification.
 - [ ] Android Auto/AAOS and CarPlay applications after platform eligibility, entitlement, review and device certification.

@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import tempfile
 import wave
 from pathlib import Path
 
@@ -168,15 +167,19 @@ def test_presentation_studio_full_workflow_and_offline_browser(tmp_path: Path) -
         assert offline_page.locator("audio").count() == 1
         assert offline_page.locator("video").count() == 1
 
-        # Image/map assets must decode while the browser is offline.
+        # Images are lazy-loaded. Activate the content slide that contains the
+        # chart and media before asserting their offline decoding.
+        offline_page.locator("#next").click()
+        offline_page.wait_for_function(
+            "() => [...document.querySelectorAll('img')].every(image => image.complete && image.naturalWidth > 0 && image.naturalHeight > 0)"
+        )
         image_results = offline_page.locator("img").evaluate_all(
             "nodes => nodes.map(n => ({complete:n.complete,width:n.naturalWidth,height:n.naturalHeight}))"
         )
         assert all(item["complete"] and item["width"] > 0 and item["height"] > 0 for item in image_results)
+        assert offline_page.locator(".slide.active").count() == 1
 
         # Exercise slide navigation and keyboard control in the offline file.
-        offline_page.locator("#next").click()
-        assert offline_page.locator(".slide.active").count() == 1
         offline_page.keyboard.press("ArrowRight")
         assert offline_page.locator(".slide.active").count() == 1
         offline_page.keyboard.press("ArrowLeft")

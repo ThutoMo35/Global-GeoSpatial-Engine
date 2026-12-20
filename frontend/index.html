@@ -54,7 +54,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 ]</textarea>
 <button id="profile">Profile dataset</button><pre id="profileResult">Awaiting data.</pre></article>
 <article class="card"><h2>Quarantined document intake</h2><p class="muted">UTF-8 TXT, MD, CSV or JSON; maximum 10 MiB. Uploaded documents remain quarantined.</p><input id="file" type="file" accept=".txt,.md,.csv,.json"><button id="upload">Upload file</button><pre id="uploadResult">No upload yet.</pre></article>
-<article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
+<article class="card"><h2>Conversation-to-Presentation Studio</h2>
+<p class="muted">Turn a conversation or research narrative into an offline slide presentation. Attach images, map snapshots, audio and video; optionally add charts as JSON. The first release structures supplied text extractively and does not verify claims.</p>
+<label for="presentationTitle">Presentation title</label><input id="presentationTitle" value="GGE research presentation" maxlength="180">
+<label for="presentationConversation">Conversation / research text (Markdown headings supported)</label><textarea id="presentationConversation" placeholder="# Background&#10;Paste conversation or research findings here.&#10;&#10;# Results&#10;- Finding one&#10;- Finding two"></textarea>
+<label for="presentationMedia">Multimedia attachments (images, audio, video; max 12 MiB each)</label><input id="presentationMedia" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/wav,audio/ogg,audio/webm,video/mp4,video/webm">
+<label for="presentationSources">Sources / references (one per line)</label><textarea id="presentationSources" placeholder="Dataset URL, DOI, report reference…"></textarea>
+<label for="presentationCharts">Optional chart data (JSON array: title, labels, values, slide_index)</label><textarea id="presentationCharts" placeholder='[{"title":"Monthly rainfall","labels":["Jan","Feb"],"values":[12,18],"slide_index":1}'></textarea>
+<button id="presentationOutline">Build slide outline</button> <button id="presentationExport" class="secondary">Export offline HTML presentation</button>
+<pre id="presentationResult">Your slide outline and export status will appear here.</pre></article><article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
 </section>
 <div id="message" role="status" aria-live="polite"></div>
 <p class="foot">GGE decision-support platform · Verify source rights, provenance and uncertainty. Research leads are not confirmed findings. Copyright © 2026 ACM Studios Botswana.</p>
@@ -82,5 +90,38 @@ $('healthSearch').onclick=()=>action('healthSearch','environmentResult',()=>{con
 $('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/environmental-health/scenario/probability',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({low:Number($('scLow').value),central:Number($('scMid').value),high:Number($('scHigh').value),threshold:Number($('scThreshold').value),samples:10000,seed:42})}));
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
+
+async function presentationPayload(){
+  const conversation=$('presentationConversation').value;
+  const title=$('presentationTitle').value.trim();
+  if(!title||!conversation.trim())throw new Error('Enter a presentation title and conversation text.');
+  const files=[...$('presentationMedia').files];
+  let total=0;const media=[];
+  for(const file of files){
+    total+=file.size;
+    if(file.size>12*1024*1024||total>24*1024*1024)throw new Error('Media limit: 12 MiB per file and 24 MiB combined.');
+    const kind=file.type.startsWith('image/')?'image':file.type.startsWith('audio/')?'audio':file.type.startsWith('video/')?'video':null;
+    if(!kind)throw new Error('Unsupported multimedia type: '+file.type);
+    const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Could not read '+file.name));reader.readAsDataURL(file);});
+    media.push({kind,mime_type:file.type,data_base64:data,title:file.name,caption:'',slide_index:1});
+  }
+  const chartText=$('presentationCharts').value.trim();
+  if(chartText){let charts;try{charts=JSON.parse(chartText);}catch(e){throw new Error('Chart JSON is invalid: '+e.message);}
+    if(!Array.isArray(charts))throw new Error('Chart data must be a JSON array.');
+    for(const chart of charts)media.push({kind:'chart',title:chart.title||'Chart',labels:chart.labels,values:chart.values,slide_index:chart.slide_index||1});
+  }
+  return {title,conversation,media,sources:$('presentationSources').value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean)};
+}
+$('presentationOutline').onclick=()=>action('presentationOutline','presentationResult',async()=>{const payload=await presentationPayload();return api('/api/v1/presentations/outline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});});
+$('presentationExport').onclick=()=>action('presentationExport','presentationResult',async()=>{
+  const payload=await presentationPayload();
+  const response=await fetch('/api/v1/presentations/export/html',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  if(!response.ok){const err=await response.json().catch(()=>({detail:'HTTP '+response.status}));throw new Error(err.detail||'Presentation export failed.');}
+  const blob=await response.blob();const url=URL.createObjectURL(blob);const link=document.createElement('a');
+  link.href=url;link.download=(payload.title.replace(/[^a-z0-9_-]/gi,'_').slice(0,60)||'gge_presentation')+'.html';
+  document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);
+  return {status:'exported',format:'offline HTML',slides:'Open the downloaded file in a modern browser. Use Print / PDF for a PDF copy.',media_items:payload.media.length};
+});
+
 refresh();
 </script></body></html>

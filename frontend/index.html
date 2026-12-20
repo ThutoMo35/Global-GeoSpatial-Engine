@@ -107,7 +107,6 @@ async function presentationPayload(){
     if(file.size>12*1024*1024||total>24*1024*1024)throw new Error('Media limit: 12 MiB per file and 24 MiB combined.');
     if(kind==='map'&&!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('Map imagery must be PNG, JPEG or WebP.');
     if(!kind)throw new Error('Unsupported multimedia type: '+file.type);
-    if(!kind)throw new Error('Unsupported multimedia type: '+file.type);
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Could not read '+file.name));reader.readAsDataURL(file);});
     media.push({kind,mime_type:file.type,data_base64:data,title:file.name,caption:'',slide_index:1});
   }

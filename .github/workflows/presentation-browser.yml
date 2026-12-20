@@ -14,9 +14,6 @@ on:
       - "tests/e2e/**"
       - "pyproject.toml"
       - ".github/workflows/presentation-browser.yml"
-  push:
-    branches:
-      - "feature/conversation-presentation-studio-2026-12-20"
 
 permissions:
   contents: read

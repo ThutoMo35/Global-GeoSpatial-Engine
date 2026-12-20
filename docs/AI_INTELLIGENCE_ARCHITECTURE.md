@@ -32,11 +32,13 @@ GGE uses a model-agnostic, evidence-grounded intelligence architecture. It does 
 
 ## Candidate model registry
 
-The initial machine-readable candidate catalogue is catalog/models.json, with licence and evidence notes in docs/MODEL_REGISTRY.md. It currently records Aurora 1.5, Prithvi-EO-2.0-600M-TL and GeoCore-9B. All remain research-watchlist entries; GGE has not downloaded or benchmarked their weights.
+The initial machine-readable candidate catalogue is catalog/models.json, with licence and evidence notes in docs/MODEL_REGISTRY.md. It currently records Aurora 1.5, Prithvi-EO-2.0-600M-TL, TerraMind 1.0 tiny and GeoCore-9B. All remain research-watchlist entries; GGE has not downloaded or benchmarked their weights.
 
 Release distinctions matter: Microsoft Aurora repository v2.0.1 is a code/checkpoint-path release, while the documented model is Aurora 1.5. Aurora 1.5 adds 26 surface variables, 36 static variables, hourly lead-time support and a stochastic ensemble variant at 0.25 degrees. Microsoft asks commercial applicants to contact it despite MIT metadata on the code and model repository.
 
 Prithvi-EO-2.0-600M-TL is an Apache-2.0 600M model trained on 4.2 million HLS V2 30 m samples using six multispectral bands. Its time/location-aware input contract must be preserved during sensor harmonisation.
+
+TerraMind 1.0 tiny is an Apache-2.0 model-card candidate with an approximately 212 MB checkpoint and multimodal optical/SAR/DEM/NDVI/land-cover workflows. Its TerraMesh pretraining dataset is CC-BY-SA-4.0 and includes source assets with separate terms, including rights-reserved Copernicus WorldDEM. The tiny size is not proof of Android/ARM suitability; no GGE inference or hardware benchmark has been run. See the TerraMind entry and legal/evaluation gates in `catalog/models.json` and `docs/MODEL_REGISTRY.md`.
 
 GeoCore-9B is a 9.24B optical-image generator. Its weights and code are Apache-2.0, but Git-10M training data are CC BY-NC-ND 4.0 and DINOv3-Sat teacher terms are separate. The upstream reference reports more than approximately 41 GB parameter memory before activation memory for its single-device inference path. Keep it out of operational workflows until rights, hardware, provenance and regional bias are reviewed.
 

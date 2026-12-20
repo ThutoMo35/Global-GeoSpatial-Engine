@@ -1,6 +1,6 @@
 # GGE Model Candidate Registry
 
-**Reviewed:** 2026-12-16  
+**Reviewed:** 2026-12-20  
 **Status:** Research watchlist only. No weights have been downloaded, loaded, fine-tuned or benchmarked by GGE.
 
 The machine-learning stack is model-agnostic. This catalogue records candidate model revisions and separates code, weights, training-data and third-party licences. A permissive weight licence does not automatically clear training-data rights, commercial use, hosted inference terms or redistribution of dependencies.
@@ -11,6 +11,7 @@ The machine-learning stack is model-agnostic. This catalogue records candidate m
 |---|---|---|---|---|
 | Microsoft Aurora 1.5 | Weather, air-pollution and ocean-wave forecasting | MIT metadata on upstream model repository | Upstream README asks commercial applicants to contact Microsoft; 0.25-degree forecasts need local calibration and ensemble verification | Research watchlist |
 | IBM/NASA Prithvi-EO-2.0-600M-TL | Multitemporal multispectral Earth-observation representation | Apache-2.0 model repository metadata | HLS V2 training data and six-band sensor harmonisation; regional and temporal holdouts required | Research watchlist |
+| IBM/ESA TerraMind 1.0 tiny | Multimodal Earth-observation representation and cross-modal generation research | Apache-2.0 model-card metadata | TerraMesh is CC-BY-SA-4.0 with source-specific terms (including rights-reserved Copernicus WorldDEM); ~212 MB checkpoint, no GGE device benchmark | Research watchlist |
 | KAIST GeoCore-9B | Geospatially conditioned synthetic optical imagery | Apache-2.0 weights and code | Git-10M training data is CC BY-NC-ND 4.0; inference reference reports more than approximately 41 GB parameter memory before activations | Research watchlist |
 
 ## Important licence distinctions
@@ -52,3 +53,22 @@ The reference configuration actually defines **1,936 trainable parameters**, not
 GGE has registered the candidate for research only. It is not connected to the scalar AI Orchestra `ModelSignal` contract, because its output is multi-class probabilities, uncertainty, abstention and recurrent state. Do not use it to approve data provenance, persist observations, control navigation or replace deterministic evidence checks.
 
 See [MyceliaNet research review and staged integration plan](MYCELIANET_RESEARCH_REVIEW.md) for the component-by-component audit, research references, corrected footprint, training/evaluation gates and blockers.
+
+
+
+### TerraMind 1.0 tiny — research candidate reviewed 2026-12-20
+
+TerraMind is a dual-scale multimodal Earth-observation encoder-decoder that combines pixel-level and token-level representations and supports cross-modal generation. The tiny checkpoint is listed at approximately 212 MB and is marked Apache-2.0 on its Hugging Face model card; the IBM/ESA code repository is Apache-2.0. This is materially smaller than the 300M/600M Prithvi checkpoints, but GGE has not benchmarked it on ARM, Android, laptop or server hardware.
+
+The upstream TerraMesh dataset card reports 9,018,929 rows, approximately 17 TB total, and modalities including Sentinel-1 GRD/RTC, Sentinel-2 L1C/L2A/RGB, DEM, NDVI and land cover. Its dataset-level licence is CC-BY-SA-4.0. The card identifies source datasets with separate terms: SSL4EO-S12 CC-BY-4.0, MajorTOM-Core CC-BY-SA-4.0, LULC sources CC-BY-4.0, and Copernicus WorldDEM-30 with rights reserved. The model-weight licence does not replace this source-level rights review.
+
+The dataset card also reports that 85% of Sentinel-1 and Sentinel-2 timestamps are within one week, while approximately 1% differ by more than one year. In August 2026 the publisher added a 5 km buffer around validation grid cells and removed intersecting training samples (less than 2%) to reduce spatial leakage. These facts make temporal alignment, spatially blocked holdouts and leakage controls mandatory for GGE evaluation.
+
+The upstream model card reports PANGAEA benchmark results and describes the tiny/small variants as lower-compute options; these are upstream claims, not GGE results. No weights, dataset shards or tokenizer were downloaded, and no inference or fine-tuning was run. Keep the candidate at `research_watchlist`, `gge_status=not_evaluated`, and `production_eligible=false` until the evaluation and legal gates in `catalog/models.json` are completed.
+
+Evidence:
+- [TerraMind tiny model card and Apache-2.0 metadata](https://huggingface.co/ibm-esa-geospatial/TerraMind-1.0-tiny)
+- [IBM/ESA TerraMind code repository and Apache-2.0 licence](https://github.com/IBM/terramind)
+- [TerraMesh dataset card and CC-BY-SA-4.0 licence](https://huggingface.co/datasets/ibm-esa-geospatial/TerraMesh)
+- [TerraMind paper, ICCV 2025](https://arxiv.org/abs/2504.11171)
+- [TerraMesh paper, CVPR Workshops 2025](https://arxiv.org/abs/2504.11172)

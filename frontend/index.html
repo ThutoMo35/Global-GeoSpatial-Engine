@@ -60,7 +60,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label for="presentationConversation">Conversation / research text (Markdown headings supported)</label><textarea id="presentationConversation" placeholder="# Background&#10;Paste conversation or research findings here.&#10;&#10;# Results&#10;- Finding one&#10;- Finding two"></textarea>
 <label for="presentationMedia">Multimedia attachments (images, audio, video; max 12 MiB each)</label><input id="presentationMedia" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/wav,audio/ogg,audio/webm,video/mp4,video/webm">
 <label for="presentationSources">Sources / references (one per line)</label><textarea id="presentationSources" placeholder="Dataset URL, DOI, report reference…"></textarea>
-<label for="presentationCharts">Optional chart data (JSON array: title, labels, values, slide_index)</label><textarea id="presentationCharts" placeholder='[{"title":"Monthly rainfall","labels":["Jan","Feb"],"values":[12,18],"slide_index":1}'></textarea>
+<label for="presentationCharts">Optional chart data (JSON array: title, labels, values, slide_index)</label><textarea id="presentationCharts" placeholder='[{"title":"Monthly rainfall","labels":["Jan","Feb"],"values":[12,18],"slide_index":1}]'></textarea>
 <button id="presentationOutline">Build slide outline</button> <button id="presentationExport" class="secondary">Export offline HTML presentation</button>
 <pre id="presentationResult">Your slide outline and export status will appear here.</pre></article><article class="card"><h2>Country profiles</h2><p class="muted">Open the configured country catalogue.</p><a class="link" href="/api/v1/countries" target="_blank" rel="noopener">Open country catalogue</a></article>
 </section>
@@ -110,7 +110,7 @@ async function presentationPayload(){
     if(!Array.isArray(charts))throw new Error('Chart data must be a JSON array.');
     for(const chart of charts)media.push({kind:'chart',title:chart.title||'Chart',labels:chart.labels,values:chart.values,slide_index:chart.slide_index||1});
   }
-  return {title,conversation,media,sources:$('presentationSources').value.split(/\\r?\\n/).map(s=>s.trim()).filter(Boolean)};
+  return {title,conversation,media,sources:$('presentationSources').value.split(/\r?\n/).map(s=>s.trim()).filter(Boolean)};
 }
 $('presentationOutline').onclick=()=>action('presentationOutline','presentationResult',async()=>{const payload=await presentationPayload();return api('/api/v1/presentations/outline',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});});
 $('presentationExport').onclick=()=>action('presentationExport','presentationResult',async()=>{

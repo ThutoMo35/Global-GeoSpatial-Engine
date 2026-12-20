@@ -25,7 +25,7 @@ def test_conversation_is_structured_into_extractively_preserved_slides():
 def test_offline_html_embeds_image_audio_and_video_without_remote_assets():
     image = base64.b64encode(b"\x89PNG\r\n\x1a\n" + b"sample-image").decode()
     audio = base64.b64encode(b"ID3" + b"sample-audio").decode()
-    video = base64.b64encode(b"\\x00\\x00\\x00\\x18ftypisom" + b"sample-video").decode()
+    video = base64.b64encode(b"\x00\x00\x00\x18ftypisom" + b"sample-video").decode()
     document = build_offline_presentation(
         conversation="# Multimedia\nReview the attached media.",
         title="Field report",

@@ -92,6 +92,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
-          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
           GITHUB_SHA: ${{ github.sha }}
-        run: .venv/bin/python scripts/hourly_repo_audit.py
+        run: python scripts/hourly_repo_audit.py

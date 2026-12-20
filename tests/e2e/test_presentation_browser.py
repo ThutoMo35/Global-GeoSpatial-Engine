@@ -189,16 +189,36 @@ def test_presentation_studio_full_workflow_and_offline_browser(tmp_path: Path) -
         )
         assert all(value == "block" for value in displays)
 
-        codec = offline_page.locator("video").evaluate(
-            "node => ({mp4:node.canPlayType('video/mp4; codecs=\"avc1.42E01E\"'), "
-            "webm:node.canPlayType('video/webm; codecs=\"vp8\"')})"
+        media_playback = offline_page.evaluate(
+            """async () => {
+              const inspect = element => new Promise(resolve => {
+                const type = element.tagName === 'AUDIO' ? 'audio/wav; codecs=1' : 'video/mp4; codecs="avc1.42E01E"';
+                const capability = element.canPlayType(type);
+                if (!capability) return resolve({capability, outcome:'unsupported'});
+                const timer = setTimeout(() => resolve({capability, outcome:'metadata-timeout', readyState:element.readyState}), 4000);
+                element.addEventListener('loadedmetadata', () => {
+                  clearTimeout(timer);
+                  resolve({capability, outcome:'metadata-loaded', duration:element.duration, readyState:element.readyState});
+                }, {once:true});
+                element.addEventListener('error', () => {
+                  clearTimeout(timer);
+                  resolve({capability, outcome:'decode-error', mediaError:element.error?.code ?? null});
+                }, {once:true});
+                element.preload = 'auto';
+                element.load();
+              });
+              return {
+                audio: await inspect(document.querySelector('audio')),
+                video: await inspect(document.querySelector('video'))
+              };
+            }"""
         )
         observations.update(
             {
                 "user_agent": offline_page.evaluate("navigator.userAgent"),
                 "navigator_online_when_offline": offline_page.evaluate("navigator.onLine"),
                 "image_map_assets_decoded": image_results,
-                "video_codec_capability": codec,
+                "audio_video_playback": media_playback,
                 "remote_requests_from_local_deck": [url for url in requests if url.startswith(("http:", "https:"))],
                 "slides_print_display": displays,
             }

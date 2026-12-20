@@ -73,7 +73,7 @@ jobs:
     name: Build and smoke-test production image
     needs: dependency-lock
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Check out source including generated lock
         uses: actions/checkout@v7.0.1
@@ -93,12 +93,29 @@ jobs:
           file: ./Dockerfile
           load: true
           tags: gge-api:ci-${{ github.sha }}
+          build-args: |
+            SOURCE_DATE_EPOCH=0
           labels: |
             org.opencontainers.image.title=Global GeoSpatial Engine
             org.opencontainers.image.revision=${{ github.sha }}
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
           sbom: true
           provenance: mode=max
+
+      - name: Rebuild without cache and compare image IDs
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker buildx build --no-cache --load \
+            --build-arg SOURCE_DATE_EPOCH=0 \
+            --label "org.opencontainers.image.title=Global GeoSpatial Engine" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --tag "gge-api:repeat-${GITHUB_SHA}" .
+          first="$(docker image inspect --format '{{.Id}}' "gge-api:ci-${GITHUB_SHA}")"
+          second="$(docker image inspect --format '{{.Id}}' "gge-api:repeat-${GITHUB_SHA}")"
+          printf 'First build:  %s\nSecond build: %s\n' "$first" "$second"
+          test "$first" = "$second"
 
       - name: Verify non-root runtime and health endpoint
         shell: bash

@@ -13,6 +13,8 @@ import math
 import re
 from typing import Any
 
+from app.services.presentation_recommendations import extract_recommendations
+
 
 MAX_CONVERSATION_CHARS = 100_000
 MAX_MEDIA_BYTES = 12 * 1024 * 1024
@@ -142,6 +144,15 @@ def build_offline_presentation(
 ) -> str:
     """Return a self-contained HTML slide deck with embedded approved media."""
     slides = conversation_to_slides(conversation, title)
+    recommendations = extract_recommendations(conversation)
+    if recommendations:
+        slides.append({
+            "title": "Recommendations",
+            "body": "Explicit recommendations extracted from the supplied conversation.",
+            "bullets": [item["text"] for item in recommendations],
+            "sources": [],
+            "media": [],
+        })
     media = media or []
     sources = sources or []
     if len(media) > MAX_MEDIA_ITEMS:

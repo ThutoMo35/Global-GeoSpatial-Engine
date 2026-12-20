@@ -7,6 +7,7 @@ from pydantic import BaseModel, Field
 
 from app.services.presentation_recommendations import extract_recommendations
 from app.services.presentation_studio import (
+    MAX_SLIDES,
     PresentationInputError,
     build_offline_presentation,
     conversation_to_slides,
@@ -39,13 +40,18 @@ def create_presentation_outline(payload: ConversationPresentationRequest):
         slides = conversation_to_slides(payload.conversation, payload.title)
         recommendations = extract_recommendations(payload.conversation)
         if recommendations:
-            slides.append({
-                "title": "Recommendations",
-                "body": "Explicit recommendations extracted from the supplied conversation.",
-                "bullets": [item["text"] for item in recommendations],
-                "sources": [],
-                "media": [],
-            })
+            recommendation_sections = {item["source_section"].casefold() for item in recommendations}
+            existing_sections = {slide["title"].casefold() for slide in slides}
+            if not recommendation_sections.intersection(existing_sections):
+                if len(slides) >= MAX_SLIDES:
+                    slides = slides[: MAX_SLIDES - 1]
+                slides.append({
+                    "title": "Recommendations",
+                    "body": "Explicit recommendations extracted from the supplied conversation.",
+                    "bullets": [item["text"] for item in recommendations],
+                    "sources": [],
+                    "media": [],
+                })
         return {
             "title": payload.title,
             "method": "deterministic_extractive_structuring",

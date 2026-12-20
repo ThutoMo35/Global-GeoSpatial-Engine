@@ -42,7 +42,7 @@ This is not yet AI-generated narrative design, OCR, transcription, TTS, video ed
 
 A Playwright end-to-end workflow is provided in `.github/workflows/presentation-browser.yml`. It runs Chromium, Firefox and WebKit on Linux and exercises the actual GGE UI: representative research conversation, explicit recommendations, chart data, ordinary image, dedicated map imagery, WAV audio and MP4 video, HTML download, local-file opening with network disabled, image decoding, slide navigation, keyboard controls and print stylesheet. It uploads per-browser observations as CI artifacts.
 
-This automated matrix is not the same as testing branded Google Chrome, Microsoft Edge or Safari on their native operating systems. Codec support is reported per engine; manual validation on Windows/macOS and target mobile devices remains a release task. The test checks that the offline file makes no HTTP(S) requests.
+This automated matrix is not the same as testing branded Google Chrome, Microsoft Edge or Safari on their native operating systems. Codec support and audio/video metadata outcomes are recorded per engine, but the current test does not fail when a browser reports an unsupported codec or media decode error; successful matrix status therefore does not certify audio/video playback. Manual playback validation on supported target browsers, Windows/macOS and target mobile devices remains a release task. The test checks that the offline file makes no HTTP(S) requests.
 
 ## Validation stage (in progress)
 

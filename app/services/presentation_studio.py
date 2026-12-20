@@ -88,7 +88,7 @@ def conversation_to_slides(conversation: str, title: str) -> list[dict[str, Any]
         bullet_lines = [line.lstrip("-*• ").strip() for line in paragraphs if re.match(r"^[-*•]\s+", line)]
         prose_lines = [line for line in paragraphs if not re.match(r"^[-*•]\s+", line)]
         slide_title = heading or (prose_lines[0][:100] if prose_lines else "Key points")
-        slide_body = "\n".join(prose_lines[1:] if prose_lines else [])
+        slide_body = "\n".join(prose_lines if heading else prose_lines[1:])
         slides.append({
             "title": slide_title[:140],
             "body": slide_body[:3500],

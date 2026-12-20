@@ -171,13 +171,18 @@ def build_offline_presentation(
     slides = conversation_to_slides(conversation, title)
     recommendations = extract_recommendations(conversation)
     if recommendations:
-        slides.append({
-            "title": "Recommendations",
-            "body": "Explicit recommendations extracted from the supplied conversation.",
-            "bullets": [item["text"] for item in recommendations],
-            "sources": [],
-            "media": [],
-        })
+        recommendation_sections = {item["source_section"].casefold() for item in recommendations}
+        existing_sections = {slide["title"].casefold() for slide in slides}
+        if not recommendation_sections.intersection(existing_sections):
+            if len(slides) >= MAX_SLIDES:
+                slides = slides[: MAX_SLIDES - 1]
+            slides.append({
+                "title": "Recommendations",
+                "body": "Explicit recommendations extracted from the supplied conversation.",
+                "bullets": [item["text"] for item in recommendations],
+                "sources": [],
+                "media": [],
+            })
     media = media or []
     sources = sources or []
     if len(media) > MAX_MEDIA_ITEMS:

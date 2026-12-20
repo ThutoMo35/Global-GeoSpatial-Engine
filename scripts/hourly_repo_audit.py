@@ -34,7 +34,7 @@ def extract_unchecked_tasks(markdown: str) -> list[str]:
     return [
         match.group(1).strip()
         for line in markdown.splitlines()
-        if (match := re.match(r"^\\s*-\\s+\\[\\s\\]\\s+(.+?)\\s*$", line))
+        if (match := re.match(r"^\s*-\s+\[\s\]\s+(.+?)\s*$", line))
     ]
 
 
@@ -98,7 +98,7 @@ def upsert_issue(
     title: str,
     body: str,
 ) -> str:
-    marked_body = f"{marker}\\n\\n{body}"
+    marked_body = f"{marker}\n\n{body}"
     for issue in open_issues:
         if marker in (issue.get("body") or ""):
             if issue.get("body") != marked_body:
@@ -157,13 +157,13 @@ def audit_workflow_failures(
         name = str(run.get("name") or "Unnamed workflow")
         marker = workflow_issue_marker(workflow_id, branch)
         body = (
-            "## Detected workflow failure\\n\\n"
-            f"- Workflow: **{name}**\\n"
-            f"- Branch: {branch}\\n"
-            f"- Conclusion: {run.get('conclusion')}\\n"
-            f"- Run: [#{run.get('run_number')}]({run.get('html_url')})\\n"
-            f"- Commit: {run.get('head_sha')}\\n"
-            f"- Updated: {run.get('updated_at')}\\n\\n"
+            "## Detected workflow failure\n\n"
+            f"- Workflow: **{name}**\n"
+            f"- Branch: {branch}\n"
+            f"- Conclusion: {run.get('conclusion')}\n"
+            f"- Run: [#{run.get('run_number')}]({run.get('html_url')})\n"
+            f"- Commit: {run.get('head_sha')}\n"
+            f"- Updated: {run.get('updated_at')}\n\n"
             "Inspect job logs, reproduce the defect, add regression coverage, and "
             "submit any correction through a dedicated pull request. Distinguish "
             "application defects from runner, dependency-service and infrastructure failures."
@@ -205,11 +205,11 @@ def audit_deployments(
         if state in {"failure", "error"}:
             marker = deployment_issue_marker(environment)
             body = (
-                "## Deployment status failure\\n\\n"
-                f"- Environment: {environment}\\n"
-                f"- Deployment ID: {deployment_id}\\n"
-                f"- Status: {state}\\n"
-                f"- Status URL: {target_url or 'not supplied'}\\n\\n"
+                "## Deployment status failure\n\n"
+                f"- Environment: {environment}\n"
+                f"- Deployment ID: {deployment_id}\n"
+                f"- Status: {state}\n"
+                f"- Status URL: {target_url or 'not supplied'}\n\n"
                 "Verify actual service health and follow the approved incident or rollback "
                 "process. This workflow only reads deployment metadata; it never deploys or rolls back."
             )
@@ -236,11 +236,11 @@ def audit_roadmap(
     unchecked = extract_unchecked_tasks(roadmap)
     if not unchecked:
         return ["No unchecked Markdown roadmap tasks found."]
-    rendered = "\\n".join(f"- {item}" for item in unchecked)
+    rendered = "\n".join(f"- {item}" for item in unchecked)
     body = (
-        "## Roadmap items still marked incomplete\\n\\n"
-        f"Found {len(unchecked)} unchecked tasks in {roadmap_path}:\\n\\n"
-        f"{rendered}\\n\\n"
+        "## Roadmap items still marked incomplete\n\n"
+        f"Found {len(unchecked)} unchecked tasks in {roadmap_path}:\n\n"
+        f"{rendered}\n\n"
         "These are backlog candidates, not confirmed defects. Verify current implementation, "
         "tests, open pull requests, dependencies, licences and acceptance criteria before "
         "creating implementation work. Preserve phase order."
@@ -254,8 +254,8 @@ def audit_roadmap(
 
 
 def write_summary(lines: list[str]) -> None:
-    report = "## GGE hourly maintenance report\\n\\n"
-    report += "\\n".join(f"- {line}" for line in lines) + "\\n"
+    report = "## GGE hourly maintenance report\n\n"
+    report += "\n".join(f"- {line}" for line in lines) + "\n"
     print(report)
     summary_path = os.getenv("GITHUB_STEP_SUMMARY")
     if summary_path:

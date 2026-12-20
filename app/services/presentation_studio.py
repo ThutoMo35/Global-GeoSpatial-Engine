@@ -9,6 +9,7 @@ import base64
 import binascii
 import html
 import json
+import math
 import re
 from typing import Any
 
@@ -84,7 +85,7 @@ def conversation_to_slides(conversation: str, title: str) -> list[dict[str, Any]
     }]
     for heading, body in chunks:
         paragraphs = [part.strip() for part in body.splitlines() if part.strip()]
-        bullet_lines = [line.lstrip("-*• ").strip() for line in paragraphs if re.match(r"^[-*•]\\s+", line)]
+        bullet_lines = [line.lstrip("-*• ").strip() for line in paragraphs if re.match(r"^[-*•]\s+", line)]
         prose_lines = [line for line in paragraphs if not re.match(r"^[-*•]\\s+", line)]
         slide_title = heading or (prose_lines[0][:100] if prose_lines else "Key points")
         slide_body = "\n".join(prose_lines[1:] if prose_lines else [])
@@ -112,7 +113,7 @@ def _chart_svg(item: dict[str, Any]) -> str:
         raise PresentationInputError("chart labels must be strings up to 80 characters")
     if any(isinstance(v, bool) or not isinstance(v, (int, float)) for v in values):
         raise PresentationInputError("chart values must be numeric")
-    if any(abs(float(v)) > 1e12 for v in values):
+    if any(not math.isfinite(float(v)) or abs(float(v)) > 1e12 for v in values):
         raise PresentationInputError("chart values exceed supported range")
     maximum = max(max(abs(float(v)) for v in values), 1.0)
     bars = []

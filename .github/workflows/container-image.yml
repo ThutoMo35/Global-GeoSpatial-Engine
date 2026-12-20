@@ -94,7 +94,7 @@ jobs:
           SOURCE_SHA="$(git rev-parse HEAD)"
           docker buildx build \
             --no-cache \
-            --load \
+            --output type=docker,rewrite-timestamp=true \
             --platform linux/amd64 \
             --provenance=false \
             --sbom=false \

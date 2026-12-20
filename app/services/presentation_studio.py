@@ -149,35 +149,38 @@ def build_offline_presentation(
     total_media = 0
     for index, item in enumerate(media):
         kind = item.get("kind")
-        mime = item.get("mime_type")
-        encoded = item.get("data_base64")
         slide_index = item.get("slide_index", 1)
-        if kind not in MEDIA_TYPES:
+        if kind not in {*MEDIA_TYPES, "chart"}:
             raise PresentationInputError(f"media item {index}: unsupported media kind")
-        if mime not in MEDIA_TYPES[kind]:
-            raise PresentationInputError(f"media item {index}: unsupported MIME type")
         if not isinstance(slide_index, int) or isinstance(slide_index, bool) or not 1 <= slide_index < len(slides):
             raise PresentationInputError(f"media item {index}: slide_index must reference a content slide")
-        if not isinstance(encoded, str) or not encoded:
-            raise PresentationInputError(f"media item {index}: base64 data is required")
-        try:
-            raw = base64.b64decode(encoded, validate=True)
-        except (binascii.Error, ValueError) as exc:
-            raise PresentationInputError(f"media item {index}: invalid base64 data") from exc
-        if not raw or len(raw) > MAX_MEDIA_BYTES:
-            raise PresentationInputError(f"media item {index}: media must be 1 byte to 12 MiB")
-        total_media += len(raw)
-        if total_media > MAX_TOTAL_MEDIA_BYTES:
-            raise PresentationInputError("combined media exceeds 24 MiB")
         title_text = html.escape(str(item.get("title", kind.title()))[:140])
         caption = html.escape(str(item.get("caption", ""))[:500])
-        uri = f"data:{mime};base64,{encoded}"
-        if kind in {"image", "map"}:
-            markup = f'<figure><img loading="lazy" src="{uri}" alt="{title_text}"><figcaption>{caption}</figcaption></figure>'
-        elif kind == "audio":
-            markup = f'<figure><audio controls preload="none" src="{uri}"></audio><figcaption>{title_text} — {caption}</figcaption></figure>'
+        if kind == "chart":
+            markup = f'<figure>{_chart_svg(item)}<figcaption>{title_text} — {caption}</figcaption></figure>'
         else:
-            markup = f'<figure><video controls preload="metadata" playsinline src="{uri}"></video><figcaption>{title_text} — {caption}</figcaption></figure>'
+            mime = item.get("mime_type")
+            encoded = item.get("data_base64")
+            if mime not in MEDIA_TYPES[kind]:
+                raise PresentationInputError(f"media item {index}: unsupported MIME type")
+            if not isinstance(encoded, str) or not encoded:
+                raise PresentationInputError(f"media item {index}: base64 data is required")
+            try:
+                raw = base64.b64decode(encoded, validate=True)
+            except (binascii.Error, ValueError) as exc:
+                raise PresentationInputError(f"media item {index}: invalid base64 data") from exc
+            if not raw or len(raw) > MAX_MEDIA_BYTES:
+                raise PresentationInputError(f"media item {index}: media must be 1 byte to 12 MiB")
+            total_media += len(raw)
+            if total_media > MAX_TOTAL_MEDIA_BYTES:
+                raise PresentationInputError("combined media exceeds 24 MiB")
+            uri = f"data:{mime};base64,{encoded}"
+            if kind in {"image", "map"}:
+                markup = f'<figure><img loading="lazy" src="{uri}" alt="{title_text}"><figcaption>{caption}</figcaption></figure>'
+            elif kind == "audio":
+                markup = f'<figure><audio controls preload="none" src="{uri}"></audio><figcaption>{title_text} — {caption}</figcaption></figure>'
+            else:
+                markup = f'<figure><video controls preload="metadata" playsinline src="{uri}"></video><figcaption>{title_text} — {caption}</figcaption></figure>'
         slides[slide_index]["media"].append(markup)
 
     if len(sources) > 50 or any(not isinstance(s, str) or len(s) > 500 for s in sources):

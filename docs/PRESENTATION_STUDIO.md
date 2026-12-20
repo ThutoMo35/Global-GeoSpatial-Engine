@@ -38,9 +38,15 @@ The first API iteration accepts image/map/audio/video attachments as base64 medi
 
 This is not yet AI-generated narrative design, OCR, transcription, TTS, video editing, automatic vector-map rendering, embedded PowerPoint audio/video, native PDF generation, PPTX generation, collaborative editing or presentation storage. The HTML export can be printed to PDF by the browser. Chart data must be supplied explicitly; the parser does not fabricate measurements.
 
+## Browser and offline validation
+
+A Playwright end-to-end workflow is provided in `.github/workflows/presentation-browser.yml`. It runs Chromium, Firefox and WebKit on Linux and exercises the actual GGE UI: representative research conversation, explicit recommendations, chart data, ordinary image, dedicated map imagery, WAV audio and MP4 video, HTML download, local-file opening with network disabled, image decoding, slide navigation, keyboard controls and print stylesheet. It uploads per-browser observations as CI artifacts.
+
+This automated matrix is not the same as testing branded Google Chrome, Microsoft Edge or Safari on their native operating systems. Codec support is reported per engine; manual validation on Windows/macOS and target mobile devices remains a release task. The test checks that the offline file makes no HTTP(S) requests.
+
 ## Validation stage (in progress)
 
-Track the end-to-end validation matrix in [GitHub issue #16](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/issues/16). It covers representative GGE research conversations, map imagery, charts, audio/video, malformed and MIME-spoofed files, resource-limit boundaries, full UI-to-export workflow, offline operation, browser/codec compatibility, accessibility and security. Automated CI results must not be presented as proof of real-browser compatibility.
+Track the end-to-end validation matrix in [GitHub issue #16](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/issues/16), and production security/operations gates in [issue #17](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/issues/17). It covers representative GGE research conversations, map imagery, charts, audio/video, malformed and MIME-spoofed files, resource-limit boundaries, full UI-to-export workflow, offline operation, browser/codec compatibility, accessibility and security. Automated CI results must not be presented as proof of real-browser compatibility.
 
 ## Next stages
 

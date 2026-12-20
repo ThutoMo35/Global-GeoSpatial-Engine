@@ -5,10 +5,12 @@ on:
     branches:
       - main
   pull_request:
+    # These filters apply to the PR target branch, including stacked research PRs.
     branches:
       - main
       - "feature/**"
       - "fix/**"
+      - "research/**"
 
 permissions:
   contents: read

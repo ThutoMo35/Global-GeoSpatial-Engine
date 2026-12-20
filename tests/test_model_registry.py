@@ -35,7 +35,7 @@ def test_model_catalogue_has_unique_ids_and_required_provenance():
     models = catalogue["models"]
     ids = [model["id"] for model in models]
     assert len(ids) == len(set(ids))
-    assert catalogue["catalog_version"] == "1.1.0"
+    assert catalogue["catalog_version"] == "1.2.0"
     for model in models:
         assert model["weights"]["licence"]
         assert model["code_licence"]
@@ -118,3 +118,23 @@ def test_no_registry_model_is_automatically_production_eligible():
         model["production_eligible"] is False
         for model in _catalogue()["models"]
     )
+
+
+
+def test_terramind_tiny_registry_separates_model_and_training_data_rights():
+    model = next(
+        item
+        for item in _catalogue()["models"]
+        if item["id"] == "ibm_esa_terramind_1_0_tiny"
+    )
+    assert model["weights"]["licence"].startswith("Apache-2.0")
+    assert model["code_licence"].startswith("Apache-2.0")
+    assert "CC-BY-SA-4.0" in model["training_data_licence"]
+    assert "Copernicus WorldDEM-30" in model["training_data_licence"]
+    assert "not cleared" in model["commercial_use"].lower()
+    assert "212 MB" in model["hardware_assessment"]
+    assert model["evaluation"]["gge_status"] == "not_evaluated"
+    assert model["production_eligible"] is False
+    assert model["status"] == "research_watchlist"
+    assert "spatially blocked Botswana/SADC holdouts" in model["evaluation"]["required_gates"]
+    assert model["evidence"]["dataset"].endswith("/TerraMesh")

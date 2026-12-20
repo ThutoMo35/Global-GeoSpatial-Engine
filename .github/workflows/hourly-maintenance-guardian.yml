@@ -1,0 +1,97 @@
+name: GGE Hourly Maintenance Guardian
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/hourly-maintenance-guardian.yml"
+      - "scripts/hourly_repo_audit.py"
+      - "pyproject.toml"
+      - "docs/ROADMAP.md"
+
+permissions:
+  contents: read
+  actions: read
+  deployments: read
+  issues: write
+
+concurrency:
+  group: gge-hourly-maintenance-guardian
+  cancel-in-progress: false
+
+jobs:
+  audit-test-and-monitor:
+    name: Audit, test and deployment monitor
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install pinned uv
+        uses: astral-sh/setup-uv@d0cc045d04ccab9d8b7881df0226f9e82c39688e
+        with:
+          version: "0.13.15"
+          enable-cache: true
+
+      - name: Install Python and project test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          uv python install 3.11
+          uv venv .venv --python 3.11
+          uv pip install --python .venv/bin/python -e ".[dev]" pip-audit
+
+      - name: Run full test suite
+        run: .venv/bin/python -m pytest -q
+
+      - name: Run Ruff lint
+        run: .venv/bin/python -m ruff check app tests
+
+      - name: Audit installed Python dependencies
+        run: .venv/bin/pip-audit --strict
+
+      - name: Validate Docker Compose configuration
+        run: docker compose -f docker-compose.yml config --quiet
+
+      - name: Build application container
+        run: docker build --pull --tag gge-hourly:${{ github.sha }} .
+
+      - name: Smoke-test container health endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run -d --name gge-hourly-smoke \
+            -e GGE_ENVIRONMENT=development \
+            -p 127.0.0.1:18080:8000 \
+            gge-hourly:${{ github.sha }}
+          cleanup() {
+            docker logs gge-hourly-smoke || true
+            docker rm -f gge-hourly-smoke || true
+          }
+          trap cleanup EXIT
+          healthy=false
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:18080/health; then
+              healthy=true
+              echo
+              break
+            fi
+            sleep 2
+          done
+          test "$healthy" = "true"
+
+      - name: Audit recent workflow failures, deployment records and roadmap gaps
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: .venv/bin/python scripts/hourly_repo_audit.py

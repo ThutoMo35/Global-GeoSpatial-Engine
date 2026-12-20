@@ -48,3 +48,10 @@ Each phase requires tests, documentation, data/licence review, security review a
 - [x] Historical Sharpe, Sortino, maximum drawdown, empirical VaR, expected shortfall and benchmark beta in the allowlisted algorithm registry, with implementation/test links and explicit input conventions (draft PR #3; not merged).
 - [ ] Rolling/conditional risk, extreme-value methods, scenario stress testing and backtesting with time-aware validation and uncertainty reporting.
 - [ ] Domain-specific risk adapters for environmental, infrastructure and project-risk series; do not treat financial return metrics as substitutes for physical-hazard or engineering risk models.
+
+## Phase 9 — Conversation-to-Presentation Studio
+- [x] Deterministic extractive conversation outline and self-contained offline HTML export with image/map-image/audio/video media, numeric chart SVGs, source slide, keyboard navigation and print-to-PDF styling (initial draft; no AI synthesis or claim verification).
+- [ ] Editable slide canvas, reordering, themes, presenter notes and accessible templates.
+- [ ] PPTX export and explicit audio/video embedding compatibility policy.
+- [ ] Native PDF export, GeoJSON/3D map panels, animation and narrated presentation adapters.
+- [ ] Conversation-turn and GGE research/analysis connectors with claim-level provenance, citation verification, human review and permission-aware export.

@@ -1,0 +1,90 @@
+name: GGE Presentation Browser and Offline Validation
+
+on:
+  pull_request:
+    branches:
+      - main
+      - "feature/**"
+      - "fix/**"
+    paths:
+      - "app/services/presentation_studio.py"
+      - "app/services/presentation_recommendations.py"
+      - "app/api/routes/presentations.py"
+      - "frontend/index.html"
+      - "tests/e2e/**"
+      - "pyproject.toml"
+      - ".github/workflows/presentation-browser.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gge-presentation-browser-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: Offline presentation on ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    env:
+      GGE_BROWSER: ${{ matrix.browser }}
+      GGE_BASE_URL: http://127.0.0.1:8765
+      GGE_BROWSER_REPORT_DIR: artifacts
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Python
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install GGE and browser test dependencies
+        run: python -m pip install -e ".[dev,e2e]"
+
+      - name: Install Playwright browser
+        run: python -m playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Start local GGE server
+        run: |
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8765 > /tmp/gge-e2e.log 2>&1 &
+          echo $! > /tmp/gge-e2e.pid
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8765/health; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/gge-e2e.log
+          exit 1
+
+      - name: Exercise UI export, multimedia, navigation, print and offline file
+        run: python -m pytest -q tests/e2e/test_presentation_browser.py
+
+      - name: Upload browser compatibility observations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-browser-${{ matrix.browser }}
+          path: artifacts/*.json
+          if-no-files-found: warn
+
+      - name: Upload browser server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: presentation-server-log-${{ matrix.browser }}
+          path: /tmp/gge-e2e.log
+          if-no-files-found: ignore

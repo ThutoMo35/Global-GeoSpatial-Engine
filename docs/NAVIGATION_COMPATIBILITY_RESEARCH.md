@@ -243,3 +243,54 @@ References:
 - [NMEA 0183 pricing and licensing](https://www.nmea.org/nmea-0183.html)
 - [NMEA 2000 certification requirements](https://www.nmea.org/nmea-2000.html)
 - [OGC GeoPackage 1.4.0](https://www.ogc.org/standards/geopackage/)
+
+
+## Research update — 2026-12-20
+
+### Android Auto and Android Automotive OS: separate release targets
+
+Google's current Android for Cars documentation describes the `androidx.car.app` library and its driver-optimised templates for navigation, point-of-interest, IoT and weather categories. Android Auto is a phone-projection environment; Android Automotive OS (AAOS) is an operating system in the vehicle. Although templated app code and resources can largely be reused, Google requires a separate AAOS build and the applicable AAOS distribution track. A generic Android head unit is not thereby an AAOS device, and Android Auto support does not prove that an app can be installed on the vehicle.
+
+GGE should maintain separate capability records for phone projection, native AAOS installation, supported template/category, host version, OEM distribution restrictions and app-review status. Do not mark a vehicle compatible from make/model alone.
+
+Official references:
+- [Android for Cars App Library](https://developer.android.com/training/cars/apps/library)
+- [Android Automotive OS templated-app build requirements](https://developer.android.com/training/cars/apps/automotive-os)
+- [Android for Cars distribution requirements](https://developer.android.com/training/cars/distribute)
+- [Android navigation app requirements](https://developer.android.com/training/cars/apps/navigation)
+
+### CarPlay entitlement gate
+
+Apple's current developer guidance states that a CarPlay integration is part of an existing iOS app and requires the appropriate entitlement and provisioning profile. If an app does not have a supported CarPlay entitlement, iOS does not show it in the CarPlay environment. Apple's navigation category is intended for turn-by-turn driving guidance and upcoming manoeuvre information. Entitlement approval and vehicle/head-unit compatibility are separate gates; neither can be inferred from the other.
+
+References:
+- [Preparing an iOS app for CarPlay](https://developer.apple.com/documentation/carplay/preparing-your-ios-app-for-carplay-development)
+- [CarPlay navigation app type](https://developer.apple.com/documentation/carplay/navigation-apps)
+
+### GNSS protocol and standards rights
+
+- NMEA's official page identifies NMEA 0183 Version 4.30 (published December 2023) as the latest version on that page. NMEA states that the full interface standard is copyrighted and available only from NMEA; it also warns that many online sentence explanations are old or inaccurate. GGE may implement only a clearly documented, receiver-specific subset supported by lawful documentation and must not claim full NMEA 0183 conformance without the licensed standard and conformance evidence.
+- RTCM lists RTCM 10410.1, NTRIP Version 2.0 with Amendment 2 dated 12 January 2021, as a paid publication (US$215 on the reviewed catalogue page). The published description identifies HTTP/1.1 transport, chunked transfer encoding, improved headers, sourcetable filtering and RTSP communication. No copy was purchased or accepted.
+- BKG's public NTRIP documentation says Version 2.0 is backward-compatible with Version 1.0. NTRIP is a transport for GNSS streams, not a correction service, coverage guarantee or licence to use a caster. Mountpoint availability, correction formats, account credentials, fees, geographic coverage, rate limits, privacy and retention must be independently checked with each service provider.
+- A receiver reporting RTK capability is not proof of a valid RTK-fixed solution. Preserve fix class, correction age, receiver/antenna identity, datum, coordinate epoch, geoid model and reported horizontal/vertical uncertainty. A stale or absent correction stream must not silently retain a previous fixed status.
+
+References:
+- [NMEA 0183 Version 4.30 and copyright notice](https://www.nmea.org/nmea-0183.html)
+- [RTCM 10410.1 NTRIP Version 2.0 with Amendment 2](https://rtcm.myshopify.com/products/rtcm-10410-1-standard-for-networked-transport-of-rtcm-via-internet-protocol-ntrip-version-2-0-with-amendment-2-january-12-2021)
+- [BKG NTRIP developer documentation](https://igs.bkg.bund.de/ntrip/)
+
+### OGC API Features and Africa data discovery
+
+OGC's current standards catalogue lists OGC API — Features Part 1 and Part 2 version 1.0.1, Part 3 Filtering version 1.0.0, and Part 5 / OGC API — Common Part 3 Schemas version 1.0.0. Part 1 Core uses WGS 84 longitude/latitude for its core geometry representation; Part 2 addresses other CRSs by reference. GGE adapters must inspect collection metadata and declared CRS rather than assume every endpoint returns the same axis order or coordinate system. An open API standard does not grant rights to the underlying dataset.
+
+Digital Earth Africa documents a public STAC endpoint at `https://explorer.digitalearth.africa/stac/` and public S3 access to its hosted products. Its documentation does not establish a universal request quota for all products or access paths; do not interpret public access as unlimited service. Check product-specific licences, asset coverage, temporal completeness, S3 costs/egress where applicable and provider terms before ingestion. No raster asset was downloaded or queried for this update.
+
+References:
+- [OGC API — Features standards and versions](https://www.ogc.org/standards/ogcapi-features/)
+- [OGC API — Features approved specifications](https://github.com/opengeospatial/ogcapi-features)
+- [Digital Earth Africa STAC download and streaming guide](https://docs.digitalearthafrica.org/en/latest/sandbox/notebooks/Frequently_used_code/Downloading_data_with_STAC.html)
+- [Digital Earth Africa direct data access](https://docs.digitalearthafrica.org/en/latest/platform_tools/direct_access.html)
+
+### Verification boundary
+
+This is a documentation and policy update only. No CarPlay entitlement was requested, no Android car app was built or distributed, no NMEA/RTCM standard was purchased, no caster was contacted, no receiver or survey instrument was paired, no live STAC request or raster download was performed, and no Honda Fit head unit was inspected. Device and service compatibility remain unverified.

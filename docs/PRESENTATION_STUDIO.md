@@ -14,13 +14,13 @@
 
 - Conversation text structured around Markdown headings and paragraphs.
 - Image and map-image attachments (PNG, JPEG, WebP; GIF for image).
-- Audio attachments (MP3, WAV, OGG, WebM).\n- Numeric charts rendered as inline SVG (1–12 labels/values).
+- Audio attachments (MP3, WAV, OGG, WebM).
 - Video attachments (MP4, WebM).
-- Numeric chart rendering as inline SVG through the service chart renderer.
+- Numeric charts rendered as inline SVG from 1–12 explicit labels and values.
 - Source/reference text on the closing slide.
-- Responsive layout, keyboard navigation, accessible control labels and print stylesheet.
+- Responsive layout, keyboard navigation, accessible controls and print stylesheet.
 
-The first API iteration accepts image/map/audio/video attachments as base64 media on the content slide selected by `slide_index). The current conversation parser uses deterministic extractive structuring, not a generative model. It does not infer new claims or verify citations.
+The first API iteration accepts image/map/audio/video attachments as base64 media on the content slide selected by `slide_index`. Chart items supply explicit `labels` and `values`. The conversation parser uses deterministic extractive structuring, not a generative model. It does not infer new claims or verify citations.
 
 ## Safety and resource limits
 
@@ -34,15 +34,14 @@ The first API iteration accepts image/map/audio/video attachments as base64 medi
 
 ## Deliberate limitations
 
-This is not yet AI-generated narrative design, OCR, transcription, TTS, video editing, automatic map rendering, embedded PowerPoint audio/video, PDF generation, PPTX generation, collaborative editing or presentation storage. The HTML export can be printed to PDF by the browser. Chart rendering helper is ready for API integration in a follow-up; the initial conversation parser does not fabricate chart data.
+This is not yet AI-generated narrative design, OCR, transcription, TTS, video editing, automatic vector-map rendering, embedded PowerPoint audio/video, native PDF generation, PPTX generation, collaborative editing or presentation storage. The HTML export can be printed to PDF by the browser. Chart data must be supplied explicitly; the parser does not fabricate measurements.
 
 ## Next stages
 
 - Connect selected conversation turns, GGE research records, dataset provenance and analysis outputs without losing source references.
-- Add explicit slide editing/reordering and themes.
-- Add PPTX export with images and charts; define a documented media-link/embedding policy for audio/video.
-- Add PDF export and optional narrated presentation using user-approved speech providers.
-- Add GeoJSON map panels, 3D scenes and animation/video assets.
+- Add explicit slide editing/reordering, themes and presenter notes.
+- Add PPTX export and a documented audio/video embedding compatibility policy.
+- Add native PDF export, GeoJSON/3D map panels, animation and narrated presentation adapters.
 - Add model-assisted storytelling behind provider adapters, with claim-level citations, uncertainty labels, human review and opt-in provider disclosure.
 - Add authentication, tenant isolation, retention, quotas and malware scanning before production multi-user uploads.
 

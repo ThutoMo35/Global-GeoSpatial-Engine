@@ -78,6 +78,24 @@ def test_api_outline_and_html_export():
     assert "Results are preliminary." in export.text
 
 
+def test_chart_can_be_added_to_a_presentation():
+    payload = {
+        "title": "Rainfall",
+        "conversation": "# Annual rainfall\\nRainfall comparison.",
+        "media": [{
+            "kind": "chart",
+            "title": "Rainfall by month",
+            "labels": ["Jan", "Feb"],
+            "values": [12, 18],
+            "slide_index": 1,
+        }],
+    }
+    response = client.post("/api/v1/presentations/export/html", json=payload)
+    assert response.status_code == 200
+    assert "<svg" in response.text
+    assert "Rainfall by month" in response.text
+
+
 def test_empty_conversation_is_rejected():
     response = client.post(
         "/api/v1/presentations/outline",

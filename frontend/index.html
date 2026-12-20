@@ -59,6 +59,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label for="presentationTitle">Presentation title</label><input id="presentationTitle" value="GGE research presentation" maxlength="180">
 <label for="presentationConversation">Conversation / research text (Markdown headings supported)</label><textarea id="presentationConversation" placeholder="# Background&#10;Paste conversation or research findings here.&#10;&#10;# Results&#10;- Finding one&#10;- Finding two"></textarea>
 <label for="presentationMedia">Multimedia attachments (images, audio, video; max 12 MiB each)</label><input id="presentationMedia" type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,audio/mpeg,audio/wav,audio/ogg,audio/webm,video/mp4,video/webm">
+<label for="presentationMapMedia">Map imagery (PNG, JPEG or WebP; max 12 MiB each)</label><input id="presentationMapMedia" type="file" multiple accept="image/png,image/jpeg,image/webp">
 <label for="presentationSources">Sources / references (one per line)</label><textarea id="presentationSources" placeholder="Dataset URL, DOI, report reference…"></textarea>
 <label for="presentationCharts">Optional chart data (JSON array: title, labels, values, slide_index)</label><textarea id="presentationCharts" placeholder='[{"title":"Monthly rainfall","labels":["Jan","Feb"],"values":[12,18],"slide_index":1}]'></textarea>
 <button id="presentationOutline">Build slide outline</button> <button id="presentationExport" class="secondary">Export offline HTML presentation</button>
@@ -95,12 +96,17 @@ async function presentationPayload(){
   const conversation=$('presentationConversation').value;
   const title=$('presentationTitle').value.trim();
   if(!title||!conversation.trim())throw new Error('Enter a presentation title and conversation text.');
-  const files=[...$('presentationMedia').files];
+  const files=[
+    ...[...$('presentationMedia').files].map(file=>({file,kind:file.type.startsWith('image/')?'image':file.type.startsWith('audio/')?'audio':file.type.startsWith('video/')?'video':null})),
+    ...[...$('presentationMapMedia').files].map(file=>({file,kind:'map'}))
+  ];
   let total=0;const media=[];
-  for(const file of files){
+  for(const entry of files){
+    const {file,kind}=entry;
     total+=file.size;
     if(file.size>12*1024*1024||total>24*1024*1024)throw new Error('Media limit: 12 MiB per file and 24 MiB combined.');
-    const kind=file.type.startsWith('image/')?'image':file.type.startsWith('audio/')?'audio':file.type.startsWith('video/')?'video':null;
+    if(kind==='map'&&!['image/png','image/jpeg','image/webp'].includes(file.type))throw new Error('Map imagery must be PNG, JPEG or WebP.');
+    if(!kind)throw new Error('Unsupported multimedia type: '+file.type);
     if(!kind)throw new Error('Unsupported multimedia type: '+file.type);
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('Could not read '+file.name));reader.readAsDataURL(file);});
     media.push({kind,mime_type:file.type,data_base64:data,title:file.name,caption:'',slide_index:1});

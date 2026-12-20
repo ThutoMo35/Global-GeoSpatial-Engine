@@ -102,3 +102,10 @@ def test_empty_conversation_is_rejected():
         json={"title": "Empty", "conversation": " "},
     )
     assert response.status_code == 422
+
+
+def test_workspace_exposes_presentation_studio():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Conversation-to-Presentation Studio" in response.text
+    assert "/api/v1/presentations/export/html" in response.text

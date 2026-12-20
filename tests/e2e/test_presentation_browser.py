@@ -127,7 +127,6 @@ def test_presentation_studio_full_workflow_and_offline_browser(tmp_path: Path) -
         )
 
         page.locator("#presentationOutline").click()
-        page.locator("#presentationResult").get_by_text("Recommendations") if False else None
         page.wait_for_function(
             "() => document.querySelector('#presentationResult').textContent.includes('recommendations_status')"
         )
@@ -160,7 +159,7 @@ def test_presentation_studio_full_workflow_and_offline_browser(tmp_path: Path) -
         offline_page.goto(exported.as_uri(), wait_until="load")
         assert offline_page.locator(".slide").count() >= 4
         assert offline_page.locator(".slide.active").count() == 1
-        assert offline_page.get_by_text("GGE Field Research Validation").count() >= 1
+        assert offline_page.locator("h1").first.inner_text() == "GGE Field Research Validation"
         assert offline_page.locator("svg[role='img']").count() == 1
         assert offline_page.locator("img").count() == 2
         assert offline_page.locator("audio").count() == 1

@@ -81,7 +81,7 @@ def test_api_outline_and_html_export():
 def test_chart_can_be_added_to_a_presentation():
     payload = {
         "title": "Rainfall",
-        "conversation": "# Annual rainfall\\nRainfall comparison.",
+        "conversation": "# Annual rainfall\nRainfall comparison.",
         "media": [{
             "kind": "chart",
             "title": "Rainfall by month",

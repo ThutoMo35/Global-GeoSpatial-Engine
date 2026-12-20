@@ -14,7 +14,7 @@
 
 - Conversation text structured around Markdown headings and paragraphs.
 - Image and map-image attachments (PNG, JPEG, WebP; GIF for image).
-- Audio attachments (MP3, WAV, OGG, WebM).
+- Audio attachments (MP3, WAV, OGG, WebM).\n- Numeric charts rendered as inline SVG (1–12 labels/values).
 - Video attachments (MP4, WebM).
 - Numeric chart rendering as inline SVG through the service chart renderer.
 - Source/reference text on the closing slide.

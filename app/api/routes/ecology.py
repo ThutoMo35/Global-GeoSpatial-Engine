@@ -62,6 +62,8 @@ class SpatialEcologyRequest(BaseModel):
             raise ValueError("as_of is required when reading a temporal input layer")
         if self.persist_output and not self.scenario_time:
             raise ValueError("scenario_time with timezone is required when persist_output is true")
+        if self.persist_output and self.input_layer == self.output_layer:
+            raise ValueError("Modelled outputs must use a separate temporal layer from their input layer")
         return self
 
 

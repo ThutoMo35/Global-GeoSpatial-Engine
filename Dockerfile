@@ -1,7 +1,7 @@
 # Reproducible production-oriented GGE API image.
-# Official Python 3.12 slim Bookworm multi-platform OCI index digest.
+# Official Python 3.12 slim Trixie multi-platform OCI index digest.
 ARG SOURCE_DATE_EPOCH=0
-FROM python:3.12-slim-bookworm@sha256:632b142d1919e68b62ff253ce73cec78dc0ea7ae7809f096f50e36311ac3d0b2
+FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 # Official uv 0.13.15 Debian slim multi-platform image pinned by digest.
 COPY --from=ghcr.io/astral-sh/uv:0.13.15-debian-slim@sha256:2f16e3053e49ebb0289451eee8f645979427a6dadeb4e3e50e37257026513363 /usr/local/bin/uv /usr/local/bin/

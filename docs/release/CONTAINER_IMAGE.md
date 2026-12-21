@@ -11,6 +11,7 @@
 - Production Compose requires an immutable image digest, binds only to loopback, uses a read-only root filesystem, bounded tmpfs, dropped Linux capabilities, no-new-privileges and CPU/memory/PID limits.
 - Docker build context excludes local secrets, caches and generated data.
 - Python bytecode precompilation is disabled in the image build; the runtime also disables bytecode writes so timestamp-based `.pyc` output cannot introduce nondeterministic layers.
+- The runtime imports the checked-in application source directly through an explicit `PYTHONPATH`; the final image does not build and install a local project wheel.
 - The container validation workflow checks both Compose configurations, compares clean OCI rebuild manifest/config/layer digests, smoke-tests the hardened runtime, generates a CycloneDX SBOM, and scans operating-system and library vulnerabilities with Trivy.
 
 ## Reproducibility validation

@@ -31,9 +31,7 @@ COPY app ./app
 COPY country_profiles ./country_profiles
 COPY frontend ./frontend
 
-RUN UV_CACHE_DIR=/tmp/uv-cache uv sync --frozen --no-dev \
-    && rm -rf /tmp/uv-cache /root/.cache/uv \
-    && mkdir -p /srv/gge/var/quarantine /srv/gge/var/research/quarantine \
+RUN mkdir -p /srv/gge/var/quarantine /srv/gge/var/research/quarantine \
     && chown -R 10001:10001 /srv/gge
 
 USER 10001:10001

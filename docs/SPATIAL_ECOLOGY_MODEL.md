@@ -1,0 +1,55 @@
+# GGE spatial ecology scenario contract
+
+## Endpoint
+
+`POST /api/v1/ecology/spatial/simulate`
+
+The endpoint accepts either a bounded inline GeoJSON FeatureCollection or a snapshot from GGE's append-only temporal feature store. Exactly one source is required. Temporal-layer reads require an explicit timezone-aware `as_of` timestamp.
+
+## Habitat patch input
+
+Each feature must be a valid WGS84 GeoJSON Polygon or MultiPolygon with a unique feature ID. Required numeric properties:
+
+| Property | Meaning | Unit / range |
+|---|---|---|
+| `initial_population` | Starting population count or consistent density | non-negative |
+| `carrying_capacity` | Baseline patch carrying capacity | positive, same scale as population |
+| `growth_rate` | Intrinsic growth rate | per simulation year, 0..5 |
+| `rainfall_mm` | Rainfall for the selected observation period | mm |
+| `rainfall_optimum_mm` | Species-specific reference rainfall | mm |
+| `rainfall_tolerance_mm` | Response-curve scale | mm, positive |
+| `temperature_c` | Temperature for the selected observation period | degrees C |
+| `temperature_optimum_c` | Species-specific reference temperature | degrees C |
+| `temperature_tolerance_c` | Response-curve scale | degrees C, positive |
+| `vegetation_support` | Normalized vegetation-support score | 0..1; not raw NDVI |
+| `habitat_quality` | Habitat quality multiplier | optional 0..1, default 1 |
+| `disease_pressure` | Scenario pressure index | optional 0..1, default 0 |
+| `invasive_pressure` | Scenario pressure index | optional 0..1, default 0 |
+
+All source observations should retain `observed_at`, source identifier, units, method, licence and quality metadata. The API currently validates numeric presence/ranges and retains the input properties; it does not independently verify the truth, licence or scientific suitability of those observations.
+
+## Model behaviour
+
+- Habitat suitability combines habitat quality, normalized vegetation support, and Gaussian rainfall and temperature response curves.
+- Patch growth uses logistic growth with suitability-adjusted carrying capacity.
+- Disease and invasive pressure apply explicit scenario mortality coefficients.
+- Dispersal uses WGS84 geodesic distance between representative points, within a user-specified maximum distance. Destinations are weighted by suitability and inverse distance.
+- Monte Carlo runs sample growth, disease, invasive and dispersal multipliers uniformly around configured values. Output includes patch-level mean, empirical 5th/95th percentiles and probability of a decline exceeding 20%.
+- Sensitivity outputs are Pearson correlations between sampled parameter multipliers and total final population. They are exploratory associations, not Sobol indices or causal effects.
+- Hotspots combine modelled habitat unsuitability, stress pressure and population decline. They are screening flags only.
+
+## Temporal store integration
+
+Set `input_layer` and `as_of` to read a time-aware GGE layer snapshot. Set `persist_output=true`, `output_layer` and a timezone-aware `scenario_time` to append modelled results to a separate temporal layer. The default is not to persist.
+
+Persisted outputs carry `source_type=modelled`, `model_output=true` and `observation_status=modelled_not_observed`. They must not be mixed with observed layers without retaining those distinctions.
+
+## Limits and non-claims
+
+- Maximum 100 habitat patches, 50 simulation steps and 200 Monte Carlo runs per request.
+- The current spatial engine models one population, not a coupled predator-prey system or multi-species food web.
+- Environmental conditions are held constant within a scenario; seasonal and time-varying forcing is not yet implemented.
+- Dispersal is a simple distance-limited scenario, not a calibrated movement model or proven corridor.
+- Environmental data ingestion, species-specific parameter fitting, detection correction, external validation and operational forecasting are not implemented by this endpoint.
+- GeoJSON outputs are map-ready data, not a claim that a map UI has been deployed.
+- Outputs are not conservation prescriptions, disease detections or proof of ecological events.

@@ -6,21 +6,21 @@ FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6
 ARG DEBIAN_SNAPSHOT=20261220T000000Z
 RUN set -eux; \
     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; \
-    printf '%s\n' \
-      'Types: deb' \
-      "URIs: https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/" \
-      'Suites: trixie trixie-updates' \
-      'Components: main' \
-      'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
-      'Check-Valid-Until: no' \
-      '' \
-      'Types: deb' \
-      "URIs: https://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}/" \
-      'Suites: trixie-security' \
-      'Components: main' \
-      'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' \
-      'Check-Valid-Until: no' \
-      > /etc/apt/sources.list.d/gge-snapshot.sources; \
+    { \
+      echo 'Types: deb'; \
+      echo "URIs: https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/"; \
+      echo 'Suites: trixie trixie-updates'; \
+      echo 'Components: main'; \
+      echo 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg'; \
+      echo 'Check-Valid-Until: no'; \
+      echo; \
+      echo 'Types: deb'; \
+      echo "URIs: https://snapshot.debian.org/archive/debian-security/${DEBIAN_SNAPSHOT}/"; \
+      echo 'Suites: trixie-security'; \
+      echo 'Components: main'; \
+      echo 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg'; \
+      echo 'Check-Valid-Until: no'; \
+    } > /etc/apt/sources.list.d/gge-snapshot.sources; \
     DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Check-Valid-Until=false update; \
     DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --no-install-recommends \
       -o Dpkg::Options::=--force-confdef \

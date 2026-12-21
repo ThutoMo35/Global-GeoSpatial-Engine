@@ -41,7 +41,7 @@ jobs:
   build-and-smoke-test:
     name: Build, compare and smoke-test production image
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Check out the exact source revision
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -62,20 +62,93 @@ jobs:
           test -s uv.lock
           uv lock --check --python 3.12
 
+      - name: Validate development and production Compose files
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f docker-compose.yml config --quiet
+          GGE_IMAGE="ghcr.io/example/gge-api@sha256:$(printf '%064d' 0)" \
+            docker compose -f compose.production.yaml config --quiet
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f
 
-      # Both builds deliberately use the same Buildx command and configuration.
-      # SBOM/provenance attestations are separate release artifacts, not inputs
-      # to a local image-ID reproducibility comparison.
-      - name: Build reference image
-        id: build_reference
+      # The OCI exporter is used for the reproducibility comparison because
+      # BuildKit's image/OCI exporters support SOURCE_DATE_EPOCH timestamp
+      # normalization. Attestations are kept out of this digest comparison.
+      - name: Build reference OCI image
         shell: bash
         run: |
           set -euo pipefail
           SOURCE_SHA="$(git rev-parse HEAD)"
           docker buildx build \
-            --output type=docker,rewrite-timestamp=true \
+            --output type=oci,dest=/tmp/gge-reference.oci.tar,rewrite-timestamp=true \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --file Dockerfile \
+            --build-arg SOURCE_DATE_EPOCH=0 \
+            --label "org.opencontainers.image.title=Global GeoSpatial Engine" \
+            --label "org.opencontainers.image.revision=${SOURCE_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            .
+
+      - name: Rebuild OCI image without cache and compare manifest, config and layers
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          docker buildx build \
+            --no-cache \
+            --output type=oci,dest=/tmp/gge-repeat.oci.tar,rewrite-timestamp=true \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            --file Dockerfile \
+            --build-arg SOURCE_DATE_EPOCH=0 \
+            --label "org.opencontainers.image.title=Global GeoSpatial Engine" \
+            --label "org.opencontainers.image.revision=${SOURCE_SHA}" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            .
+
+          python - <<'PY'
+          import json
+          import tarfile
+
+          def image_digests(path):
+              with tarfile.open(path, "r") as archive:
+                  index = json.load(archive.extractfile("index.json"))
+                  manifests = index.get("manifests", [])
+                  if len(manifests) != 1:
+                      raise SystemExit(f"{path}: expected one platform manifest, found {len(manifests)}")
+                  manifest_digest = manifests[0]["digest"]
+                  algorithm, value = manifest_digest.split(":", 1)
+                  if algorithm != "sha256":
+                      raise SystemExit(f"{path}: unsupported manifest digest {manifest_digest}")
+                  manifest = json.load(archive.extractfile(f"blobs/sha256/{value}"))
+                  return {
+                      "manifest": manifest_digest,
+                      "config": manifest["config"]["digest"],
+                      "layers": [layer["digest"] for layer in manifest["layers"]],
+                  }
+
+          reference = image_digests("/tmp/gge-reference.oci.tar")
+          repeat = image_digests("/tmp/gge-repeat.oci.tar")
+          print("Reference OCI digests:", json.dumps(reference, indent=2))
+          print("Repeat OCI digests:   ", json.dumps(repeat, indent=2))
+          if reference != repeat:
+              raise SystemExit("Reproducibility failure: OCI manifest, config or layer digests differ")
+          print("Equivalent no-cache OCI rebuild: PASS")
+          PY
+
+      - name: Build runtime image for smoke test and security scan
+        id: build_runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          docker buildx build \
+            --load \
             --platform linux/amd64 \
             --provenance=false \
             --sbom=false \
@@ -87,30 +160,41 @@ jobs:
             --tag gge-api:reference .
           echo "built=true" >> "$GITHUB_OUTPUT"
 
-      - name: Rebuild without cache and compare image IDs
-        shell: bash
-        run: |
-          set -euo pipefail
-          SOURCE_SHA="$(git rev-parse HEAD)"
-          docker buildx build \
-            --no-cache \
-            --output type=docker,rewrite-timestamp=true \
-            --platform linux/amd64 \
-            --provenance=false \
-            --sbom=false \
-            --file Dockerfile \
-            --build-arg SOURCE_DATE_EPOCH=0 \
-            --label "org.opencontainers.image.title=Global GeoSpatial Engine" \
-            --label "org.opencontainers.image.revision=${SOURCE_SHA}" \
-            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
-            --tag gge-api:repeat .
-          first="$(docker image inspect --format '{{.Id}}' gge-api:reference)"
-          second="$(docker image inspect --format '{{.Id}}' gge-api:repeat)"
-          printf 'Reference build: %s\nRepeat build:    %s\n' "$first" "$second"
-          test "$first" = "$second"
+      - name: Generate CycloneDX image SBOM
+        id: sbom
+        if: always() && steps.build_runtime.outputs.built == 'true'
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: gge-api:reference
+          format: cyclonedx
+          output: gge-image-sbom.cdx.json
+          exit-code: "0"
+          vuln-type: os,library
+          scanners: vuln
+
+      - name: Upload image SBOM
+        if: always() && hashFiles('gge-image-sbom.cdx.json') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gge-image-sbom
+          path: gge-image-sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Fail on unaccepted critical or high image vulnerabilities
+        if: always() && steps.build_runtime.outputs.built == 'true'
+        uses: aquasecurity/trivy-action@475ab18123c21804f6ef7a5d0f5c80d7f136cc78
+        with:
+          image-ref: gge-api:reference
+          format: table
+          exit-code: "1"
+          ignore-unfixed: "false"
+          vuln-type: os,library
+          scanners: vuln
+          severity: CRITICAL,HIGH
 
       - name: Verify hardened non-root runtime and health endpoint
-        if: always() && steps.build_reference.outputs.built == 'true'
+        if: always() && steps.build_runtime.outputs.built == 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -128,15 +212,34 @@ jobs:
             gge-api:reference
           cleanup() { docker logs gge-api-test || true; docker rm -f gge-api-test || true; }
           trap cleanup EXIT
-          healthy=false
+
+          http_healthy=false
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:18000/health; then
-              healthy=true
+              http_healthy=true
               echo
               break
             fi
             sleep 2
           done
-          test "$healthy" = "true"
+          test "$http_healthy" = "true"
+
+          container_healthy=false
+          for attempt in $(seq 1 40); do
+            health_status="$(docker inspect --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}missing{{end}}' gge-api-test)"
+            if [ "$health_status" = "healthy" ]; then
+              container_healthy=true
+              break
+            fi
+            if [ "$health_status" = "unhealthy" ] || [ "$health_status" = "missing" ]; then
+              echo "Container health status: $health_status" >&2
+              exit 1
+            fi
+            sleep 2
+          done
+          test "$container_healthy" = "true"
           test "$(docker inspect --format '{{.Config.User}}' gge-api-test)" = "10001:10001"
-          test "$(docker inspect --format '{{.State.Health.Status}}' gge-api-test)" = "healthy"
+          test "$(docker inspect --format '{{.HostConfig.ReadonlyRootfs}}' gge-api-test)" = "true"
+          docker inspect --format '{{json .HostConfig.SecurityOpt}}' gge-api-test | grep -q 'no-new-privileges:true'
+          docker inspect --format '{{json .HostConfig.CapDrop}}' gge-api-test | grep -q '"ALL"'
+          test "$(docker inspect --format '{{.HostConfig.PidsLimit}}' gge-api-test)" = "128"

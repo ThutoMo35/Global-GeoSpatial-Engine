@@ -15,7 +15,13 @@ Country registry, administrative hierarchy adapters, MapLibre 2D, optional Cesiu
 ## Phase 3 — Environmental and spatial intelligence
 Climate, rainfall, drought, vegetation, land degradation, hydrology, groundwater, biodiversity, botany, conservation, soil, pollution and EIA workflows; spatial statistics and uncertainty-aware modelling.
 - [x] Initial ecological metrics and research catalogue.
-- [x] Bounded predator-prey scenario simulator (classical Lotka–Volterra and logistic prey/Holling type II); calibration, spatial coupling, multi-species dynamics and field validation remain future work.
+- [x] Bounded predator-prey scenario simulator (classical Lotka–Volterra and logistic prey/Holling type II); calibration and independent validation remain future work.
+- [ ] Draft PR #22: spatial patch-based population scenario engine using WGS84 GeoJSON habitat polygons (implementation submitted; CI/review pending).
+- [ ] Draft PR #22: habitat suitability response to per-patch rainfall, temperature, normalized vegetation support and habitat quality (CI/review pending).
+- [ ] Draft PR #22: distance-limited geodesic dispersal, disease/invasive pressure scenarios, bounded Monte Carlo parameter perturbations and exploratory sensitivity correlations (CI/review pending).
+- [ ] Draft PR #22: map-ready GeoJSON population estimates, uncertainty intervals and modelled ecological-stress hotspot screening (CI/review pending).
+- [ ] Draft PR #22: read input from the existing append-only temporal layer store and optionally persist explicitly labelled model output to a separate layer (CI/review pending).
+- [ ] Species-specific response calibration, observed climate/vegetation provider ingestion, multi-species and predator-prey spatial coupling, seasonal/stochastic forcing, detection bias and independent spatial-temporal validation.
 
 ## Phase 4 — Engineering and planning
 Water, civil, transport, soil/geotechnical, construction and agricultural modules; settlement capacity, infrastructure access, spatial planning and professional review gates.
@@ -44,7 +50,6 @@ Each phase requires tests, documentation, data/licence review, security review a
 - [ ] Spatially and temporally blocked evaluation, baselines, calibration, uncertainty and confidence intervals.
 - [ ] Model cards, dataset cards, provenance, drift monitoring, abstention and human-approval gates.
 - [ ] Botswana and SADC transfer/generalisation tests before operational use of global foundation models.
-
 
 ## Phase 8 — Statistical and quantitative risk methods
 - [x] Historical Sharpe, Sortino, maximum drawdown, empirical VaR, expected shortfall and benchmark beta in the allowlisted algorithm registry, with implementation/test links and explicit input conventions (draft PR #3; not merged).

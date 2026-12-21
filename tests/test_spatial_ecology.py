@@ -135,3 +135,16 @@ def test_spatial_ecology_rejects_polygon_outside_wgs84():
         assert "WGS84" in str(exc)
     else:
         raise AssertionError("Out-of-range coordinates must be rejected")
+
+
+def test_spatial_ecology_rejects_persisting_into_input_layer():
+    client = TestClient(app)
+    response = client.post("/api/v1/ecology/spatial/simulate", json={
+        "input_layer": "habitat_observations",
+        "as_of": "2026-12-01T00:00:00Z",
+        "persist_output": True,
+        "output_layer": "habitat_observations",
+        "scenario_time": "2026-12-21T10:00:00Z",
+        "monte_carlo_runs": 10
+    })
+    assert response.status_code == 422

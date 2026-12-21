@@ -177,6 +177,51 @@ def audit_workflow_failures(
     return findings or ["No recent failed completed workflow runs found in the last 24 hours."]
 
 
+
+def audit_current_workflow_failure(
+    repository: str,
+    token: str,
+    open_issues: list[dict[str, Any]],
+    current_run_id: str,
+    job_status: str,
+    branch: str,
+    workflow_name: str,
+) -> list[str]:
+    """Track a failure in this run; the historical run list excludes in-progress runs."""
+    status = (job_status or "unknown").lower()
+    if status != "failure":
+        return [f"Current guardian job status: {status}; no self-failure issue required."]
+    if not current_run_id:
+        return ["Current guardian job failed, but the run ID is unavailable for issue tracking."]
+
+    run = api_request(repository, token, f"actions/runs/{current_run_id}")
+    workflow_id = int(run.get("workflow_id") or 0)
+    run_branch = str(run.get("head_branch") or branch or "unknown")
+    name = str(run.get("name") or workflow_name or "GGE Hourly Maintenance Guardian")
+    run_url = str(
+        run.get("html_url")
+        or f"https://github.com/{repository}/actions/runs/{current_run_id}"
+    )
+    commit = str(run.get("head_sha") or os.getenv("GITHUB_SHA", "unknown"))
+    marker = workflow_issue_marker(workflow_id, run_branch)
+    body = (
+        "## Current guardian workflow failure\\n\\n"
+        f"- Workflow: **{name}**\\n"
+        f"- Branch: {run_branch}\\n"
+        "- Job status: failure\\n"
+        f"- Run: [#{run.get('run_number', current_run_id)}]({run_url})\\n"
+        f"- Commit: {commit}\\n\\n"
+        "The current run failed before the audit step completed. Inspect the failing job "
+        "step and logs, classify whether this is an application defect or an infrastructure/"
+        "dependency outage, then add regression coverage and submit a dedicated PR for any "
+        "safe correction. Do not merge or deploy automatically."
+    )
+    result = upsert_issue(
+        repository, token, open_issues, marker,
+        f"[Hourly audit] Current CI failure: {name} ({run_branch})", body,
+    )
+    return [f"Current guardian run failure: {result}"]
+
 def audit_deployments(
     repository: str,
     token: str,
@@ -282,6 +327,13 @@ def main() -> int:
         return 0
 
     for name, action in (
+        ("Current run audit", lambda: audit_current_workflow_failure(
+            repository, token, open_issues,
+            os.getenv("GITHUB_RUN_ID", ""),
+            os.getenv("GITHUB_JOB_STATUS", ""),
+            os.getenv("GITHUB_REF_NAME", ""),
+            os.getenv("GITHUB_WORKFLOW", ""),
+        )),
         ("Workflow audit", lambda: audit_workflow_failures(
             repository, token, open_issues, os.getenv("GITHUB_RUN_ID", ""), now
         )),

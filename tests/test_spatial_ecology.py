@@ -128,7 +128,7 @@ def test_dispersal_moves_population_only_within_geodesic_limit():
 
 def test_spatial_ecology_rejects_polygon_outside_wgs84():
     feature = patch("outside", 25.3)
-    feature["geometry"]["coordinates"][0][1][0] = 181
+    feature["geometry"]["coordinates"][0] = [[point[0] + 200, point[1]] for point in feature["geometry"]["coordinates"][0]]
     try:
         simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
     except ValueError as exc:

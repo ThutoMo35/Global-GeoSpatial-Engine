@@ -103,3 +103,35 @@ def test_spatial_ecology_requires_one_input_source():
     client = TestClient(app)
     response = client.post("/api/v1/ecology/spatial/simulate", json={"monte_carlo_runs": 10})
     assert response.status_code == 422
+
+
+def test_dispersal_moves_population_only_within_geodesic_limit():
+    source = patch("source", 25.3, population=200)
+    destination = patch("destination", 25.31, population=0)
+    for feature in (source, destination):
+        feature["properties"]["growth_rate"] = 0
+        feature["properties"]["disease_pressure"] = 0
+        feature["properties"]["invasive_pressure"] = 0
+    nearby = simulate_spatial_ecology(
+        collection(source, destination), steps=1, dispersal_fraction=0.2,
+        dispersal_distance_m=5000, monte_carlo_runs=20, uncertainty_fraction=0, seed=3
+    )
+    distant = simulate_spatial_ecology(
+        collection(source, destination), steps=1, dispersal_fraction=0.2,
+        dispersal_distance_m=100, monte_carlo_runs=20, uncertainty_fraction=0, seed=3
+    )
+    nearby_values = [f["properties"]["modelled_population_mean"] for f in nearby["features"]]
+    distant_values = [f["properties"]["modelled_population_mean"] for f in distant["features"]]
+    assert nearby_values[0] < 200 and nearby_values[1] > 0
+    assert distant_values == [200, 0]
+
+
+def test_spatial_ecology_rejects_polygon_outside_wgs84():
+    feature = patch("outside", 25.3)
+    feature["geometry"]["coordinates"][0][1][0] = 181
+    try:
+        simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
+    except ValueError as exc:
+        assert "WGS84" in str(exc)
+    else:
+        raise AssertionError("Out-of-range coordinates must be rejected")

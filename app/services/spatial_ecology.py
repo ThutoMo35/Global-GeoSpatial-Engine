@@ -95,10 +95,11 @@ def simulate_spatial_ecology(
         if not patch_id or patch_id in identifiers:
             raise ValueError("Every habitat patch needs a unique feature id or patch_id")
         identifiers.add(patch_id)
+        min_lon, min_lat, max_lon, max_lat = geometry.bounds
+        if min_lon < -180 or max_lon > 180 or min_lat < -90 or max_lat > 90:
+            raise ValueError(f"Patch {patch_id} geometry must use WGS84 longitude/latitude")
         centroid = geometry.representative_point()
         lon, lat = float(centroid.x), float(centroid.y)
-        if not -180 <= lon <= 180 or not -90 <= lat <= 90:
-            raise ValueError(f"Patch {patch_id} geometry must use WGS84 longitude/latitude")
         patch = {
             "id": patch_id, "geometry": mapping(geometry), "properties": props,
             "lon": lon, "lat": lat,

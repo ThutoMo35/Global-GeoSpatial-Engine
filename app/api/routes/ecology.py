@@ -58,7 +58,9 @@ class SpatialEcologyRequest(BaseModel):
     def validate_source_and_persistence(self):
         if (self.feature_collection is None) == (self.input_layer is None):
             raise ValueError("Supply exactly one of feature_collection or input_layer")
-        if self.input_layer and not self.as_of:\n            raise ValueError("as_of is required when reading a temporal input layer")\n        if self.persist_output and not self.scenario_time:
+        if self.input_layer and not self.as_of:
+            raise ValueError("as_of is required when reading a temporal input layer")
+        if self.persist_output and not self.scenario_time:
             raise ValueError("scenario_time with timezone is required when persist_output is true")
         return self
 

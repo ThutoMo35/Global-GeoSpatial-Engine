@@ -3,7 +3,7 @@
 ## Implemented container controls
 
 - API image runs as UID/GID 10001 rather than root.
-- Python base image is pinned to an OCI index digest.
+- Python base image is pinned to an OCI index digest; the build applies current Debian Trixie package security/stable updates before installing the application runtime.
 - Python runtime dependencies are installed from a committed `uv.lock` in frozen mode.
 - Image includes the application, country profiles and frontend assets.
 - Image has a health check against `/health`.
@@ -16,7 +16,7 @@
 
 ## Reproducibility validation
 
-The validation workflow pins the build inputs and supplies a fixed `SOURCE_DATE_EPOCH`. It exports two OCI image layouts using the same Buildx exporter options, rebuilds the second without cache, and compares the manifest, image-config and ordered layer digests. The workflow separately loads a runtime image for the hardened container smoke test and security scan.
+The validation workflow pins the Python and uv base-image inputs and supplies a fixed `SOURCE_DATE_EPOCH`. Debian package updates are fetched during the build, so the exact package repository state is not yet immutable across different build dates; the no-cache repeat-build check verifies equivalent output within a single CI run. Fully time-pinned OS package inputs remain a Phase 1 reproducibility item if the security-updated image does not meet that stronger standard. It exports two OCI image layouts using the same Buildx exporter options, rebuilds the second without cache, and compares the manifest, image-config and ordered layer digests. The workflow separately loads a runtime image for the hardened container smoke test and security scan.
 
 A passing repeat-build comparison is required before Phase 1 can be closed. If the digests differ, the failure must be diagnosed; the check must not be bypassed or weakened.
 

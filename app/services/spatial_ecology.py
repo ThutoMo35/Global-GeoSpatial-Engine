@@ -32,6 +32,14 @@ def _number(props: dict[str, Any], key: str, *, minimum: float | None = None,
     return result
 
 
+def _coordinate_count(value: Any) -> int:
+    if isinstance(value, (list, tuple)):
+        if len(value) >= 2 and all(isinstance(item, (int, float)) and not isinstance(item, bool) for item in value[:2]):
+            return 1
+        return sum(_coordinate_count(item) for item in value)
+    return 0
+
+
 def _pearson(xs: list[float], ys: list[float]) -> float | None:
     if len(xs) < 3:
         return None
@@ -82,10 +90,20 @@ def simulate_spatial_ecology(
 
     patches: list[dict[str, Any]] = []
     identifiers: set[str] = set()
+    total_coordinates = 0
     for index, feature in enumerate(features):
         if not isinstance(feature, dict) or feature.get("type") != "Feature":
             raise ValueError(f"Feature {index} must be a GeoJSON Feature")
-        geometry = shape(feature.get("geometry") or {})
+        geometry_data = feature.get("geometry")
+        if not isinstance(geometry_data, dict):
+            raise ValueError(f"Feature {index} must include a GeoJSON geometry object")
+        total_coordinates += _coordinate_count(geometry_data.get("coordinates"))
+        if total_coordinates > 100000:
+            raise ValueError("Total habitat geometry coordinate count cannot exceed 100000")
+        try:
+            geometry = shape(geometry_data)
+        except Exception as exc:
+            raise ValueError(f"Feature {index} geometry could not be parsed") from exc
         if geometry.is_empty or not geometry.is_valid or geometry.geom_type not in ("Polygon", "MultiPolygon"):
             raise ValueError(f"Feature {index} must have a valid Polygon or MultiPolygon geometry")
         props = feature.get("properties")
@@ -96,6 +114,8 @@ def simulate_spatial_ecology(
             raise ValueError("Every habitat patch needs a unique feature id or patch_id")
         identifiers.add(patch_id)
         min_lon, min_lat, max_lon, max_lat = geometry.bounds
+        if not all(isfinite(value) for value in (min_lon, min_lat, max_lon, max_lat)):
+            raise ValueError(f"Patch {patch_id} geometry coordinates must be finite")
         if min_lon < -180 or max_lon > 180 or min_lat < -90 or max_lat > 90:
             raise ValueError(f"Patch {patch_id} geometry must use WGS84 longitude/latitude")
         centroid = geometry.representative_point()
@@ -103,8 +123,8 @@ def simulate_spatial_ecology(
         patch = {
             "id": patch_id, "geometry": mapping(geometry), "properties": props,
             "lon": lon, "lat": lat,
-            "initial": _number(props, "initial_population", minimum=0),
-            "capacity": _number(props, "carrying_capacity", minimum=0.000001),
+            "initial": _number(props, "initial_population", minimum=0, maximum=1e12),
+            "capacity": _number(props, "carrying_capacity", minimum=0.000001, maximum=1e12),
             "growth": _number(props, "growth_rate", minimum=0, maximum=5),
             "rainfall": _number(props, "rainfall_mm", minimum=0, maximum=10000),
             "rainfall_optimum": _number(props, "rainfall_optimum_mm", minimum=0, maximum=10000),

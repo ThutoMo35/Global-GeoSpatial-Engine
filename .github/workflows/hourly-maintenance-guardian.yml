@@ -44,8 +44,12 @@ jobs:
         run: |
           set -euo pipefail
           uv python install 3.11
-          uv venv .venv --python 3.11
-          uv pip install --python .venv/bin/python -e ".[dev]" pip-audit
+          if [ -s uv.lock ]; then
+            uv sync --frozen --extra dev
+          else
+            uv venv .venv --python 3.11
+            uv pip install --python .venv/bin/python -e ".[dev]"
+          fi
 
       - name: Run full test suite
         run: .venv/bin/python -m pytest -q
@@ -54,10 +58,17 @@ jobs:
         run: .venv/bin/python -m ruff check app tests scripts
 
       - name: Audit installed Python dependencies
-        run: .venv/bin/pip-audit --strict
+        run: uv tool run --from pip-audit==2.10.1 pip-audit --path .venv/lib/python3.11/site-packages --strict
 
       - name: Validate Docker Compose configuration
-        run: docker compose -f docker-compose.yml config --quiet
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker compose -f docker-compose.yml config --quiet
+          if [ -f compose.production.yaml ]; then
+            GGE_IMAGE="ghcr.io/example/gge-api@sha256:$(printf '%064d' 0)" \
+              docker compose -f compose.production.yaml config --quiet
+          fi
 
       - name: Build application container
         run: docker build --pull --tag gge-hourly:${{ github.sha }} .
@@ -93,4 +104,7 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_RUN_ID: ${{ github.run_id }}
           GITHUB_SHA: ${{ github.sha }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_WORKFLOW: ${{ github.workflow }}
+          GITHUB_JOB_STATUS: ${{ job.status }}
         run: python scripts/hourly_repo_audit.py

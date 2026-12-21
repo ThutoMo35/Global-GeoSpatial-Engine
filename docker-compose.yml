@@ -1,10 +1,20 @@
 services:
   gge-api:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
     ports:
       - "8000:8000"
     environment:
-      GGE_ENV: development
+      GGE_ENVIRONMENT: development
       GGE_DEFAULT_COUNTRY: global
       GGE_DEFAULT_LANGUAGE: en
+      GGE_UPLOAD_DIR: /srv/gge/var/quarantine
+      GGE_RESEARCH_UPLOAD_DIR: /srv/gge/var/research/quarantine
+    volumes:
+      - gge-data:/srv/gge/var
     restart: unless-stopped
+    init: true
+
+volumes:
+  gge-data:

@@ -77,6 +77,7 @@ jobs:
       # BuildKit's image/OCI exporters support SOURCE_DATE_EPOCH timestamp
       # normalization. Attestations are kept out of this digest comparison.
       - name: Build reference OCI image
+        id: build_reference
         shell: bash
         run: |
           set -euo pipefail
@@ -92,6 +93,7 @@ jobs:
             --label "org.opencontainers.image.revision=${SOURCE_SHA}" \
             --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
             .
+          echo "built=true" >> "$GITHUB_OUTPUT"
 
       - name: Rebuild OCI image without cache and compare manifest, config and layers
         shell: bash
@@ -126,10 +128,24 @@ jobs:
                   if algorithm != "sha256":
                       raise SystemExit(f"{path}: unsupported manifest digest {manifest_digest}")
                   manifest = json.load(archive.extractfile(f"blobs/sha256/{value}"))
+                  config_digest = manifest["config"]["digest"]
+                  config_value = config_digest.split(":", 1)[1]
+                  config = json.load(archive.extractfile(f"blobs/sha256/{config_value}"))
+                  history = []
+                  layer_index = 0
+                  for item in config.get("history", []):
+                      if item.get("empty_layer"):
+                          continue
+                      history.append({
+                          "layer": layer_index,
+                          "created_by": item.get("created_by", "unknown"),
+                      })
+                      layer_index += 1
                   return {
                       "manifest": manifest_digest,
-                      "config": manifest["config"]["digest"],
+                      "config": config_digest,
                       "layers": [layer["digest"] for layer in manifest["layers"]],
+                      "history": history,
                   }
 
           reference = image_digests("/tmp/gge-reference.oci.tar")
@@ -137,11 +153,21 @@ jobs:
           print("Reference OCI digests:", json.dumps(reference, indent=2))
           print("Repeat OCI digests:   ", json.dumps(repeat, indent=2))
           if reference != repeat:
+              print("Layer-by-layer differences:")
+              for index, (left, right) in enumerate(zip(reference["layers"], repeat["layers"])):
+                  if left != right:
+                      history = reference["history"][index] if index < len(reference["history"]) else {}
+                      print(f"  layer {index}: {left} != {right}; build step: {history.get('created_by', 'unknown')}")
+              if len(reference["layers"]) != len(repeat["layers"]):
+                  print(f"  layer count differs: {len(reference['layers'])} != {len(repeat['layers'])}")
+              if reference["config"] != repeat["config"]:
+                  print("  image config differs; inspect history and rootfs diff IDs above")
               raise SystemExit("Reproducibility failure: OCI manifest, config or layer digests differ")
           print("Equivalent no-cache OCI rebuild: PASS")
           PY
 
       - name: Build runtime image for smoke test and security scan
+        if: always() && steps.build_reference.outputs.built == 'true'
         id: build_runtime
         shell: bash
         run: |

@@ -53,3 +53,7 @@ Persisted outputs carry `source_type=modelled`, `model_output=true` and `observa
 - Environmental data ingestion, species-specific parameter fitting, detection correction, external validation and operational forecasting are not implemented by this endpoint.
 - GeoJSON outputs are map-ready data, not a claim that a map UI has been deployed.
 - Outputs are not conservation prescriptions, disease detections or proof of ecological events.
+
+## Browser workspace
+
+The static GGE workspace now includes a spatial ecology scenario form and an SVG patch-footprint view. It colors returned habitat polygons by the modelled ecological-stress score and exposes the scenario summary and hotspot GeoJSON. Its built-in sample is explicitly synthetic. This is a lightweight geometry visualization, not a basemap, tile service, full GIS renderer or proof of deployment. No external map provider is called.

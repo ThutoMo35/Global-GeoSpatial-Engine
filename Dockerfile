@@ -24,13 +24,15 @@ RUN groupadd --system --gid 10001 gge \
     && useradd --system --uid 10001 --gid gge --home-dir /srv/gge --no-create-home gge
 
 COPY pyproject.toml uv.lock README.md LICENSE ./
-RUN uv sync --frozen --no-dev --no-install-project
+RUN UV_CACHE_DIR=/tmp/uv-cache uv sync --frozen --no-dev --no-install-project \
+    && rm -rf /tmp/uv-cache /root/.cache/uv
 
 COPY app ./app
 COPY country_profiles ./country_profiles
 COPY frontend ./frontend
 
-RUN uv sync --frozen --no-dev \
+RUN UV_CACHE_DIR=/tmp/uv-cache uv sync --frozen --no-dev \
+    && rm -rf /tmp/uv-cache /root/.cache/uv \
     && mkdir -p /srv/gge/var/quarantine /srv/gge/var/research/quarantine \
     && chown -R 10001:10001 /srv/gge
 

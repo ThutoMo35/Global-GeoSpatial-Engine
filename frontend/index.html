@@ -44,6 +44,21 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f7;padding:12px;
 <label for="earthLon">Longitude</label><input id="earthLon" type="number" value="25.91" step="any">
 <button id="weatherBtn">Weather forecast</button><button id="geologyBtn" class="secondary">Geological context</button><pre id="earthSpatialResult">Choose weather or geology.</pre>
 <label for="patternValues">Ordered numeric observations (comma-separated)</label><textarea id="patternValues">10,10,11,9,10,12,11,10,10,35</textarea><button id="patternBtn">Recognise patterns</button><pre id="patternResult">No pattern analysis.</pre></article>
+<article class="card"><h2>Spatial ecology scenario map</h2><p class="muted">Run a bounded habitat-patch population scenario. Inputs must be WGS84 GeoJSON with per-patch population, carrying capacity, growth rate, rainfall, temperature and normalized vegetation-support values. The sample below is synthetic demonstration data, not field observations.</p>
+<label for="ecologyInput">Habitat patch GeoJSON FeatureCollection</label>
+<textarea id="ecologyInput" spellcheck="false">{
+  "type": "FeatureCollection",
+  "features": [
+    {"type":"Feature","id":"demo-west","geometry":{"type":"Polygon","coordinates":[[[25.30,-24.70],[25.31,-24.70],[25.31,-24.69],[25.30,-24.69],[25.30,-24.70]]]},"properties":{"initial_population":120,"carrying_capacity":220,"growth_rate":0.18,"rainfall_mm":480,"rainfall_optimum_mm":500,"rainfall_tolerance_mm":220,"temperature_c":24,"temperature_optimum_c":25,"temperature_tolerance_c":9,"vegetation_support":0.78,"habitat_quality":0.9,"disease_pressure":0.08,"invasive_pressure":0.05,"observed_at":"2026-01-01T00:00:00Z","source":"synthetic_demo"}},
+    {"type":"Feature","id":"demo-east","geometry":{"type":"Polygon","coordinates":[[[25.315,-24.70],[25.325,-24.70],[25.325,-24.69],[25.315,-24.69],[25.315,-24.70]]]},"properties":{"initial_population":45,"carrying_capacity":150,"growth_rate":0.16,"rainfall_mm":310,"rainfall_optimum_mm":500,"rainfall_tolerance_mm":220,"temperature_c":27,"temperature_optimum_c":25,"temperature_tolerance_c":9,"vegetation_support":0.52,"habitat_quality":0.75,"disease_pressure":0.18,"invasive_pressure":0.12,"observed_at":"2026-01-01T00:00:00Z","source":"synthetic_demo"}}
+  ]
+}</textarea>
+<label for="ecologySteps">Simulation steps (years per step)</label><input id="ecologySteps" type="number" min="1" max="50" value="12">
+<label for="ecologyRuns">Monte Carlo runs (10–200)</label><input id="ecologyRuns" type="number" min="10" max="200" value="50">
+<button id="runEcology">Run spatial ecology</button>
+<div class="muted">Map legend: green = lower modelled stress; red = higher modelled stress. This is a screening visualization, not a confirmed ecological event.</div>
+<svg id="ecologyMap" viewBox="0 0 640 420" role="img" aria-label="Map of modelled habitat patch population and ecological stress" style="width:100%;height:auto;background:#eef3f0;border:1px solid #dce4ea;border-radius:8px;margin-top:10px"></svg>
+<pre id="ecologySummary">No spatial ecology scenario run yet.</pre></article>
 <article class="card"><h2>System connectivity</h2><p class="muted">Discover protocols and candidate integrations. Registration validation does not connect systems.</p><button id="connectors">Discover connectors</button><pre id="connectorResult">No request yet.</pre></article>
 <article class="card"><h2>Botswana CBNRM workspace</h2><p class="muted">Community-based natural resource management: local resource planning, governance, livelihoods, benefit-sharing and monitoring.</p><button id="cbnrm">Open Botswana CBNRM profile</button><pre id="cbnrmResult">No request yet.</pre></article>
 <article class="card"><h2>Tabular data profiler</h2><p class="muted">Paste a JSON array of records. Reports missingness, distributions, entropy, duplicates and robust outlier flags. Data are not modified.</p>
@@ -82,5 +97,42 @@ $('healthSearch').onclick=()=>action('healthSearch','environmentResult',()=>{con
 $('scenario').onclick=()=>action('scenario','scenarioResult',()=>api('/api/v1/environmental-health/scenario/probability',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({low:Number($('scLow').value),central:Number($('scMid').value),high:Number($('scHigh').value),threshold:Number($('scThreshold').value),samples:10000,seed:42})}));
 $('profile').onclick=()=>action('profile','profileResult',()=>{let records;try{records=JSON.parse($('records').value);}catch(e){throw new Error('Invalid JSON: '+e.message);}return api('/api/v1/analytics/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({records})});});
 $('upload').onclick=()=>action('upload','uploadResult',async()=>{const file=$('file').files[0];if(!file)throw new Error('Choose a file first.');const fd=new FormData();fd.append('file',file);return api('/api/v1/documents/upload',{method:'POST',body:fd});});
+
+function drawEcologyMap(result){
+ const svg=$('ecologyMap'), ns='http://www.w3.org/2000/svg';
+ while(svg.firstChild)svg.removeChild(svg.firstChild);
+ const features=result.features||[];
+ const points=[];
+ function collect(coords){if(!Array.isArray(coords))return;if(coords.length>=2&&Number.isFinite(coords[0])&&Number.isFinite(coords[1])){points.push(coords);return;}for(const item of coords)collect(item);}
+ for(const feature of features)collect(feature.geometry&&feature.geometry.coordinates);
+ if(!points.length){const t=document.createElementNS(ns,'text');t.setAttribute('x','24');t.setAttribute('y','40');t.textContent='No polygon features to display.';svg.appendChild(t);return;}
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const spanX=Math.max(maxX-minX,1e-9),spanY=Math.max(maxY-minY,1e-9);
+ const scale=Math.min(580/spanX,350/spanY);
+ const offsetX=(640-spanX*scale)/2,offsetY=(390-spanY*scale)/2;
+ const xy=p=>[offsetX+(p[0]-minX)*scale,390-(offsetY+(p[1]-minY)*scale)];
+ function ringPath(ring){return ring.map((p,i)=>{const q=xy(p);return (i?'L':'M')+q[0].toFixed(2)+' '+q[1].toFixed(2);}).join(' ')+' Z';}
+ for(const feature of features){
+  const geometry=feature.geometry||{},type=geometry.type,coords=geometry.coordinates||[];
+  const polygons=type==='Polygon'?[coords]:type==='MultiPolygon'?coords:[];
+  const d=polygons.flatMap(poly=>poly.map(ring=>ringPath(ring))).join(' ');
+  if(!d)continue;
+  const props=feature.properties||{},risk=Math.max(0,Math.min(1,Number(props.modelled_ecological_stress_score)||0));
+  const path=document.createElementNS(ns,'path');path.setAttribute('d',d);path.setAttribute('fill','hsl('+Math.round(120*(1-risk))+' 62% 54%)');path.setAttribute('fill-opacity','0.78');path.setAttribute('stroke','#263746');path.setAttribute('stroke-width','1.5');path.setAttribute('fill-rule','evenodd');
+  const title=document.createElementNS(ns,'title');title.textContent=(feature.id||'patch')+' | mean population: '+(props.modelled_population_mean??'n/a')+' | stress: '+risk.toFixed(2)+' | hotspot: '+Boolean(props.modelled_hotspot);path.appendChild(title);svg.appendChild(path);
+ }
+ const label=document.createElementNS(ns,'text');label.setAttribute('x','14');label.setAttribute('y','405');label.setAttribute('font-size','11');label.setAttribute('fill','#34495e');label.textContent='WGS84 patch footprints · colour represents modelled ecological stress';svg.appendChild(label);
+}
+$('runEcology').onclick=()=>action('runEcology','ecologySummary',async()=>{
+ let featureCollection;try{featureCollection=JSON.parse($('ecologyInput').value);}catch(e){throw new Error('Invalid GeoJSON: '+e.message);}
+ if(!featureCollection||featureCollection.type!=='FeatureCollection')throw new Error('Input must be a GeoJSON FeatureCollection.');
+ const steps=Number($('ecologySteps').value),monte_carlo_runs=Number($('ecologyRuns').value);
+ if(!Number.isInteger(steps)||steps<1||steps>50||!Number.isInteger(monte_carlo_runs)||monte_carlo_runs<10||monte_carlo_runs>200)throw new Error('Steps must be 1–50 and Monte Carlo runs 10–200.');
+ const result=await api('/api/v1/ecology/spatial/simulate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({feature_collection:featureCollection,steps,monte_carlo_runs})});
+ drawEcologyMap(result);
+ return {summary:result.summary,hotspot_count:result.hotspot_count,hotspots:result.hotspots,persistence:result.persistence,provenance:result.provenance};
+});
+
 refresh();
 </script></body></html>

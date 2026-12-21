@@ -46,6 +46,14 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /srv/gge
 
+# Apply currently published Debian security and stable updates from the pinned
+# Trixie base before installing the application runtime. The repeated clean
+# builds in CI verify that this update step is reproducible within one run.
+RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
 RUN groupadd --system --gid 10001 gge \
     && useradd --system --uid 10001 --gid gge --home-dir /srv/gge --no-create-home gge
 

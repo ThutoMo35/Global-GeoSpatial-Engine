@@ -6,7 +6,7 @@ FROM python:3.12-slim-trixie@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6
 ARG DEBIAN_SNAPSHOT=20261220T000000Z
 RUN set -eux; \
     rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list; \
-    printf '%s\\n' \
+    printf '%s\n' \
       'Types: deb' \
       "URIs: https://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/" \
       'Suites: trixie trixie-updates' \
@@ -46,13 +46,6 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 WORKDIR /srv/gge
 
-# Apply currently published Debian security and stable updates from the pinned
-# Trixie base before installing the application runtime. The repeated clean
-# builds in CI verify that this update step is reproducible within one run.
-RUN apt-get update \
-    && apt-get upgrade -y --no-install-recommends \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
 
 RUN groupadd --system --gid 10001 gge \
     && useradd --system --uid 10001 --gid gge --home-dir /srv/gge --no-create-home gge

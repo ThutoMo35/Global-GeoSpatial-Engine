@@ -14,6 +14,8 @@ Country registry, administrative hierarchy adapters, MapLibre 2D, optional Cesiu
 
 ## Phase 3 — Environmental and spatial intelligence
 Climate, rainfall, drought, vegetation, land degradation, hydrology, groundwater, biodiversity, botany, conservation, soil, pollution and EIA workflows; spatial statistics and uncertainty-aware modelling.
+- [x] Initial ecological metrics and research catalogue.
+- [x] Bounded predator-prey scenario simulator (classical Lotka–Volterra and logistic prey/Holling type II); calibration, spatial coupling, multi-species dynamics and field validation remain future work.
 
 ## Phase 4 — Engineering and planning
 Water, civil, transport, soil/geotechnical, construction and agricultural modules; settlement capacity, infrastructure access, spatial planning and professional review gates.

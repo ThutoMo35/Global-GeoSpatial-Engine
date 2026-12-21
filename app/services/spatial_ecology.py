@@ -40,7 +40,7 @@ def _pearson(xs: list[float], ys: list[float]) -> float | None:
     vy = sum((y - my) ** 2 for y in ys)
     if vx <= 1e-15 or vy <= 1e-15:
         return None
-    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sqrt(vx * vy)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sqrt(vx * vy)
 
 
 def simulate_spatial_ecology(
@@ -149,7 +149,7 @@ def simulate_spatial_ecology(
                 rate = growth * (1.0 - population[i] / capacity) - disease_loss - invasive_loss
                 updated.append(max(0.0, population[i] * (1.0 + rate * step_years)))
             moved = updated[:]
-            for i, patch in enumerate(patches):
+            for i in range(len(patches)):
                 links = neighbours[i]
                 if not links or updated[i] <= 0:
                     continue
@@ -160,7 +160,7 @@ def simulate_spatial_ecology(
                 if weight_total <= 0:
                     continue
                 moved[i] -= emigrants
-                for (j, _), weight in zip(links, weights):
+                for (j, _), weight in zip(links, weights, strict=True):
                     moved[j] += emigrants * weight / weight_total
             population = moved
         return population

@@ -10,10 +10,9 @@ import random
 from math import exp, isfinite, sqrt
 from typing import Any
 
-from pyproj import Geod
 from shapely.geometry import mapping, shape
 
-_GEOD = Geod(ellps="WGS84")
+from app.services.spatial import geodesic_distance_m
 _MAX_PATCHES = 100
 _MAX_STEPS = 50
 _MAX_RUNS = 200
@@ -148,9 +147,9 @@ def simulate_spatial_ecology(
         for j, target in enumerate(patches):
             if i == j:
                 continue
-            _, _, distance = _GEOD.inv(source["lon"], source["lat"], target["lon"], target["lat"])
+            distance = geodesic_distance_m(source["lon"], source["lat"], target["lon"], target["lat"])
             if distance <= dispersal_distance_m:
-                neighbours[i].append((j, max(1.0, float(distance))))
+                neighbours[i].append((j, max(1.0, distance)))
 
     rng = random.Random(seed)
     run_final: list[list[float]] = []

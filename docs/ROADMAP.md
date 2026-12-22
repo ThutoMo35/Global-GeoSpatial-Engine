@@ -16,12 +16,13 @@ Country registry, administrative hierarchy adapters, MapLibre 2D, optional Cesiu
 Climate, rainfall, drought, vegetation, land degradation, hydrology, groundwater, biodiversity, botany, conservation, soil, pollution and EIA workflows; spatial statistics and uncertainty-aware modelling.
 - [x] Initial ecological metrics and research catalogue.
 - [x] Bounded predator-prey scenario simulator (classical Lotka–Volterra and logistic prey/Holling type II); calibration and independent validation remain future work.
-- [ ] Draft PR #22: spatial patch-based population scenario engine using WGS84 GeoJSON habitat polygons (implementation submitted; CI/review pending).
-- [ ] Draft PR #22: habitat suitability response to per-patch rainfall, temperature, normalized vegetation support and habitat quality (CI/review pending).
-- [ ] Draft PR #22: distance-limited geodesic dispersal, disease/invasive pressure scenarios, bounded Monte Carlo parameter perturbations and exploratory sensitivity correlations (CI/review pending).
-- [ ] Draft PR #22: map-ready GeoJSON population estimates, uncertainty intervals and modelled ecological-stress hotspot screening (CI/review pending).
-- [ ] Draft PR #22: read input from the existing append-only temporal layer store and optionally persist explicitly labelled model output to a separate layer (CI/review pending).
-- [ ] Species-specific response calibration, observed climate/vegetation provider ingestion, multi-species and predator-prey spatial coupling, seasonal/stochastic forcing, detection bias and independent spatial-temporal validation.
+- [x] PR #22: spatial patch-based population scenario engine using bounded WGS84 GeoJSON habitat polygons; regression tests passed.
+- [x] PR #22: habitat suitability response to per-patch rainfall, temperature, normalized vegetation support and habitat quality; units and caller-supplied response assumptions documented.
+- [x] PR #22: distance-limited dispersal through GGE's shared WGS84 geodesic utility, disease/invasive pressure scenarios, bounded Monte Carlo parameter perturbations and exploratory sensitivity correlations; zero-growth/zero-pressure dispersal conservation regression test included.
+- [x] PR #22: map-ready GeoJSON population estimates, empirical uncertainty intervals and explicitly modelled ecological-stress hotspot screening; lightweight SVG patch-footprint view in the browser workspace.
+- [x] PR #22: read input from the existing append-only temporal layer store and optionally persist explicitly labelled model output to a separate layer.
+- [ ] Species-specific response calibration, actual raster-pixel and climate/vegetation provider ingestion, multi-species and spatial predator-prey coupling, seasonal/time-varying forcing, detection bias and independent spatial-temporal validation.
+- [ ] PR #22 latest commit `61e2d6c85e3e539804b41d7d65aaddf501beb991229b721c10cc68662bd59a78` passed 246 pytest tests and Ruff in CI run [#50993043839](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/actions/runs/50993043839). These are implementation/regression checks, not ecological calibration or production validation.
 
 ## Phase 4 — Engineering and planning
 Water, civil, transport, soil/geotechnical, construction and agricultural modules; settlement capacity, infrastructure access, spatial planning and professional review gates.

@@ -148,3 +148,29 @@ def test_spatial_ecology_rejects_persisting_into_input_layer():
         "monte_carlo_runs": 10
     })
     assert response.status_code == 422
+
+def test_dispersal_conserves_total_population_without_growth_or_pressure():
+    features = [
+        patch("source", 25.3, population=200),
+        patch("destination-a", 25.31, population=0),
+        patch("destination-b", 25.32, population=0),
+    ]
+    for feature in features:
+        feature["properties"]["growth_rate"] = 0
+        feature["properties"]["disease_pressure"] = 0
+        feature["properties"]["invasive_pressure"] = 0
+
+    result = simulate_spatial_ecology(
+        collection(*features),
+        steps=4,
+        dispersal_fraction=0.2,
+        dispersal_distance_m=5000,
+        monte_carlo_runs=20,
+        uncertainty_fraction=0,
+        seed=7,
+    )
+
+    final_total = sum(
+        feature["properties"]["modelled_population_mean"] for feature in result["features"]
+    )
+    assert abs(final_total - 200) < 1e-8

@@ -12,8 +12,8 @@ Each feature must be a valid WGS84 GeoJSON Polygon or MultiPolygon with a unique
 
 | Property | Meaning | Unit / range |
 |---|---|---|
-| `initial_population` | Starting population count or consistent density | non-negative |
-| `carrying_capacity` | Baseline patch carrying capacity | positive, same scale as population |
+| `initial_population` | Starting population count in the patch | non-negative individuals or explicitly defined count units |
+| `carrying_capacity` | Baseline patch carrying capacity | positive, same count units as population |
 | `growth_rate` | Intrinsic growth rate | per simulation year, 0..5 |
 | `rainfall_mm` | Rainfall for the selected observation period | mm |
 | `rainfall_optimum_mm` | Species-specific reference rainfall | mm |
@@ -26,7 +26,11 @@ Each feature must be a valid WGS84 GeoJSON Polygon or MultiPolygon with a unique
 | `disease_pressure` | Scenario pressure index | optional 0..1, default 0 |
 | `invasive_pressure` | Scenario pressure index | optional 0..1, default 0 |
 
-All source observations should retain `observed_at`, source identifier, units, method, licence and quality metadata. The API currently validates numeric presence/ranges and retains the input properties; it does not independently verify the truth, licence or scientific suitability of those observations.
+All source observations should retain `observed_at`, source identifier, units, method, licence and quality metadata. The model now returns a **metadata-presence audit** per patch and at collection level. It checks for `source`, `observed_at`, `source_license`, `method`, `species_id`, `response_curve_reference`, rainfall and temperature periods, vegetation metric/source/processing, and canonical unit declarations: `rainfall_unit="mm"`, `temperature_unit="degC"` (or `"°C"`), and `vegetation_support_scale="0-1"`. Incorrect unit declarations are reported separately from missing fields.
+
+This audit is deliberately not a licence or scientific verification service: it does not resolve SPDX identifiers or URLs, authenticate providers, verify methods, establish that a species-response citation is suitable, or check that observations are true. A complete metadata-presence result must not be described as verified provenance.
+
+**Population units:** `initial_population` and `carrying_capacity` represent patch totals in the same count units. They are not interchangeable with density. If source data are densities, callers must convert them to patch totals using a defensible patch-area calculation before simulation. The current model does not area-weight density or movement between unequal-area patches.
 
 ## Model behaviour
 

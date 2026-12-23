@@ -49,6 +49,39 @@ def _pearson(xs: list[float], ys: list[float]) -> float | None:
         return None
     return sum((x - mx) * (y - my) for x, y in zip(xs, ys, strict=True)) / sqrt(vx * vy)
 
+_PROVENANCE_FIELDS = (
+    "source",
+    "observed_at",
+    "source_license",
+    "method",
+    "species_id",
+    "response_curve_reference",
+    "rainfall_period",
+    "temperature_period",
+    "vegetation_metric",
+    "vegetation_source",
+    "vegetation_processing",
+)
+
+
+def _provenance_gaps(props: dict[str, Any]) -> tuple[list[str], dict[str, dict[str, Any]]]:
+    """Check metadata declarations only; never claim external verification."""
+    missing = [key for key in _PROVENANCE_FIELDS
+               if not isinstance(props.get(key), str) or not props[key].strip()]
+    mismatches: dict[str, dict[str, Any]] = {}
+    expected_units = {
+        "rainfall_unit": ("mm",),
+        "temperature_unit": ("degC", "°C"),
+        "vegetation_support_scale": ("0-1",),
+    }
+    for key, accepted in expected_units.items():
+        value = props.get(key)
+        if not isinstance(value, str) or not value.strip():
+            missing.append(key)
+        elif value.strip() not in accepted:
+            mismatches[key] = {"expected": list(accepted), "received": value}
+    return missing, mismatches
+
 
 def simulate_spatial_ecology(
     feature_collection: dict[str, Any],
@@ -139,6 +172,7 @@ def simulate_spatial_ecology(
         rain_fit = exp(-0.5 * ((patch["rainfall"] - patch["rainfall_optimum"]) / patch["rainfall_tolerance"]) ** 2)
         temp_fit = exp(-0.5 * ((patch["temperature"] - patch["temperature_optimum"]) / patch["temperature_tolerance"]) ** 2)
         patch["suitability"] = max(0.0, min(1.0, patch["habitat"] * patch["vegetation"] * rain_fit * temp_fit))
+        patch["provenance_missing"], patch["provenance_unit_mismatches"] = _provenance_gaps(props)
         patches.append(patch)
 
     # Distances are geodesic metres; movement is limited to the declared radius.
@@ -216,6 +250,9 @@ def simulate_spatial_ecology(
             "modelled_hotspot": hotspot,
             "model_output": True,
             "observation_status": "modelled_not_observed",
+            "provenance_metadata_complete": not patch["provenance_missing"] and not patch["provenance_unit_mismatches"],
+            "provenance_missing_fields": patch["provenance_missing"],
+            "provenance_unit_mismatches": patch["provenance_unit_mismatches"],
         }
         results.append({"type": "Feature", "id": patch["id"], "geometry": patch["geometry"], "properties": properties})
 
@@ -235,6 +272,20 @@ def simulate_spatial_ecology(
             "monte_carlo_runs": monte_carlo_runs, "seed": seed,
             "sensitivity_pearson_correlation": sensitivity,
             "sensitivity_note": "Exploratory correlation of sampled parameter multipliers with total final population; not a causal or variance-based global sensitivity index.",
+        },
+        "provenance_audit": {
+            "required_fields": list(_PROVENANCE_FIELDS) + ["rainfall_unit", "temperature_unit", "vegetation_support_scale"],
+            "complete_patch_count": sum(
+                1 for patch in patches
+                if not patch["provenance_missing"] and not patch["provenance_unit_mismatches"]
+            ),
+            "incomplete_patch_count": sum(
+                1 for patch in patches
+                if patch["provenance_missing"] or patch["provenance_unit_mismatches"]
+            ),
+            "metadata_presence_only": True,
+            "external_source_or_licence_verification_performed": False,
+            "note": "Declared metadata and canonical unit labels are checked for presence/consistency only; source authenticity, licence validity, methods and species-response references are not independently verified.",
         },
         "provenance": {
             "model": "GGE spatial patch population scenario v1",

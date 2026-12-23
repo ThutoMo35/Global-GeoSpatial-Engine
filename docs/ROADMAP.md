@@ -21,8 +21,9 @@ Climate, rainfall, drought, vegetation, land degradation, hydrology, groundwater
 - [x] PR #22: distance-limited dispersal through GGE's shared WGS84 geodesic utility, disease/invasive pressure scenarios, bounded Monte Carlo parameter perturbations and exploratory sensitivity correlations; zero-growth/zero-pressure dispersal conservation regression test included.
 - [x] PR #22: map-ready GeoJSON population estimates, empirical uncertainty intervals and explicitly modelled ecological-stress hotspot screening; lightweight SVG patch-footprint view in the browser workspace.
 - [x] PR #22: read input from the existing append-only temporal layer store and optionally persist explicitly labelled model output to a separate layer.
+- [x] PR #22: metadata-presence and unit-declaration audit for patch inputs, including explicit missing licence/species-response metadata warnings; no external source, licence or scientific claims are independently verified.
 - [ ] Species-specific response calibration, actual raster-pixel and climate/vegetation provider ingestion, multi-species and spatial predator-prey coupling, seasonal/time-varying forcing, detection bias and independent spatial-temporal validation.
-- [ ] PR #22 latest commit `61e2d6c85e3e539804b41d7d65aaddf501beb991229b721c10cc68662bd59a78` passed 246 pytest tests and Ruff in CI run [#50993043839](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/actions/runs/50993043839). These are implementation/regression checks, not ecological calibration or production validation.
+- [ ] PR #22 current-head CI for the provenance audit is pending. The previous head `bb0b3c2f41cac162804ebc30b3db5364d33c2801218d8dbc3228917e3dd4198b` passed 246 pytest tests and Ruff in CI run [#50993295773](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/actions/runs/50993295773). CI is an implementation/regression check, not ecological calibration or production validation.
 
 ## Phase 4 — Engineering and planning
 Water, civil, transport, soil/geotechnical, construction and agricultural modules; settlement capacity, infrastructure access, spatial planning and professional review gates.

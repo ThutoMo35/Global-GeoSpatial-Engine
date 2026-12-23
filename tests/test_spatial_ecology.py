@@ -174,3 +174,58 @@ def test_dispersal_conserves_total_population_without_growth_or_pressure():
         feature["properties"]["modelled_population_mean"] for feature in result["features"]
     )
     assert abs(final_total - 200) < 1e-8
+def test_provenance_audit_reports_missing_source_species_and_unit_metadata():
+    result = simulate_spatial_ecology(
+        collection(patch("incomplete", 25.3)),
+        monte_carlo_runs=10,
+    )
+    audit = result["provenance_audit"]
+    props = result["features"][0]["properties"]
+    assert audit["complete_patch_count"] == 0
+    assert audit["incomplete_patch_count"] == 1
+    assert "source_license" in props["provenance_missing_fields"]
+    assert "species_id" in props["provenance_missing_fields"]
+    assert "rainfall_unit" in props["provenance_missing_fields"]
+    assert "temperature_unit" in props["provenance_missing_fields"]
+    assert "vegetation_support_scale" in props["provenance_missing_fields"]
+    assert audit["external_source_or_licence_verification_performed"] is False
+
+
+def test_provenance_audit_counts_declared_metadata_without_claiming_verification():
+    feature = patch("declared", 25.3)
+    feature["properties"].update({
+        "source_license": "CC0-1.0 (synthetic fixture)",
+        "method": "synthetic test fixture",
+        "species_id": "example-species",
+        "response_curve_reference": "test-only illustrative parameters",
+        "rainfall_period": "2026-01",
+        "temperature_period": "2026-01",
+        "vegetation_metric": "illustrative normalized support",
+        "vegetation_source": "synthetic test fixture",
+        "vegetation_processing": "pre-normalized test value",
+        "rainfall_unit": "mm",
+        "temperature_unit": "degC",
+        "vegetation_support_scale": "0-1",
+    })
+    result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
+    assert result["provenance_audit"]["complete_patch_count"] == 1
+    assert result["features"][0]["properties"]["provenance_metadata_complete"] is True
+    assert result["provenance_audit"]["metadata_presence_only"] is True
+    assert result["provenance_audit"]["external_source_or_licence_verification_performed"] is False
+
+
+def test_provenance_audit_flags_incorrect_unit_declarations():
+    feature = patch("bad-units", 25.3)
+    feature["properties"].update({
+        "rainfall_unit": "inches",
+        "temperature_unit": "F",
+        "vegetation_support_scale": "0-100",
+    })
+    result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
+    mismatches = result["features"][0]["properties"]["provenance_unit_mismatches"]
+    assert set(mismatches) == {
+        "rainfall_unit",
+        "temperature_unit",
+        "vegetation_support_scale",
+    }
+    assert result["provenance_audit"]["complete_patch_count"] == 0

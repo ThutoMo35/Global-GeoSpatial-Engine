@@ -44,7 +44,7 @@ This audit is deliberately not a licence or scientific verification service: it 
 
 ## Temporal store integration
 
-Set `input_layer` and `as_of` to read a time-aware GGE layer snapshot. Set `persist_output=true`, `output_layer` and a timezone-aware `scenario_time` to append modelled results to a separate temporal layer. The default is not to persist.
+Set `input_layer` and a timezone-aware ISO-8601 `as_of` to read a time-aware GGE layer snapshot. Set `persist_output=true`, `output_layer` and a timezone-aware ISO-8601 `scenario_time` to append modelled results to a separate temporal layer. The API rejects timezone-naive timestamps before querying or writing the temporal store. UTC `Z` and explicit offsets such as `+02:00` are accepted. The default is not to persist.
 
 Persisted outputs carry `source_type=modelled`, `model_output=true` and `observation_status=modelled_not_observed`. They must not be mixed with observed layers without retaining those distinctions.
 

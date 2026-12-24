@@ -36,6 +36,17 @@ class PredatorPreyRequest(BaseModel):
     handling_time: float = Field(default=0, ge=0, le=100000)
 
 
+def _validate_timezone_aware(value: str, field: str) -> None:
+    """Reject ambiguous timestamps before temporal reads or model-output writes."""
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    try:
+        parsed = datetime.fromisoformat(normalized)
+    except ValueError as exc:
+        raise ValueError(f"{field} must be a valid ISO-8601 timestamp with timezone") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(f"{field} must include a timezone offset")
+
+
 class SpatialEcologyRequest(BaseModel):
     feature_collection: dict[str, Any] | None = None
     input_layer: str | None = Field(default=None, min_length=1, max_length=100)
@@ -58,10 +69,16 @@ class SpatialEcologyRequest(BaseModel):
     def validate_source_and_persistence(self):
         if (self.feature_collection is None) == (self.input_layer is None):
             raise ValueError("Supply exactly one of feature_collection or input_layer")
-        if self.input_layer and not self.as_of:
-            raise ValueError("as_of is required when reading a temporal input layer")
-        if self.persist_output and not self.scenario_time:
-            raise ValueError("scenario_time with timezone is required when persist_output is true")
+        if self.input_layer:
+            if not self.as_of:
+                raise ValueError("as_of is required when reading a temporal input layer")
+            _validate_timezone_aware(self.as_of, "as_of")
+        elif self.as_of:
+            raise ValueError("as_of is only valid when input_layer is supplied")
+        if self.persist_output:
+            if not self.scenario_time:
+                raise ValueError("scenario_time with timezone is required when persist_output is true")
+            _validate_timezone_aware(self.scenario_time, "scenario_time")
         if self.persist_output and self.input_layer == self.output_layer:
             raise ValueError("Modelled outputs must use a separate temporal layer from their input layer")
         return self

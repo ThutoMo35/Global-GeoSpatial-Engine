@@ -149,6 +149,28 @@ def test_spatial_ecology_rejects_persisting_into_input_layer():
     })
     assert response.status_code == 422
 
+def test_spatial_ecology_rejects_naive_temporal_snapshot_timestamp():
+    client = TestClient(app)
+    response = client.post("/api/v1/ecology/spatial/simulate", json={
+        "input_layer": "habitat_observations",
+        "as_of": "2026-12-01T00:00:00",
+        "monte_carlo_runs": 10
+    })
+    assert response.status_code == 422
+    assert "timezone offset" in str(response.json())
+
+
+def test_spatial_ecology_rejects_naive_model_output_timestamp():
+    client = TestClient(app)
+    response = client.post("/api/v1/ecology/spatial/simulate", json={
+        "feature_collection": collection(patch("naive-time", 25.3)),
+        "persist_output": True,
+        "scenario_time": "2026-12-24T08:00:00",
+        "monte_carlo_runs": 10
+    })
+    assert response.status_code == 422
+    assert "timezone offset" in str(response.json())
+
 def test_dispersal_conserves_total_population_without_growth_or_pressure():
     features = [
         patch("source", 25.3, population=200),

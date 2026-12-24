@@ -23,7 +23,8 @@ Climate, rainfall, drought, vegetation, land degradation, hydrology, groundwater
 - [x] PR #22: read input from the existing append-only temporal layer store and optionally persist explicitly labelled model output to a separate layer.
 - [x] PR #22: metadata-presence and unit-declaration audit for patch inputs, including explicit missing licence/species-response metadata warnings; no external source, licence or scientific claims are independently verified.
 - [ ] Species-specific response calibration, actual raster-pixel and climate/vegetation provider ingestion, multi-species and spatial predator-prey coupling, seasonal/time-varying forcing, detection bias and independent spatial-temporal validation.
-- [x] PR #22 current head `0622af98372e370eb78d772cfd6335e23dfbcb2e16f4dc27097a4bd41f6efb83` passed the pytest and Ruff steps in CI run [#51263099048](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/actions/runs/51263099048). The GitHub check-run metadata does not expose the pytest count. CI is an implementation/regression check, not ecological calibration or production validation.
+- [x] PR #22 validates timezone-aware ISO-8601 timestamps for temporal snapshot reads and model-output persistence; naive timestamps are rejected before store access.
+- [ ] PR #22's current head and latest CI evidence are tracked directly in the [pull request checks](https://github.com/ThutoMo35/Global-GeoSpatial-Engine/pull/22); CI passing is an implementation/regression check, not ecological calibration or production validation.
 
 ## Phase 4 — Engineering and planning
 Water, civil, transport, soil/geotechnical, construction and agricultural modules; settlement capacity, infrastructure access, spatial planning and professional review gates.

@@ -216,6 +216,7 @@ def test_provenance_audit_reports_missing_source_species_and_unit_metadata():
 def test_provenance_audit_counts_declared_metadata_without_claiming_verification():
     feature = patch("declared", 25.3)
     feature["properties"].update({
+        "observed_at": "2026-01-01T02:00:00+02:00",
         "source_license": "CC0-1.0 (synthetic fixture)",
         "method": "synthetic test fixture",
         "species_id": "example-species",
@@ -231,6 +232,7 @@ def test_provenance_audit_counts_declared_metadata_without_claiming_verification
     })
     result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
     assert result["provenance_audit"]["complete_patch_count"] == 1
+    assert result["features"][0]["properties"]["provenance_invalid_fields"] == {}
     assert result["features"][0]["properties"]["provenance_metadata_complete"] is True
     assert result["provenance_audit"]["metadata_declaration_presence_only"] is True
     assert result["provenance_audit"]["observed_at_timestamp_syntax_and_timezone_checked"] is True
@@ -261,11 +263,26 @@ def test_provenance_audit_flags_invalid_or_timezone_naive_observed_at():
         ("2026-01-01T00:00:00", "timezone_required"),
     ):
         feature = patch("invalid-time", 25.3)
-        feature["properties"]["observed_at"] = timestamp
+        feature["properties"].update({
+            "observed_at": timestamp,
+            "source_license": "CC0-1.0 (synthetic fixture)",
+            "method": "synthetic test fixture",
+            "species_id": "example-species",
+            "response_curve_reference": "test-only illustrative parameters",
+            "rainfall_period": "2026-01",
+            "temperature_period": "2026-01",
+            "vegetation_metric": "illustrative normalized support",
+            "vegetation_source": "synthetic test fixture",
+            "vegetation_processing": "pre-normalized test value",
+            "rainfall_unit": "mm",
+            "temperature_unit": "degC",
+            "vegetation_support_scale": "0-1",
+        })
         result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
         properties = result["features"][0]["properties"]
         assert properties["provenance_invalid_fields"]["observed_at"]["reason"] == reason
         assert properties["provenance_metadata_complete"] is False
+        assert result["provenance_audit"]["complete_patch_count"] == 0
         assert result["provenance_audit"]["invalid_timestamp_patch_count"] == 1
 
 

@@ -96,7 +96,7 @@ def _provenance_gaps(
             missing.append(key)
         elif value.strip() not in accepted:
             mismatches[key] = {"expected": list(accepted), "received": value}
-    return missing, mismatches
+    return missing, mismatches, invalid
 
 
 def simulate_spatial_ecology(

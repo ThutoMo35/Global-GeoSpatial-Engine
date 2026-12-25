@@ -7,6 +7,7 @@ provider data is fetched and no model output is represented as observation.
 from __future__ import annotations
 
 import random
+from datetime import datetime
 from math import exp, isfinite, sqrt
 from typing import Any
 
@@ -64,11 +65,26 @@ _PROVENANCE_FIELDS = (
 )
 
 
-def _provenance_gaps(props: dict[str, Any]) -> tuple[list[str], dict[str, dict[str, Any]]]:
-    """Check metadata declarations only; never claim external verification."""
+def _provenance_gaps(
+    props: dict[str, Any],
+) -> tuple[list[str], dict[str, dict[str, Any]], dict[str, dict[str, str]]]:
+    """Check declarations and timestamp syntax; never claim external verification."""
     missing = [key for key in _PROVENANCE_FIELDS
                if not isinstance(props.get(key), str) or not props[key].strip()]
     mismatches: dict[str, dict[str, Any]] = {}
+    invalid: dict[str, dict[str, str]] = {}
+    observed_at = props.get("observed_at")
+    if isinstance(observed_at, str) and observed_at.strip():
+        normalized = observed_at.strip()
+        if normalized.endswith("Z"):
+            normalized = normalized[:-1] + "+00:00"
+        try:
+            parsed = datetime.fromisoformat(normalized)
+        except ValueError:
+            invalid["observed_at"] = {"reason": "invalid_iso8601"}
+        else:
+            if parsed.tzinfo is None or parsed.utcoffset() is None:
+                invalid["observed_at"] = {"reason": "timezone_required"}
     expected_units = {
         "rainfall_unit": ("mm",),
         "temperature_unit": ("degC", "°C"),
@@ -172,7 +188,11 @@ def simulate_spatial_ecology(
         rain_fit = exp(-0.5 * ((patch["rainfall"] - patch["rainfall_optimum"]) / patch["rainfall_tolerance"]) ** 2)
         temp_fit = exp(-0.5 * ((patch["temperature"] - patch["temperature_optimum"]) / patch["temperature_tolerance"]) ** 2)
         patch["suitability"] = max(0.0, min(1.0, patch["habitat"] * patch["vegetation"] * rain_fit * temp_fit))
-        patch["provenance_missing"], patch["provenance_unit_mismatches"] = _provenance_gaps(props)
+        (
+            patch["provenance_missing"],
+            patch["provenance_unit_mismatches"],
+            patch["provenance_invalid_fields"],
+        ) = _provenance_gaps(props)
         patches.append(patch)
 
     # Distances are geodesic metres; movement is limited to the declared radius.
@@ -250,9 +270,14 @@ def simulate_spatial_ecology(
             "modelled_hotspot": hotspot,
             "model_output": True,
             "observation_status": "modelled_not_observed",
-            "provenance_metadata_complete": not patch["provenance_missing"] and not patch["provenance_unit_mismatches"],
+            "provenance_metadata_complete": (
+                not patch["provenance_missing"]
+                and not patch["provenance_unit_mismatches"]
+                and not patch["provenance_invalid_fields"]
+            ),
             "provenance_missing_fields": patch["provenance_missing"],
             "provenance_unit_mismatches": patch["provenance_unit_mismatches"],
+            "provenance_invalid_fields": patch["provenance_invalid_fields"],
         }
         results.append({"type": "Feature", "id": patch["id"], "geometry": patch["geometry"], "properties": properties})
 
@@ -281,11 +306,17 @@ def simulate_spatial_ecology(
             ),
             "incomplete_patch_count": sum(
                 1 for patch in patches
-                if patch["provenance_missing"] or patch["provenance_unit_mismatches"]
+                if patch["provenance_missing"]
+                or patch["provenance_unit_mismatches"]
+                or patch["provenance_invalid_fields"]
             ),
-            "metadata_presence_only": True,
+            "invalid_timestamp_patch_count": sum(
+                1 for patch in patches if "observed_at" in patch["provenance_invalid_fields"]
+            ),
+            "metadata_declaration_presence_only": True,
+            "observed_at_timestamp_syntax_and_timezone_checked": True,
             "external_source_or_licence_verification_performed": False,
-            "note": "Declared metadata and canonical unit labels are checked for presence/consistency only; source authenticity, licence validity, methods and species-response references are not independently verified.",
+            "note": "Source, licence, method, species and response-reference declarations are presence-checked only. observed_at is additionally checked for ISO-8601 syntax and an explicit timezone. Source authenticity, licence validity, methods and species-response evidence are not independently verified.",
         },
         "provenance": {
             "model": "GGE spatial patch population scenario v1",

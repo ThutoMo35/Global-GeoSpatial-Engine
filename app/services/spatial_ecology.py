@@ -302,7 +302,9 @@ def simulate_spatial_ecology(
             "required_fields": list(_PROVENANCE_FIELDS) + ["rainfall_unit", "temperature_unit", "vegetation_support_scale"],
             "complete_patch_count": sum(
                 1 for patch in patches
-                if not patch["provenance_missing"] and not patch["provenance_unit_mismatches"]
+                if not patch["provenance_missing"]
+                and not patch["provenance_unit_mismatches"]
+                and not patch["provenance_invalid_fields"]
             ),
             "incomplete_patch_count": sum(
                 1 for patch in patches

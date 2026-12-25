@@ -232,7 +232,8 @@ def test_provenance_audit_counts_declared_metadata_without_claiming_verification
     result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
     assert result["provenance_audit"]["complete_patch_count"] == 1
     assert result["features"][0]["properties"]["provenance_metadata_complete"] is True
-    assert result["provenance_audit"]["metadata_presence_only"] is True
+    assert result["provenance_audit"]["metadata_declaration_presence_only"] is True
+    assert result["provenance_audit"]["observed_at_timestamp_syntax_and_timezone_checked"] is True
     assert result["provenance_audit"]["external_source_or_licence_verification_performed"] is False
 
 
@@ -251,3 +252,51 @@ def test_provenance_audit_flags_incorrect_unit_declarations():
         "vegetation_support_scale",
     }
     assert result["provenance_audit"]["complete_patch_count"] == 0
+
+
+
+def test_provenance_audit_flags_invalid_or_timezone_naive_observed_at():
+    for timestamp, reason in (
+        ("not-a-timestamp", "invalid_iso8601"),
+        ("2026-01-01T00:00:00", "timezone_required"),
+    ):
+        feature = patch("invalid-time", 25.3)
+        feature["properties"]["observed_at"] = timestamp
+        result = simulate_spatial_ecology(collection(feature), monte_carlo_runs=10)
+        properties = result["features"][0]["properties"]
+        assert properties["provenance_invalid_fields"]["observed_at"]["reason"] == reason
+        assert properties["provenance_metadata_complete"] is False
+        assert result["provenance_audit"]["invalid_timestamp_patch_count"] == 1
+
+
+def test_spatial_ecology_uses_latest_temporal_feature_as_of_requested_time(tmp_path, monkeypatch):
+    monkeypatch.setenv("GGE_SPATIAL_HISTORY_DB", str(tmp_path / "ecology-snapshots.sqlite"))
+    from app.services.temporal_layers import ingest_features
+
+    earlier = patch("same-habitat", 25.3, rainfall=500)
+    earlier["properties"]["observed_at"] = "2026-01-01T00:00:00Z"
+    later = patch("same-habitat", 25.3, rainfall=10)
+    later["properties"]["observed_at"] = "2026-02-01T00:00:00Z"
+    inserted = ingest_features(
+        "habitat_history", [earlier, later], "synthetic_snapshot_test_fixture"
+    )
+    assert inserted["inserted"] == 2
+
+    client = TestClient(app)
+    earlier_snapshot = client.post("/api/v1/ecology/spatial/simulate", json={
+        "input_layer": "habitat_history",
+        "as_of": "2026-01-15T00:00:00Z",
+        "steps": 1,
+        "monte_carlo_runs": 10,
+    })
+    later_snapshot = client.post("/api/v1/ecology/spatial/simulate", json={
+        "input_layer": "habitat_history",
+        "as_of": "2026-03-01T00:00:00Z",
+        "steps": 1,
+        "monte_carlo_runs": 10,
+    })
+
+    assert earlier_snapshot.status_code == 200
+    assert later_snapshot.status_code == 200
+    assert earlier_snapshot.json()["features"][0]["properties"]["rainfall_mm"] == 500
+    assert later_snapshot.json()["features"][0]["properties"]["rainfall_mm"] == 10

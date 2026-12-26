@@ -260,6 +260,13 @@ def simulate_spatial_ecology(
         hotspot = risk >= hotspot_threshold or decline_probability >= 0.5
         properties = {
             **patch["properties"],
+            # Preserve the input record's lineage while making every derived
+            # feature unambiguously model output, even when returned inline.
+            "input_source_type": patch["properties"].get("source_type"),
+            "input_observation_status": patch["properties"].get("observation_status"),
+            "input_model": patch["properties"].get("model"),
+            "source_type": "modelled",
+            "model": "GGE spatial patch population scenario v1",
             "modelled_habitat_suitability": round(patch["suitability"], 6),
             "modelled_population_mean": round(mean_final, 6),
             "modelled_population_p05": round(p05, 6),

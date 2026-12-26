@@ -87,6 +87,11 @@ def test_spatial_ecology_reads_existing_temporal_layer_and_persists_output(tmp_p
     monkeypatch.setenv("GGE_SPATIAL_HISTORY_DB", str(tmp_path / "ecology.sqlite"))
     from app.services.temporal_layers import ingest_features
     source = collection(patch("layer-patch", 25.3))
+    source["features"][0]["properties"].update({
+        "source_type": "observed",
+        "observation_status": "observed",
+        "model": "survey-import-v1",
+    })
     assert ingest_features("habitat_observations", source["features"], "synthetic_test_fixture")["inserted"] == 1
     client = TestClient(app)
     response = client.post("/api/v1/ecology/spatial/simulate", json={
@@ -96,7 +101,13 @@ def test_spatial_ecology_reads_existing_temporal_layer_and_persists_output(tmp_p
     })
     assert response.status_code == 200
     assert response.json()["persistence"]["inserted"] == 1
-    assert response.json()["features"][0]["properties"]["observation_status"] == "modelled_not_observed"
+    properties = response.json()["features"][0]["properties"]
+    assert properties["source_type"] == "modelled"
+    assert properties["observation_status"] == "modelled_not_observed"
+    assert properties["model_output"] is True
+    assert properties["input_source_type"] == "observed"
+    assert properties["input_observation_status"] == "observed"
+    assert properties["input_model"] == "survey-import-v1"
 
 
 def test_spatial_ecology_requires_one_input_source():
@@ -317,3 +328,26 @@ def test_spatial_ecology_uses_latest_temporal_feature_as_of_requested_time(tmp_p
     assert later_snapshot.status_code == 200
     assert earlier_snapshot.json()["features"][0]["properties"]["rainfall_mm"] == 500
     assert later_snapshot.json()["features"][0]["properties"]["rainfall_mm"] == 10
+
+def test_inline_model_output_labels_are_explicit_and_preserve_input_lineage():
+    feature = patch("observed-input", 25.3)
+    feature["properties"].update({
+        "source_type": "observed",
+        "observation_status": "observed",
+        "model": "survey-import-v1",
+    })
+
+    result = simulate_spatial_ecology(
+        collection(feature), steps=1, monte_carlo_runs=10
+    )
+    properties = result["features"][0]["properties"]
+
+    assert properties["source_type"] == "modelled"
+    assert properties["observation_status"] == "modelled_not_observed"
+    assert properties["model_output"] is True
+    assert properties["model"] == "GGE spatial patch population scenario v1"
+    assert properties["input_source_type"] == "observed"
+    assert properties["input_observation_status"] == "observed"
+    assert properties["input_model"] == "survey-import-v1"
+    assert properties["source"] == "synthetic_test_fixture"
+
